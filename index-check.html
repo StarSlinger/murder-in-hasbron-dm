@@ -1,0 +1,2603 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1c1815">
+<meta name="color-scheme" content="dark light">
+<title>Murder in Hasbron DM v1.2</title>
+<style>
+
+:root{
+  --bg:#14110f; --bg2:#1c1815; --bg3:#25201b; --card:#211c18; --line:#3a312a; --line2:#4d4137;
+  --text:#f1e8dc; --muted:#b3a495; --faint:#8a7c6e;
+  --accent:#d2a95c; --accent2:#e8c98a; --accent-ink:#1b1408;
+  --blood:#b5403a; --blood2:#e0706a;
+  --good:#7fae6b; --warn:#d9a441; --info:#6f9fc9;
+  --read-bg:#2a2319; --read-line:#8a6d3b; --read-text:#f6ecd9;
+  --dm-bg:#1a1f26; --dm-line:#3f5a75;
+  --shadow:0 6px 24px rgba(0,0,0,.35);
+  --radius:12px;
+  --top-h:56px; --nav-h:60px;
+  font-size:16px;
+}
+:root[data-theme="light"]{
+  --bg:#f5efe5; --bg2:#fffaf2; --bg3:#ece3d4; --card:#fffdf8; --line:#d9ccb8; --line2:#c4b39b;
+  --text:#221b14; --muted:#5f5346; --faint:#7d6f60;
+  --accent:#8a5f14; --accent2:#6e4a0c; --accent-ink:#fffaf0;
+  --blood:#9c2f2a; --blood2:#8a2622;
+  --good:#3f7430; --warn:#8a6410; --info:#2f5f8c;
+  --read-bg:#fbf3df; --read-line:#b08a3e; --read-text:#2a2012;
+  --dm-bg:#eef2f6; --dm-line:#7d9ab8;
+  --shadow:0 6px 20px rgba(60,40,20,.12);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text)}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.45;-webkit-text-size-adjust:100%;overflow-x:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+h1,h2,h3,h4{margin:0;font-weight:650;line-height:1.25}
+h2{font-size:1.25rem}
+h3{font-size:1.05rem}
+p{margin:.3rem 0}
+a{color:var(--accent2)}
+.serif{font-family:Georgia,"Times New Roman",serif}
+.muted{color:var(--muted)}
+.small{font-size:.85rem}
+.tiny{font-size:.75rem}
+.hidden{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* ---------- Top bar ---------- */
+.topbar{position:sticky;top:0;z-index:40;background:var(--bg2);border-bottom:1px solid var(--line);padding:6px 10px;padding-top:calc(6px + env(safe-area-inset-top,0px))}
+.toprow{display:flex;align-items:center;gap:8px;min-height:44px}
+.brand{display:flex;align-items:center;gap:6px;font-family:Georgia,serif;font-weight:700;letter-spacing:.02em;white-space:nowrap;color:var(--accent2)}
+.brand .logo{font-size:1.2rem}
+.killer-ctl{display:flex;align-items:center;gap:6px;flex:1;min-width:0}
+.killer-ctl label{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);white-space:nowrap}
+select,input[type=text],input[type=search],textarea,input[type=number]{background:var(--bg3);border:1px solid var(--line2);border-radius:9px;padding:9px 10px;min-height:44px;width:100%;min-width:0}
+select:focus,input:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
+textarea{min-height:96px;resize:vertical;line-height:1.45}
+#killerSelect{font-weight:650;border-color:var(--accent);flex:1;min-width:0}
+.variant-banner{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:.82rem;padding:2px 2px 0;color:var(--muted)}
+.variant-banner b{color:var(--accent2)}
+.session-row{display:flex;gap:8px;flex-wrap:wrap;padding-top:6px}
+.session-row .fld{flex:1 1 160px;display:flex;align-items:center;gap:6px;min-width:0}
+.session-row .fld span{font-size:.75rem;color:var(--muted);white-space:nowrap;text-transform:uppercase;letter-spacing:.06em}
+details.session summary{list-style:none;cursor:pointer;font-size:.8rem;color:var(--muted);padding:4px 2px;min-height:32px;display:flex;align-items:center;gap:6px}
+details.session summary::-webkit-details-marker{display:none}
+
+/* ---------- Buttons ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;min-width:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line2);background:var(--bg3);color:var(--text);font-weight:600;text-decoration:none;transition:background .12s,border-color .12s}
+.btn:hover{border-color:var(--accent)}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.danger{color:var(--blood2);border-color:var(--blood)}
+.btn.ghost{background:transparent}
+.btn.sm{min-height:44px;padding:6px 10px;font-size:.88rem}
+.btn.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.iconbtn{padding:6px 10px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row.between{justify-content:space-between}
+.row.end{justify-content:flex-end}
+.grow{flex:1;min-width:0}
+.stack{display:flex;flex-direction:column;gap:10px}
+
+/* ---------- Navigation ---------- */
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:45;display:grid;grid-template-columns:repeat(5,1fr);background:var(--bg2);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+.nav button{background:none;border:0;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:var(--nav-h);font-size:.72rem;font-weight:600;padding:4px 2px}
+.nav button .ic{font-size:1.25rem;line-height:1}
+.nav button.active{color:var(--accent2)}
+.nav button.active .ic{filter:none}
+.nav .navbrand{display:none}
+
+main{padding:12px 10px calc(var(--nav-h) + 24px + env(safe-area-inset-bottom,0px));max-width:1600px;margin:0 auto}
+.view{display:none}
+.view.active{display:block}
+.viewhead{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.subtabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:8px;scrollbar-width:none}
+.subtabs::-webkit-scrollbar{display:none}
+.subtabs button{flex:0 0 auto}
+
+/* ---------- Cards & grids ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px;min-width:0}
+.card.tight{padding:9px 10px}
+.grid{display:grid;gap:10px;grid-template-columns:1fr}
+.section{margin-bottom:18px}
+.section > .viewhead{margin-bottom:8px}
+.empty{border:1.5px dashed var(--line2);border-radius:var(--radius);padding:22px 16px;text-align:center;color:var(--muted);background:var(--bg2)}
+.empty .big{font-size:2rem;display:block;margin-bottom:6px}
+.empty h3{color:var(--text);margin-bottom:4px}
+.empty .row{justify-content:center;margin-top:12px}
+
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:.72rem;font-weight:700;letter-spacing:.03em;padding:2px 8px;border-radius:999px;border:1px solid var(--line2);background:var(--bg3);color:var(--muted);white-space:nowrap;vertical-align:middle}
+.badge.killer{background:var(--blood);border-color:var(--blood);color:#fff}
+.badge.override{background:transparent;border-color:var(--accent);color:var(--accent2)}
+.badge.base{background:transparent}
+.badge.found{border-color:var(--good);color:var(--good)}
+.badge.herring{border-color:var(--warn);color:var(--warn)}
+.badge.evidence{border-color:var(--blood2);color:var(--blood2)}
+.badge.suspected{border-color:var(--warn);color:var(--warn)}
+.badge.cleared{border-color:var(--good);color:var(--good)}
+
+.suspect{position:relative;display:flex;flex-direction:column;gap:6px}
+.suspect.is-killer{border-color:var(--blood);box-shadow:inset 0 0 0 1px var(--blood)}
+.suspect h3{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:2px 8px;font-size:.92rem}
+.kv dt{color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.05em;padding-top:3px}
+.kv dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.kv dd.ovr{border-left:3px solid var(--accent);padding-left:6px}
+.susp-toggle{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line2);border-radius:10px;overflow:hidden;margin-top:4px}
+.susp-toggle button{border:0;background:transparent;min-height:44px;color:var(--muted);font-weight:600;font-size:.85rem;border-right:1px solid var(--line)}
+.susp-toggle button:last-child{border-right:0}
+.susp-toggle button[aria-pressed=true][data-v=unknown]{background:var(--bg3);color:var(--text)}
+.susp-toggle button[aria-pressed=true][data-v=suspected]{background:var(--warn);color:#1b1408}
+.susp-toggle button[aria-pressed=true][data-v=cleared]{background:var(--good);color:#0d1a08}
+
+.clue{display:flex;gap:10px;align-items:flex-start}
+.clue .body{flex:1;min-width:0}
+.clue.found{opacity:.92}
+.clue.found .title{text-decoration:line-through;text-decoration-color:var(--faint)}
+.foundbtn{flex:0 0 auto;min-width:76px;flex-direction:column;gap:0;font-size:.78rem;line-height:1.1}
+.foundbtn .ic{font-size:1.1rem}
+.foundbtn.on{background:var(--good);border-color:var(--good);color:#0d1a08}
+.title{font-weight:650;overflow-wrap:anywhere}
+.meta{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:.8rem;color:var(--muted)}
+.pre{white-space:pre-wrap;overflow-wrap:anywhere}
+
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.filters select{flex:1 1 140px;width:auto}
+.filters .seg{flex:1 1 100%}
+.filters .seg{grid-column:1 / -1;display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line2);border-radius:10px;overflow:hidden}
+.filters .seg button{border:0;background:transparent;min-height:44px;color:var(--muted);font-weight:600;border-right:1px solid var(--line)}
+.filters .seg button:last-child{border-right:0}
+.filters .seg button.on{background:var(--accent);color:var(--accent-ink)}
+
+.timeline{list-style:none;margin:0;padding:0 0 0 18px;border-left:2px solid var(--line2)}
+.timeline li{position:relative;padding:0 0 14px 12px}
+.timeline li::before{content:"";position:absolute;left:-25px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--accent);border:2px solid var(--bg)}
+.timeline li.kspec::before{background:var(--blood2)}
+.timeline .time{font-size:.78rem;color:var(--accent2);font-weight:700;letter-spacing:.04em}
+
+/* ---------- Master-detail ---------- */
+.md{display:grid;gap:10px;grid-template-columns:1fr}
+.md .listpane,.md .detailpane{min-width:0}
+.list{display:flex;flex-direction:column;gap:6px}
+.listitem{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-height:52px}
+.listitem.sel{border-color:var(--accent);box-shadow:inset 3px 0 0 var(--accent)}
+.listitem .li-main{flex:1;min-width:0}
+.listitem .li-main .title{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.listitem .chev{color:var(--faint)}
+.backbtn{display:inline-flex}
+
+/* ---------- Forms ---------- */
+.form{display:flex;flex-direction:column;gap:12px}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.field > label,.field > .lbl{font-size:.8rem;font-weight:650;color:var(--muted);display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.fgrid{display:grid;grid-template-columns:1fr;gap:10px}
+.check{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}
+.check input{width:22px;height:22px;accent-color:var(--accent)}
+fieldset{border:1px solid var(--line);border-radius:var(--radius);padding:10px 12px 12px;margin:0;min-width:0}
+legend{padding:0 6px;font-weight:700;font-size:.9rem;color:var(--accent2)}
+.ovblock{border:1px solid var(--line);border-radius:10px;background:var(--bg2);margin-top:8px}
+.ovblock > summary{cursor:pointer;padding:10px 12px;min-height:44px;display:flex;align-items:center;gap:8px;font-weight:650;list-style:none}
+.ovblock > summary::-webkit-details-marker{display:none}
+.ovblock > summary::before{content:"▸";color:var(--muted)}
+.ovblock[open] > summary::before{content:"▾"}
+.ovblock .ovbody{padding:0 12px 12px;display:flex;flex-direction:column;gap:10px}
+.ovblock.has{border-color:var(--accent)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:4px 12px;border-radius:999px;border:1px solid var(--line2);background:var(--bg3);font-weight:600;font-size:.88rem}
+.chip input{width:18px;height:18px;accent-color:var(--accent)}
+.chip.on{border-color:var(--accent);color:var(--accent2)}
+.formactions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;position:sticky;bottom:calc(var(--nav-h) + env(safe-area-inset-bottom,0px));background:var(--card);padding:8px 0;border-top:1px solid var(--line);z-index:5}
+.err{color:var(--blood2);font-size:.85rem}
+
+/* ---------- Scenes / table mode ---------- */
+.readbox{background:var(--read-bg);border:1px solid var(--read-line);border-left:5px solid var(--read-line);border-radius:10px;padding:12px 14px;color:var(--read-text)}
+.readbox .readtext{font-family:Georgia,"Times New Roman",serif;font-size:1.12rem;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.dmbox{background:var(--dm-bg);border:1px dashed var(--dm-line);border-radius:10px;padding:10px 12px}
+.dmbox .pre{font-size:.95rem}
+.boxlbl{font-size:.7rem;text-transform:uppercase;letter-spacing:.12em;font-weight:800;margin-bottom:6px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.readbox .boxlbl{color:var(--read-line)}
+:root[data-theme="light"] .readbox .boxlbl{color:#7a5c22}
+.dmbox .boxlbl{color:var(--info)}
+.tablemode .readbox .readtext{font-size:1.25rem}
+.scenenav{display:flex;gap:8px;align-items:center;justify-content:space-between;position:sticky;bottom:calc(var(--nav-h) + 6px + env(safe-area-inset-bottom,0px));background:var(--bg);padding:6px 0;z-index:6}
+.scenenav .btn{flex:1}
+.sceneitem .ord{display:flex;flex-direction:column;gap:2px}
+.sceneitem .ord button{min-height:44px;min-width:44px;padding:0 6px;font-size:.8rem}
+
+/* ---------- Flowchart ---------- */
+.flowwrap{position:relative;border:1px solid var(--line);border-radius:var(--radius);background:var(--bg2);overflow:hidden;height:min(62vh,560px);min-height:280px;touch-action:none}
+.flowwrap svg{width:100%;height:100%;display:block;cursor:grab}
+.flowwrap svg.drag{cursor:grabbing}
+.flowtools{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px;z-index:3}
+.flowtools .btn{background:var(--card)}
+.flowlegend{display:flex;gap:10px;flex-wrap:wrap;font-size:.78rem;color:var(--muted);margin-top:6px}
+.flowlegend i{display:inline-block;width:22px;height:0;border-top:3px solid var(--line2);vertical-align:middle;margin-right:4px}
+.flowlegend i.hl{border-color:var(--accent)}
+.flowlegend i.dim{border-top-style:dashed;opacity:.5}
+.fnode rect,.fnode polygon,.fnode path{fill:var(--card);stroke:var(--line2);stroke-width:1.5}
+.fnode text{fill:var(--text);font-size:13px;font-family:inherit;pointer-events:none}
+.fnode{cursor:pointer}
+.fnode.hl rect,.fnode.hl polygon,.fnode.hl path{stroke:var(--accent);stroke-width:3}
+.fnode.sel rect,.fnode.sel polygon,.fnode.sel path{fill:var(--bg3);stroke:var(--accent2);stroke-width:3}
+.fnode.dim{opacity:.28}
+.fedge{fill:none;stroke:var(--faint);stroke-width:1.8}
+.fedge.hl{stroke:var(--accent);stroke-width:3.2}
+.fedge.dim{opacity:.22;stroke-dasharray:5 5}
+.elabel rect{fill:var(--bg2);stroke:var(--line);rx:4}
+.elabel text{fill:var(--muted);font-size:11.5px}
+.elabel.hl text{fill:var(--accent2);font-weight:700}
+.elabel.dim{opacity:.25}
+.syntax{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.85rem}
+#importTable{width:100%;border-collapse:collapse;font-size:.9rem}
+#importTable td,#importTable th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+#importTable input[type=checkbox]{width:22px;height:22px;accent-color:var(--accent)}
+#importTable select{min-height:44px;padding:4px 6px}
+
+/* ---------- Data ---------- */
+.databox textarea{min-height:160px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.8rem}
+
+/* ---------- Modal / toast ---------- */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:80;display:flex;align-items:center;justify-content:center;padding:16px}
+.modal{background:var(--card);border:1px solid var(--line2);border-radius:14px;max-width:460px;width:100%;padding:18px;box-shadow:var(--shadow)}
+.modal h3{margin-bottom:8px}
+.modal .row{justify-content:flex-end;margin-top:14px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--nav-h) + 16px + env(safe-area-inset-bottom,0px));background:var(--text);color:var(--bg);padding:10px 16px;border-radius:999px;font-weight:650;z-index:90;box-shadow:var(--shadow);max-width:90vw;text-align:center}
+.savehint{font-size:.72rem;color:var(--faint)}
+
+/* ---------- Folded cover tweaks ---------- */
+@media (max-width:400px){
+  .brand .bt{display:none}
+  .killer-ctl label{display:none}
+  main{padding-left:8px;padding-right:8px}
+  .topbar{padding-left:8px;padding-right:8px}
+}
+
+/* ---------- Unfolded inner screen: master-detail ---------- */
+@media (min-width:640px){
+  main{padding:16px 16px calc(var(--nav-h) + 28px)}
+  .grid.cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .md{grid-template-columns:minmax(220px,34%) 1fr;align-items:start}
+  .md .listpane{position:sticky;top:calc(var(--top-h) + 12px);max-height:calc(100vh - var(--top-h) - var(--nav-h) - 40px);overflow:auto}
+  .backbtn{display:none!important}
+  .md.show-detail .listpane{display:block}
+  .md:not(.show-detail) .detailpane .detail-only-mobile{display:block}
+  .fgrid.two{grid-template-columns:1fr 1fr}
+  .filters .seg{flex:1 1 220px}
+  .boardcols{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+  .boardcols .section.full{grid-column:1 / -1}
+  .flowcols{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:14px;align-items:start}
+  .datagrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+}
+@media (max-width:639px){
+  .md.show-detail .listpane{display:none}
+  .md:not(.show-detail) .detailpane{display:none}
+}
+
+/* ---------- Laptop / desktop: sidebar ---------- */
+@media (min-width:1024px){
+  .nav{top:0;bottom:0;right:auto;width:220px;display:flex;flex-direction:column;border-top:0;border-right:1px solid var(--line);padding:16px 10px;gap:4px}
+  .nav .navbrand{display:block;font-family:Georgia,serif;font-weight:700;color:var(--accent2);padding:4px 12px 14px;font-size:1.05rem;white-space:nowrap}
+  .nav button{flex-direction:row;justify-content:flex-start;gap:12px;padding:10px 14px;border-radius:10px;font-size:.98rem;min-height:48px}
+  .nav button.active{background:var(--bg3);box-shadow:inset 3px 0 0 var(--accent)}
+  .topbar{margin-left:220px;padding:8px 20px}
+  .toprow{gap:12px}
+  .brand{display:none}
+  main{margin-left:220px;max-width:none;padding:20px 24px 40px}
+  .killer-ctl{flex:0 1 460px}
+  .session-inline{display:flex;gap:8px;flex:1}
+  .session-inline .fld{flex:1;display:flex;align-items:center;gap:6px;min-width:0}
+  .session-inline .fld span{font-size:.75rem;color:var(--muted);white-space:nowrap;text-transform:uppercase;letter-spacing:.06em}
+  details.session{display:none}
+  .grid.cards{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .md{grid-template-columns:minmax(260px,320px) 1fr}
+  .boardcols{grid-template-columns:3fr 2fr}
+  .boardcols .section.full{grid-column:1 / -1}
+  .flowcols{grid-template-columns:minmax(320px,2fr) minmax(0,3fr)}
+  .datagrid{grid-template-columns:repeat(3,1fr)}
+  .toast{bottom:24px}
+  .formactions{bottom:0}
+  .scenenav{bottom:8px}
+}
+@media (max-width:1023px){
+  .session-inline{display:none}
+}
+
+/* Folded cover screen: keep the killer controls usable */
+@media (max-width:480px){
+  #killerSelect{min-width:120px}
+  .toprow{flex-wrap:wrap}
+  .killer-ctl{flex:1 1 220px}
+}
+
+/* ---------- Places hierarchy & killer-context editing ---------- */
+.listitem.nested{margin-left:18px;width:calc(100% - 18px)}
+.listitem.townitem{border-color:var(--line2);background:var(--bg3)}
+.listhead{font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);padding:8px 4px 2px}
+.subsection{border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--bg2)}
+.crumb{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+.linkbtn{background:none;border:0;color:var(--accent2);padding:6px 2px;min-height:36px;font-weight:600;text-decoration:underline}
+.crumbbtn{align-self:flex-start}
+.badge.scope{border-color:var(--blood2);color:var(--blood2)}
+.ctxpill{display:inline-flex;gap:4px;align-items:center;border:1px solid var(--blood);border-radius:999px;padding:2px 10px;color:var(--text);background:rgba(181,64,58,.15)}
+.ctxpill.base{border-color:var(--line2);background:var(--bg3)}
+.ctxpill b{color:var(--accent2)}
+.ctxbar{display:flex;flex-direction:column;gap:8px;border:1px solid var(--blood);border-radius:10px;padding:10px;background:rgba(181,64,58,.10)}
+.ctxbar.base{border-color:var(--line2);background:var(--bg2)}
+.layertoggle{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line2);border-radius:10px;overflow:hidden}
+.layertoggle button{border:0;background:transparent;min-height:44px;color:var(--muted);font-weight:650;padding:6px 8px;border-right:1px solid var(--line)}
+.layertoggle button:last-child{border-right:0}
+.layertoggle button.on{background:var(--accent);color:var(--accent-ink)}
+.variantfs{border-color:var(--accent)}
+.baseref{color:var(--faint);white-space:pre-wrap;padding-left:2px}
+textarea::placeholder{color:var(--faint);opacity:.8}
+.scopectl details{margin-top:4px}
+
+/* version labels */
+.appver{font-size:.68rem;font-weight:500;color:var(--muted);letter-spacing:.02em}
+.verhist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.verhist li{font-size:.85rem}
+</style>
+</head>
+<body>
+
+<header class="topbar" id="topbar">
+  <div class="toprow">
+    <div class="brand"><span class="logo" aria-hidden="true">🕯️</span><span class="bt">Murder in Hasbron</span></div>
+    <div class="killer-ctl">
+      <label for="killerSelect">Active Killer</label>
+      <select id="killerSelect" aria-label="Active killer variant"></select>
+      <button class="btn iconbtn" id="btnRandom" title="Pick a random killer" aria-label="Randomize killer">🎲</button>
+      <button class="btn sm" id="btnBase" title="Show base information for every variant">Base (All)</button>
+    </div>
+    <div class="session-inline">
+      <label class="fld"><span>🗡️ Weapon</span><input type="text" id="weaponTop" placeholder="e.g. weapon used" autocomplete="off"></label>
+      <label class="fld"><span>📍 Scene</span><input type="text" id="sceneTop" placeholder="e.g. crime scene" autocomplete="off" list="locList"></label>
+    </div>
+    <button class="btn iconbtn ghost" id="btnTheme" aria-label="Toggle light/dark theme" title="Toggle theme">☀️</button>
+  </div>
+  <div class="variant-banner" id="variantBanner"></div>
+  <details class="session" id="sessionDetails">
+    <summary>🗡️ Weapon &amp; 📍 Crime Scene <span id="sessionSummary" class="muted"></span> ▾</summary>
+    <div class="session-row">
+      <label class="fld"><span>🗡️ Weapon</span><input type="text" id="weaponMob" placeholder="Weapon" autocomplete="off"></label>
+      <label class="fld"><span>📍 Scene</span><input type="text" id="sceneMob" placeholder="Crime scene" autocomplete="off" list="locList"></label>
+    </div>
+  </details>
+  <datalist id="locList"></datalist>
+</header>
+
+<nav class="nav" id="nav" aria-label="Main">
+  <div class="navbrand">🕯️ Murder in Hasbron<br><span class="tiny muted" style="font-family:sans-serif;font-weight:500">DM Tool <span class="appver">v1.2</span></span></div>
+  <button data-tab="board"><span class="ic" aria-hidden="true">🕵️</span><span>Board</span></button>
+  <button data-tab="rooms"><span class="ic" aria-hidden="true">🚪</span><span>Places</span></button>
+  <button data-tab="scenes"><span class="ic" aria-hidden="true">📜</span><span>Scenes</span></button>
+  <button data-tab="flow"><span class="ic" aria-hidden="true">🔀</span><span>Flow</span></button>
+  <button data-tab="data"><span class="ic" aria-hidden="true">💾</span><span>Data</span></button>
+</nav>
+
+<main id="main">
+  <section class="view" id="view-board" data-view="board"></section>
+  <section class="view" id="view-rooms" data-view="rooms"></section>
+  <section class="view" id="view-scenes" data-view="scenes"></section>
+  <section class="view" id="view-flow" data-view="flow"></section>
+  <section class="view" id="view-data" data-view="data"></section>
+</main>
+
+<div id="modalRoot"></div>
+<div id="toastRoot" aria-live="polite"></div>
+<input type="file" id="fileImport" accept="application/json,.json" class="hidden">
+<script>
+
+'use strict';
+/* =====================================================================
+   Murder in Hasbron — DM Tool
+   Core logic (state, variant resolution, flowchart parser) is pure and
+   exported for testing; UI code lives further below.
+   ===================================================================== */
+var MIH = (function () {
+  var VERSION = 1;
+
+  function uid(prefix) {
+    return (prefix || 'id') + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+  }
+
+  // App version: bump here only.
+  var APP_VERSION = '1.2';
+  var VERSION_HISTORY = [
+    { v: '1.0', text: 'First build of the DM tool.' },
+    { v: '1.1', text: 'Added Town Locations with Rooms and selected-killer editing.' },
+    { v: '1.2', text: 'Built in the six fixed killers and removed the Suspects section.' }
+  ];
+
+  // Permanent built-in killer list (never stored as user data).
+  var FIXED_KILLERS = [
+    { id: 'plum', name: 'Mage Plum', role: 'Mage' },
+    { id: 'white', name: 'Paladin White', role: 'Paladin' },
+    { id: 'green', name: 'Druid Green', role: 'Druid' },
+    { id: 'mustard', name: 'Merchant Mustard', role: 'Merchant' },
+    { id: 'scarlet', name: 'Lady Scarlet', role: 'Lady' },
+    { id: 'peacock', name: 'Lady Peacock', role: 'Lady' }
+  ];
+  function fixedKillers() {
+    return FIXED_KILLERS.map(function (k) { return { id: k.id, name: k.name, role: k.role, canBeKiller: true, defaultLocationId: '', overrides: {} }; });
+  }
+  function isFixedKiller(id) { for (var i = 0; i < FIXED_KILLERS.length; i++) if (FIXED_KILLERS[i].id === id) return true; return false; }
+
+  function defaultState() {
+    return {
+      version: VERSION,
+      suspects: fixedKillers(),
+      townLocations: [],
+      locations: [],
+      clues: [],
+      timeline: [],
+      scenes: [],
+      flowcharts: [],
+      session: { activeKillerId: null, weapon: '', crimeScene: '' },
+      settings: { theme: 'dark' }
+    };
+  }
+
+  function str(v) { return v == null ? '' : String(v); }
+  function has(v) { return str(v).trim() !== ''; }
+  function arr(v) { return Array.isArray(v) ? v : []; }
+  function obj(v) { return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; }
+
+  var NPC_OVR = ['traits', 'attitude', 'alibi', 'motive', 'secrets', 'notes'];
+  var LOC_OVR = ['description', 'exits', 'hiddenEvidence', 'secretDetails', 'notes'];
+  var CLUE_OVR = ['text', 'status', 'note'];
+  var SCENE_OVR = ['readAloud', 'readMode', 'dmNotes', 'dmMode'];
+  var TOWN_OVR = ['description', 'area', 'hiddenEvidence', 'notes'];
+
+  function cleanVariants(v) {
+    if (v === 'always' || v == null) return 'always';
+    return arr(v).map(str);
+  }
+
+  function cleanOverrides(raw, keys) {
+    var out = {};
+    var src = obj(raw);
+    Object.keys(src).forEach(function (kid) {
+      var o = obj(src[kid]);
+      var c = {};
+      var any = false;
+      keys.forEach(function (k) {
+        c[k] = str(o[k]);
+        if (k === 'readMode' || k === 'dmMode') { if (c[k] !== 'add') c[k] = 'replace'; }
+        else if (k === 'status') { if (['evidence', 'herring', 'neutral'].indexOf(c[k]) < 0) c[k] = ''; }
+        else if (has(c[k])) any = true;
+      });
+      if (k_hasStatus(c)) any = true;
+      if (any) out[kid] = c;
+    });
+    return out;
+  }
+  function k_hasStatus(c) { return c.status === 'evidence' || c.status === 'herring' || c.status === 'neutral'; }
+
+  function normalize(raw) {
+    var s = defaultState();
+    raw = obj(raw);
+    // Killers are the six fixed characters. Old saves may contain user-created NPCs:
+    // map those whose name matches a fixed killer onto it; drop the rest quietly.
+    var idMap = {};
+    FIXED_KILLERS.forEach(function (k) { idMap[k.id] = k.id; });
+    arr(raw.suspects).forEach(function (n) {
+      n = obj(n);
+      var oid = str(n.id);
+      if (!oid) return;
+      if (isFixedKiller(oid)) { idMap[oid] = oid; return; }
+      var fid = resolveKillerName(str(n.name), FIXED_KILLERS) || resolveKillerName(str(n.role), FIXED_KILLERS);
+      if (fid) {
+        idMap[oid] = fid;
+      }
+    });
+    s.suspects = fixedKillers();
+    function mapKid(id) { id = str(id); return idMap[id] || null; }
+    function remapOverrides(rawOvr) {
+      var out = {};
+      var src = obj(rawOvr);
+      Object.keys(src).forEach(function (kid) {
+        var fid = mapKid(kid);
+        if (!fid) return;
+        if (!out[fid]) out[fid] = src[kid];
+        else { // merge: keep existing non-empty values
+          var merged = {}; var a = obj(out[fid]), b2 = obj(src[kid]);
+          Object.keys(a).forEach(function (kk) { merged[kk] = a[kk]; });
+          Object.keys(b2).forEach(function (kk) { if (!has(merged[kk])) merged[kk] = b2[kk]; });
+          out[fid] = merged;
+        }
+      });
+      return out;
+    }
+    function remapVariants(v) {
+      if (v === 'always' || v == null) return 'always';
+      var out = [];
+      arr(v).forEach(function (id) { var fid = mapKid(id); if (fid && out.indexOf(fid) < 0) out.push(fid); });
+      return out.length ? out : 'always';
+    }
+
+    // Town Locations (buildings, districts, venues). Missing in older saves -> [].
+    s.townLocations = arr(raw.townLocations).map(function (t) {
+      t = obj(t);
+      return {
+        id: str(t.id) || uid('town'), name: str(t.name), description: str(t.description),
+        area: str(t.area != null ? t.area : t.notes), notes: str(t.dmNotes),
+        variants: remapVariants(t.variants),
+        overrides: cleanOverrides(remapOverrides(t.overrides), TOWN_OVR)
+      };
+    });
+    s.locations = arr(raw.locations).map(function (l) {
+      l = obj(l);
+      return {
+        id: str(l.id) || uid('loc'), name: str(l.name), description: str(l.description),
+        exits: str(l.exits), notes: str(l.notes), townId: str(l.townId || l.parentId || ''),
+        variants: remapVariants(l.variants),
+        overrides: cleanOverrides(remapOverrides(l.overrides), LOC_OVR)
+      };
+    });
+    s.clues = arr(raw.clues).map(function (c) {
+      c = obj(c);
+      var v = c.variants;
+      if (v !== 'always') v = arr(v).map(str);
+      return {
+        id: str(c.id) || uid('clue'), title: str(c.title), text: str(c.text),
+        locationId: str(c.locationId), suspectId: c.suspectId ? (mapKid(c.suspectId) || '') : '',
+        variants: remapVariants(v), found: !!c.found, notes: str(c.notes),
+        overrides: cleanOverrides(remapOverrides(c.overrides), CLUE_OVR)
+      };
+    });
+    s.timeline = arr(raw.timeline).map(function (t, i) {
+      t = obj(t);
+      var v = t.variants;
+      if (v !== 'always') v = arr(v).map(str);
+      return {
+        id: str(t.id) || uid('evt'), time: str(t.time), sort: (t.sort === '' || t.sort == null || isNaN(Number(t.sort))) ? null : Number(t.sort),
+        title: str(t.title), text: str(t.text), variants: remapVariants(v), order: typeof t.order === 'number' ? t.order : i
+      };
+    });
+    s.scenes = arr(raw.scenes).map(function (sc) {
+      sc = obj(sc);
+      return {
+        id: str(sc.id) || uid('scn'), title: str(sc.title), locationId: str(sc.locationId),
+        readAloud: str(sc.readAloud), dmNotes: str(sc.dmNotes),
+        variants: remapVariants(sc.variants),
+        overrides: cleanOverrides(remapOverrides(sc.overrides), SCENE_OVR)
+      };
+    });
+    s.flowcharts = arr(raw.flowcharts).map(function (f) {
+      f = obj(f);
+      return { id: str(f.id) || uid('flow'), name: str(f.name) || 'Untitled flowchart', source: str(f.source) };
+    });
+    var ses = obj(raw.session);
+    s.session.activeKillerId = ses.activeKillerId ? mapKid(ses.activeKillerId) : null;
+    s.session.weapon = str(ses.weapon);
+    s.session.crimeScene = str(ses.crimeScene);
+    var st = obj(raw.settings);
+    s.settings.theme = st.theme === 'light' ? 'light' : 'dark';
+    // Drop dangling references
+    var npcIds = {}; s.suspects.forEach(function (n) { npcIds[n.id] = true; });
+    var townIds = {}; s.townLocations.forEach(function (t) { townIds[t.id] = true; });
+    // Older saves: rooms have no townId -> standalone. Rooms pointing at a missing town -> standalone.
+    s.locations.forEach(function (l) { if (l.townId && !townIds[l.townId]) l.townId = ''; });
+    var locIds = {}; s.locations.forEach(function (l) { locIds[l.id] = true; });
+    s.townLocations.forEach(function (t) { locIds[t.id] = true; }); // NPCs/clues/scenes may link to a town or a room
+    if (s.session.activeKillerId && !npcIds[s.session.activeKillerId]) s.session.activeKillerId = null;
+    function pruneOvr(list) { list.forEach(function (x) { Object.keys(x.overrides).forEach(function (k) { if (!npcIds[k]) delete x.overrides[k]; }); }); }
+    pruneOvr(s.suspects); pruneOvr(s.townLocations); pruneOvr(s.locations); pruneOvr(s.clues); pruneOvr(s.scenes);
+    s.suspects.forEach(function (n) { if (n.defaultLocationId && !locIds[n.defaultLocationId]) n.defaultLocationId = ''; });
+    s.clues.forEach(function (c) {
+      if (c.locationId && !locIds[c.locationId]) c.locationId = '';
+      if (c.suspectId && !npcIds[c.suspectId]) c.suspectId = '';
+      if (c.variants !== 'always') c.variants = c.variants.filter(function (k) { return npcIds[k]; });
+    });
+    s.timeline.forEach(function (t) { if (t.variants !== 'always') t.variants = t.variants.filter(function (k) { return npcIds[k]; }); });
+    s.scenes.forEach(function (sc) {
+      if (sc.locationId && !locIds[sc.locationId]) sc.locationId = '';
+      if (sc.variants !== 'always') sc.variants = sc.variants.filter(function (k) { return npcIds[k]; });
+    });
+    s.townLocations.forEach(function (t) { if (t.variants !== 'always') t.variants = t.variants.filter(function (k) { return npcIds[k]; }); });
+    s.locations.forEach(function (l) { if (l.variants !== 'always') l.variants = l.variants.filter(function (k) { return npcIds[k]; }); });
+    return s;
+  }
+
+  function byId(list, id) { for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i]; return null; }
+
+  /* ---------- Places hierarchy helpers ---------- */
+  function roomsInTown(state, townId) { return state.locations.filter(function (l) { return townId && l.townId === townId; }); }
+  function standaloneRooms(state) { return state.locations.filter(function (l) { return !l.townId; }); }
+  function findPlace(state, id) {
+    if (!id) return null;
+    var t = byId(state.townLocations, id);
+    if (t) return { kind: 'town', item: t };
+    var l = byId(state.locations, id);
+    return l ? { kind: 'room', item: l } : null;
+  }
+  function placeLabel(state, id) {
+    var p = findPlace(state, id);
+    if (!p) return '';
+    if (p.kind === 'town') return p.item.name || 'Unnamed';
+    var parent = p.item.townId ? byId(state.townLocations, p.item.townId) : null;
+    return (parent ? (parent.name || 'Unnamed') + ' › ' : '') + (p.item.name || 'Unnamed');
+  }
+  // Does a linked place id fall under the filter place? A town filter includes its rooms.
+  function placeMatches(state, linkedId, filterId) {
+    if (!filterId) return true;
+    if (linkedId === filterId) return true;
+    if (byId(state.townLocations, filterId)) {
+      var room = byId(state.locations, linkedId);
+      return !!(room && room.townId === filterId);
+    }
+    return false;
+  }
+  // Killer availability of a place in the active variant (Base view: everything available).
+  function placeAvailable(state, id, killerId) {
+    var p = findPlace(state, id);
+    if (!p) return true;
+    if (!appliesTo(p.item.variants, killerId)) return false;
+    if (p.kind === 'room' && p.item.townId) {
+      var t = byId(state.townLocations, p.item.townId);
+      if (t && !appliesTo(t.variants, killerId)) return false;
+    }
+    return true;
+  }
+  // Default killer scope for newly created items: the selected killer, else All Killers.
+  function defaultScopeFor(killerId) { return killerId ? [killerId] : 'always'; }
+
+  // Grouped structure for <select> options: towns with their rooms, then standalone rooms.
+  function placeGroups(state) {
+    var groups = state.townLocations.map(function (t) { return { town: t, rooms: roomsInTown(state, t.id) }; });
+    return { groups: groups, standalone: standaloneRooms(state) };
+  }
+
+  /* ---------- Variant resolution ---------- */
+  // For a field: use the active killer's override if present & non-empty, else base.
+  function pick(base, ovr, key) {
+    if (ovr && has(ovr[key])) return { value: str(ovr[key]), overridden: true };
+    return { value: str(base), overridden: false };
+  }
+
+  function resolveNpc(npc, killerId) {
+    var ovr = killerId ? npc.overrides[killerId] : null;
+    var out = { id: npc.id, name: npc.name, isKiller: !!killerId && npc.id === killerId, fields: {} };
+    NPC_OVR.forEach(function (k) { out.fields[k] = pick(npc[k], ovr, k); });
+    return out;
+  }
+
+  function resolveLocation(loc, killerId) {
+    var ovr = killerId ? loc.overrides[killerId] : null;
+    var out = { id: loc.id, name: loc.name, fields: {} };
+    LOC_OVR.forEach(function (k) { out.fields[k] = pick(loc[k], ovr, k); });
+    out.changed = LOC_OVR.some(function (k) { return out.fields[k].overridden; });
+    return out;
+  }
+  function resolveTown(town, killerId) {
+    var ovr = killerId ? town.overrides[killerId] : null;
+    var out = { id: town.id, name: town.name, fields: {} };
+    TOWN_OVR.forEach(function (k) { out.fields[k] = pick(town[k], ovr, k); });
+    out.changed = TOWN_OVR.some(function (k) { return out.fields[k].overridden; });
+    return out;
+  }
+
+  function appliesTo(variants, killerId) {
+    if (variants === 'always') return true;
+    if (!killerId) return true; // Base (All) view shows everything
+    return arr(variants).indexOf(killerId) >= 0;
+  }
+
+  function resolveClue(clue, killerId) {
+    var ovr = killerId ? clue.overrides[killerId] : null;
+    var t = pick(clue.text, ovr, 'text');
+    var status = ovr && ovr.status ? ovr.status : '';
+    return {
+      id: clue.id, title: clue.title, active: appliesTo(clue.variants, killerId),
+      text: t.value, textOverridden: t.overridden,
+      status: status, note: ovr ? str(ovr.note) : '', noteOverridden: !!(ovr && has(ovr.note)),
+      found: !!clue.found
+    };
+  }
+
+  function resolveTimeline(state, killerId) {
+    var list = state.timeline.filter(function (t) { return appliesTo(t.variants, killerId); });
+    return list.map(function (t, i) { return { t: t, i: i }; }).sort(function (a, b) {
+      var as = a.t.sort, bs = b.t.sort;
+      if (as != null && bs != null && as !== bs) return as - bs;
+      if (as != null && bs == null) return -1;
+      if (as == null && bs != null) return 1;
+      if (a.t.order !== b.t.order) return a.t.order - b.t.order;
+      return a.i - b.i;
+    }).map(function (x) { return x.t; });
+  }
+
+  function resolveScene(scene, killerId) {
+    var ovr = killerId ? scene.overrides[killerId] : null;
+    function field(baseKey, ovrKey, modeKey) {
+      var base = str(scene[baseKey]);
+      if (!ovr || !has(ovr[ovrKey])) return { value: base, base: base, extra: '', mode: 'base', overridden: false };
+      var mode = ovr[modeKey] === 'add' ? 'add' : 'replace';
+      if (mode === 'add') return { value: base, base: base, extra: str(ovr[ovrKey]), mode: 'add', overridden: true };
+      return { value: str(ovr[ovrKey]), base: base, extra: '', mode: 'replace', overridden: true };
+    }
+    return {
+      id: scene.id, title: scene.title,
+      readAloud: field('readAloud', 'readAloud', 'readMode'),
+      dmNotes: field('dmNotes', 'dmNotes', 'dmMode')
+    };
+  }
+
+  function killerCandidates(state) { return state.suspects.filter(function (n) { return n.canBeKiller; }); }
+
+  function resetPlayState(state) {
+    state.clues.forEach(function (c) { c.found = false; });
+    return state;
+  }
+
+  /* =====================================================================
+     Flowchart parser
+     ===================================================================== */
+  function normName(s) {
+    return str(s).toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+  }
+
+  // Extract killer conditions from a label. Returns {killers:[names], clean:label}
+  function extractKillers(label, allowBareIf) {
+    var killers = [];
+    var clean = str(label);
+    var re = /[\[\(\{]\s*(?:killer|if killer|if)\s*[:=]?\s*([^\]\)\}]+?)\s*[\]\)\}]/gi;
+    clean = clean.replace(re, function (m, names) {
+      splitNames(names).forEach(function (n) { killers.push(n); });
+      return ' ';
+    });
+    var re2 = /^\s*(?:killer|if killer)\s*[:=]\s*(.+)$/i;
+    var m2 = clean.match(re2);
+    if (m2) { splitNames(m2[1]).forEach(function (n) { killers.push(n); }); clean = ''; }
+    else if (allowBareIf) {
+      var m3 = clean.match(/^\s*if\s+(.+?)(?:\s+is(?:\s+the)?\s+(?:killer|murderer))?\s*$/i);
+      if (m3) { splitNames(m3[1]).forEach(function (n) { killers.push(n); }); clean = ''; }
+    }
+    var m4 = clean.match(/^\s*(?:killer|if killer)\s+(.+)$/i);
+    if (m4 && !m2) { splitNames(m4[1]).forEach(function (n) { killers.push(n); }); clean = ''; }
+    clean = clean.replace(/\s{2,}/g, ' ').trim();
+    return { killers: killers, clean: clean };
+  }
+  function splitNames(s) {
+    return str(s).split(/\s*(?:,|\/|\bor\b|\|)\s*/i).map(function (x) { return x.replace(/^(?:the\s+)?/i, '').replace(/\s+is\s+(?:the\s+)?(?:killer|murderer)$/i, '').trim(); }).filter(Boolean);
+  }
+
+  function unquote(s) {
+    s = str(s).trim();
+    if ((s[0] === '"' && s[s.length - 1] === '"') || (s[0] === "'" && s[s.length - 1] === "'")) s = s.slice(1, -1);
+    return s.replace(/<br\s*\/?>/gi, '\n').trim();
+  }
+
+  // Parse a node token like A[Library], B{Is X?}, C(Clue), or plain text "Library".
+  var SHAPES = [
+    ['(((', ')))', 'circle'], ['((', '))', 'circle'], ['[[', ']]', 'subroutine'], ['[(', ')]', 'cylinder'],
+    ['{{', '}}', 'hexagon'], ['[/', '/]', 'parallelogram'], ['[\\', '\\]', 'parallelogram'],
+    ['[', ']', 'rect'], ['(', ')', 'round'], ['{', '}', 'diamond'], ['>', ']', 'flag']
+  ];
+  function parseNodeToken(tok) {
+    tok = str(tok).trim().replace(/;+\s*$/, '').trim();
+    if (!tok) return null;
+    // find shape opener outside quotes after an id
+    var idm = tok.match(/^([^\s\[\(\{\>"']+)(\s*)(?=[\[\(\{>])/);
+    if (idm && idm[2]) {
+      var tagm = tok.slice(idm[0].length).match(/^[\[\(\{]\s*(?:killer|if killer|if)\b/i);
+      if (tagm) idm = null; // e.g. "Study [Killer: Alice]" is a plain label with a killer tag
+    }
+    if (idm) {
+      var rest = tok.slice(idm[0].length);
+      for (var i = 0; i < SHAPES.length; i++) {
+        var op = SHAPES[i][0], cl = SHAPES[i][1];
+        if (rest.indexOf(op) === 0 && rest.length >= op.length + cl.length && rest.slice(-cl.length) === cl) {
+          var label = unquote(rest.slice(op.length, rest.length - cl.length));
+          return { key: idm[1], label: label || idm[1], shape: SHAPES[i][2], explicit: true };
+        }
+      }
+    }
+    // id only, or plain text
+    var plain = unquote(tok);
+    return { key: plain, label: plain, shape: 'rect', explicit: false };
+  }
+
+  // Split a line into node tokens and connectors (with labels).
+  var ARROW_RE = /(-\.+->|-\.-|={2,}>|={3,}|-{2,}>|-{3,}|-{1,}>|→|⇒|⟶|<-{1,3}>?|-{1,2}[ox])/g;
+  function findConnectors(line) {
+    var conns = [];
+    var re = new RegExp(ARROW_RE.source, 'g');
+    var m;
+    while ((m = re.exec(line))) {
+      var start = m.index, end = re.lastIndex;
+      var label = '';
+      // -->|label|
+      var after = line.slice(end);
+      var pm = after.match(/^\s*\|([^|]*)\|/);
+      if (pm) { label = pm[1]; end += pm[0].length; }
+      else {
+        // -- label --> : look back for "-- label" pattern? handled below via preceding text
+      }
+      conns.push({ start: start, end: end, label: label, op: m[0] });
+      re.lastIndex = end;
+    }
+    return conns;
+  }
+
+  function splitArrowLine(line) {
+    // Handle "A -- text --> B", "A -. text .-> B", "A == text ==> B"
+    line = line.replace(/(^|\s)--\s+(.+?)\s+(-{2,}>|-{3,})(?=\s|$)/g, function (m, pre, lab, op) { return pre + ' -->|' + lab.trim() + '| '; })
+               .replace(/(^|\s)-\.\s+(.+?)\s+\.->(?=\s|$)/g, function (m, pre, lab) { return pre + ' -.->|' + lab.trim() + '| '; })
+               .replace(/(^|\s)==\s+(.+?)\s+==>(?=\s|$)/g, function (m, pre, lab) { return pre + ' ==>|' + lab.trim() + '| '; });
+    // Handle "A -[label]-> B" and "A -[label]--> B"
+    line = line.replace(/-\s*\[([^\]]*)\]\s*-*>/g, function (m, lab) { return '-->|' + lab.trim() + '|'; });
+    // Edge label written after arrow without pipes but bracketed: "A -> [Killer: X] B" stays as node text; fine.
+    var conns = findConnectors(line);
+    if (!conns.length) return null;
+    var parts = [];
+    var pos = 0;
+    conns.forEach(function (c) {
+      parts.push({ node: line.slice(pos, c.start) });
+      parts.push({ conn: c });
+      pos = c.end;
+    });
+    parts.push({ node: line.slice(pos) });
+    return parts;
+  }
+
+  function indentOf(raw) {
+    var n = 0;
+    for (var i = 0; i < raw.length; i++) {
+      if (raw[i] === ' ') n += 1;
+      else if (raw[i] === '\t') n += 4;
+      else break;
+    }
+    return n;
+  }
+
+  function parseFlowchart(source) {
+    var nodes = [];
+    var edges = [];
+    var byKey = {};
+    var warnings = [];
+    var direction = 'TD';
+    var anon = 0;
+
+    function addNode(tok) {
+      var p = typeof tok === 'string' ? parseNodeToken(tok) : tok;
+      if (!p || !p.key) return null;
+      var k = p.key;
+      var existing = byKey[k];
+      if (existing) {
+        if (p.explicit && !existing.explicit) { existing.label = p.label; existing.shape = p.shape; existing.explicit = true; applyNodeKillers(existing); }
+        return existing;
+      }
+      // A plain-text reference might equal an existing explicit label
+      if (!p.explicit) {
+        for (var i = 0; i < nodes.length; i++) {
+          if (nodes[i].explicit && normName(nodes[i].label) === normName(p.label) && !byKey[p.label] ) { /* fallthrough */ }
+        }
+      }
+      var n = { id: 'n' + (nodes.length + 1), key: k, label: p.label, shape: p.shape, explicit: p.explicit, killers: [], line: 0 };
+      applyNodeKillers(n);
+      byKey[k] = n;
+      nodes.push(n);
+      return n;
+    }
+    function applyNodeKillers(n) {
+      var r = extractKillers(n.label, false);
+      n.killers = r.killers;
+      n.display = r.clean || n.label;
+      if (n.shape === 'rect' && /\?\s*$/.test(n.display)) n.shape = 'diamond';
+    }
+
+    function addEdge(a, b, label, killersExtra) {
+      if (!a || !b) return;
+      var r = extractKillers(label || '', true);
+      var killers = r.killers.concat(killersExtra || []);
+      edges.push({ from: a.id, to: b.id, label: r.clean, killers: killers });
+    }
+
+    var lines = str(source).replace(/\r\n?/g, '\n').split('\n');
+    var outlineStack = []; // {indent, node}
+    var sawArrow = false;
+
+    lines.forEach(function (raw, idx) {
+      var lineNo = idx + 1;
+      var indent = indentOf(raw);
+      var line = raw.trim();
+      if (!line) return;
+      if (/^%%/.test(line)) return;
+      var dm = line.match(/^(?:flowchart|graph)\s+(TD|TB|BT|LR|RL)?\s*;?$/i);
+      if (dm) { if (dm[1]) direction = dm[1].toUpperCase(); return; }
+      if (/^(?:subgraph\b|end\s*;?$|direction\b|classDef\b|class\b|style\b|linkStyle\b|click\b)/i.test(line)) return;
+      line = line.replace(/%%.*$/, '').trim();
+      // strip trailing mermaid semicolons
+      line = line.replace(/;\s*$/, '');
+      // mermaid inline class :::foo
+      line = line.replace(/:::[\w-]+/g, '');
+
+      var bullet = line.match(/^(?:[-*•‣▪◦+]|\d+[.)]|[a-zA-Z][.)])\s+(.*)$/);
+      var isBullet = !!bullet;
+      var content = isBullet ? bullet[1].trim() : line;
+
+      // Arrow line? (but not a bullet whose text merely contains "->")
+      var parts = splitArrowLine(content);
+      if (parts && !isBullet) {
+        sawArrow = true;
+        // split '&' groups: A & B --> C & D
+        var groups = [];
+        var connLabels = [];
+        var cur = [];
+        var ok = true;
+        for (var i = 0; i < parts.length; i++) {
+          if (parts[i].conn) { groups.push(cur); connLabels.push(parts[i].conn.label); cur = []; }
+          else {
+            var txt = parts[i].node.trim();
+            if (!txt) { ok = false; break; }
+            cur = splitAmp(txt);
+          }
+        }
+        groups.push(cur);
+        if (!ok) { warnings.push('Line ' + lineNo + ': could not read "' + line + '"'); return; }
+        var nodeGroups = groups.map(function (g) { return g.map(function (t) { var n = addNode(t); if (n && !n.line) n.line = lineNo; return n; }).filter(Boolean); });
+        for (var j = 0; j < connLabels.length; j++) {
+          var A = nodeGroups[j], B = nodeGroups[j + 1];
+          A.forEach(function (a) { B.forEach(function (b) { addEdge(a, b, connLabels[j]); }); });
+        }
+        return;
+      }
+
+      // Stand-alone node definition
+      if (!isBullet && indent === 0 && parseNodeToken(content) && parseNodeToken(content).explicit) {
+        var sn = addNode(content); if (sn && !sn.line) sn.line = lineNo;
+        return;
+      }
+
+      // Outline / bullet line
+      var text = content;
+      var lead = extractKillers(text, false);
+      // edge label form at start of bullet: "[Killer: X] text" or "(if X) text"
+      var arrowChild = null;
+      var leadArrow = text.match(/^(?:->|-->|→)\s*(.*)$/);
+      if (leadArrow) text = leadArrow[1];
+      var n = addNode({ key: '__o' + (++anon), label: text, shape: 'rect', explicit: false });
+      // give outline nodes unique keys but readable
+      n.key = text;
+      n.line = lineNo;
+      // ensure uniqueness in byKey for plain labels: if same label repeats, keep separate nodes
+      byKey['__o' + anon] = n; delete byKey[text] ;
+      // parent
+      while (outlineStack.length && outlineStack[outlineStack.length - 1].indent >= indent && !(outlineStack[outlineStack.length - 1].indent === indent && false)) {
+        if (outlineStack[outlineStack.length - 1].indent < indent) break;
+        outlineStack.pop();
+      }
+      var parent = outlineStack.length ? outlineStack[outlineStack.length - 1].node : null;
+      if (parent) {
+        // condition on child applies to the edge from parent
+        addEdge(parent, n, '', n.killers.slice());
+      }
+      outlineStack.push({ indent: indent, node: n });
+    });
+
+    // Post-process: nodes whose killer condition came from outline bullets — keep node killers, edge also carries them.
+    // Merge nodes that share the same displayed label (e.g. "Study" and "Study [Killer: Alice]",
+    // or a plain "Library" reference to an earlier "A[Library]" definition).
+    var canon = {}, remap = {}, merged = [];
+    nodes.forEach(function (n) {
+      var k = normName(n.display || n.label);
+      if (k && canon[k]) {
+        var c = canon[k];
+        remap[n.id] = c.id;
+        n.killers.forEach(function (x) { if (c.killers.indexOf(x) < 0) c.killers.push(x); });
+        if (n.explicit && !c.explicit) { c.shape = n.shape; c.explicit = true; }
+      } else {
+        if (k) canon[k] = n;
+        remap[n.id] = n.id;
+        merged.push(n);
+      }
+    });
+    nodes = merged;
+    edges.forEach(function (e) { e.from = remap[e.from] || e.from; e.to = remap[e.to] || e.to; });
+    edges = edges.filter(function (e) { return e.from !== e.to; });
+    // Remove duplicate edges
+    var seen = {};
+    edges = edges.filter(function (e) {
+      var k = e.from + '>' + e.to + '|' + e.label + '|' + e.killers.join(',');
+      if (seen[k]) return false; seen[k] = true; return true;
+    });
+    return { nodes: nodes, edges: edges, direction: direction, warnings: warnings, mode: sawArrow ? 'arrows' : 'outline' };
+  }
+
+  function splitAmp(txt) {
+    // split on & outside brackets/quotes
+    var out = [], depth = 0, q = null, cur = '';
+    for (var i = 0; i < txt.length; i++) {
+      var ch = txt[i];
+      if (q) { cur += ch; if (ch === q) q = null; continue; }
+      if (ch === '"' || ch === "'") { q = ch; cur += ch; continue; }
+      if ('[({'.indexOf(ch) >= 0) depth++;
+      if ('])}'.indexOf(ch) >= 0) depth = Math.max(0, depth - 1);
+      if (ch === '&' && depth === 0) { out.push(cur.trim()); cur = ''; continue; }
+      cur += ch;
+    }
+    if (cur.trim()) out.push(cur.trim());
+    return out;
+  }
+
+  // Effective killer conditions per node: its own tag, otherwise inherited when every
+  // way into the node is restricted to specific killers (via edge labels or parents).
+  function effectiveNodeKillers(graph) {
+    var eff = {}, nodeById = {}, inc = {};
+    graph.nodes.forEach(function (n) { nodeById[n.id] = n; eff[n.id] = n.killers.slice(); });
+    graph.edges.forEach(function (e) { (inc[e.to] = inc[e.to] || []).push(e); });
+    for (var it = 0; it < graph.nodes.length + 1; it++) {
+      var changed = false;
+      graph.nodes.forEach(function (n) {
+        if (n.killers.length || eff[n.id].length) return;
+        var ins = inc[n.id] || [];
+        if (!ins.length) return;
+        var union = [], allRestricted = true;
+        ins.forEach(function (e) {
+          var k = e.killers.length ? e.killers : (eff[e.from] || []);
+          if (!k.length) allRestricted = false;
+          k.forEach(function (x) { if (union.indexOf(x) < 0) union.push(x); });
+        });
+        if (allRestricted && union.length) { eff[n.id] = union; changed = true; }
+      });
+      if (!changed) break;
+    }
+    return eff;
+  }
+
+  // Does a killer-condition name match a suspect?
+  function killerNameMatches(condName, suspect) {
+    if (!suspect) return false;
+    var rid = resolveKillerName(condName, FIXED_KILLERS);
+    if (rid) return rid === suspect.id;
+    return normName(condName) === normName(suspect.name);
+  }
+  // Resolve a killer tag/name ("Plum", "Mage Plum", "plum", "Lady S"...) to exactly one killer id,
+  // or null if unknown or ambiguous (e.g. "Lady" matches both Lady Scarlet and Lady Peacock).
+  function resolveKillerName(condName, killers) {
+    killers = killers || FIXED_KILLERS;
+    var c = normName(condName);
+    if (!c) return null;
+    var i;
+    for (i = 0; i < killers.length; i++) if (c === killers[i].id || c === normName(killers[i].name)) return killers[i].id;
+    function uniq(list) { var u = []; list.forEach(function (x) { if (u.indexOf(x) < 0) u.push(x); }); return u.length === 1 ? u[0] : null; }
+    var hits = [];
+    var cWords = c.split(' ');
+    var generic = ['lady', 'mage', 'paladin', 'druid', 'merchant', 'the'];
+    for (i = 0; i < killers.length; i++) {
+      var words = normName(killers[i].name).split(' ');
+      var surname = words[words.length - 1];
+      if (cWords.indexOf(surname) >= 0) hits.push(killers[i].id);
+      else if (words.some(function (w) { return w.length >= 3 && generic.indexOf(w) < 0 && cWords.indexOf(w) >= 0; })) hits.push(killers[i].id);
+    }
+    if (hits.length) return uniq(hits);
+    hits = [];
+    for (i = 0; i < killers.length; i++) if (killers[i].role && c === normName(killers[i].role)) hits.push(killers[i].id);
+    if (hits.length) return uniq(hits);
+    if (c.length >= 3) {
+      hits = [];
+      for (i = 0; i < killers.length; i++) {
+        var nm = normName(killers[i].name);
+        if (nm.indexOf(c) === 0 || c.indexOf(nm) === 0) hits.push(killers[i].id);
+      }
+      if (hits.length) return uniq(hits);
+    }
+    return null;
+  }
+
+  // Classify graph elements relative to the active killer.
+  // Returns {nodes:{id:'hl'|'dim'|'normal'}, edges:{idx:'hl'|'dim'|'normal'}}
+  function classifyFlow(graph, state, killerId) {
+    var res = { nodes: {}, edges: {} };
+    var killer = killerId ? byId(state.suspects, killerId) : null;
+    function condState(killers) {
+      if (!killers || !killers.length) return 'neutral';
+      if (!killer) return 'neutral';
+      for (var i = 0; i < killers.length; i++) if (killerNameMatches(killers[i], killer)) return 'match';
+      return 'other';
+    }
+    var nodeById = {};
+    graph.nodes.forEach(function (n) { nodeById[n.id] = n; res.nodes[n.id] = 'normal'; });
+    var incoming = {};
+    graph.edges.forEach(function (e, i) {
+      var cs = condState(e.killers);
+      var ts = condState((nodeById[e.to] || {}).killers);
+      var fs = condState((nodeById[e.from] || {}).killers);
+      if (!killer) { res.edges[i] = 'normal'; return; }
+      if (cs === 'other' || ts === 'other' || fs === 'other') res.edges[i] = 'dim';
+      else if (cs === 'match' || ts === 'match') res.edges[i] = 'hl';
+      else res.edges[i] = 'normal';
+      (incoming[e.to] = incoming[e.to] || []).push(i);
+    });
+    graph.nodes.forEach(function (n) {
+      if (!killer) return;
+      var ns = condState(n.killers);
+      if (ns === 'match') { res.nodes[n.id] = 'hl'; return; }
+      if (ns === 'other') { res.nodes[n.id] = 'dim'; return; }
+      var inc = incoming[n.id] || [];
+      if (inc.length && inc.every(function (i) { return res.edges[i] === 'dim'; })) { res.nodes[n.id] = 'dim'; return; }
+      if (inc.some(function (i) { return res.edges[i] === 'hl'; })) { res.nodes[n.id] = 'hl'; return; }
+    });
+    // propagate highlight forward along non-dim edges from highlighted nodes
+    if (killer) {
+      var changed = true, guard = 0;
+      while (changed && guard++ < 500) {
+        changed = false;
+        graph.edges.forEach(function (e, i) {
+          if (res.edges[i] === 'dim') return;
+          if (res.nodes[e.from] === 'hl' && res.nodes[e.to] !== 'dim') {
+            if (res.edges[i] !== 'hl') { res.edges[i] = 'hl'; changed = true; }
+            if (res.nodes[e.to] === 'normal') { res.nodes[e.to] = 'hl'; changed = true; }
+          }
+        });
+      }
+    }
+    return res;
+  }
+
+  /* ---------- Layered layout ---------- */
+  function layoutFlow(graph, opts) {
+    opts = opts || {};
+    var horizontal = graph.direction === 'LR' || graph.direction === 'RL';
+    var ids = graph.nodes.map(function (n) { return n.id; });
+    var out = {}, inc = {};
+    ids.forEach(function (id) { out[id] = []; inc[id] = []; });
+    graph.edges.forEach(function (e) { if (out[e.from] && inc[e.to]) { out[e.from].push(e.to); inc[e.to].push(e.from); } });
+    // rank via longest path, ignoring back edges (DFS)
+    var rank = {}, state = {}, back = {};
+    function dfs(id) {
+      state[id] = 1;
+      out[id].forEach(function (t) {
+        if (state[t] === 1) back[id + '>' + t] = true;
+        else if (!state[t]) dfs(t);
+      });
+      state[id] = 2;
+    }
+    ids.forEach(function (id) { if (!state[id]) dfs(id); });
+    var order = ids.slice();
+    // compute ranks iteratively
+    ids.forEach(function (id) { rank[id] = 0; });
+    for (var it = 0; it < ids.length + 2; it++) {
+      var ch = false;
+      graph.edges.forEach(function (e) {
+        if (back[e.from + '>' + e.to]) return;
+        if (rank[e.from] == null || rank[e.to] == null) return;
+        if (rank[e.to] < rank[e.from] + 1) { rank[e.to] = rank[e.from] + 1; ch = true; }
+      });
+      if (!ch) break;
+    }
+    var layers = {};
+    ids.forEach(function (id) { (layers[rank[id]] = layers[rank[id]] || []).push(id); });
+    var ranks = Object.keys(layers).map(Number).sort(function (a, b) { return a - b; });
+    // barycenter ordering sweeps
+    var pos = {};
+    ranks.forEach(function (r) { layers[r].forEach(function (id, i) { pos[id] = i; }); });
+    for (var s = 0; s < 4; s++) {
+      var fwd = s % 2 === 0;
+      var seq = fwd ? ranks : ranks.slice().reverse();
+      seq.forEach(function (r) {
+        var neigh = fwd ? inc : out;
+        layers[r].sort(function (a, b) {
+          function bary(id) { var ns = neigh[id].filter(function (x) { return rank[x] !== r; }); if (!ns.length) return pos[id]; var t = 0; ns.forEach(function (x) { t += pos[x]; }); return t / ns.length; }
+          return bary(a) - bary(b);
+        });
+        layers[r].forEach(function (id, i) { pos[id] = i; });
+      });
+    }
+    // sizes
+    var nodeById = {};
+    graph.nodes.forEach(function (n) { nodeById[n.id] = n; });
+    function size(n) {
+      var text = n.display || n.label;
+      var lines = wrapText(text, 22);
+      var maxLen = 0; lines.forEach(function (l) { if (l.length > maxLen) maxLen = l.length; });
+      var w = Math.max(90, Math.min(240, maxLen * 7.4 + 28));
+      var h = lines.length * 17 + 22;
+      if (n.shape === 'diamond') { w += 36; h += 18; }
+      if (n.shape === 'circle') { w = Math.max(w, h) + 10; h = w * 0.7; }
+      return { w: w, h: h, lines: lines };
+    }
+    var GAP_SIB = 26, GAP_RANK = 70;
+    var layout = {};
+    var maxCross = 0;
+    var rankExtent = {};
+    ranks.forEach(function (r) {
+      var cross = 0, thick = 0;
+      layers[r].forEach(function (id) {
+        var sz = size(nodeById[id]);
+        layout[id] = { w: sz.w, h: sz.h, lines: sz.lines };
+        cross += (horizontal ? sz.h : sz.w) + GAP_SIB;
+        thick = Math.max(thick, horizontal ? sz.w : sz.h);
+      });
+      cross -= GAP_SIB;
+      rankExtent[r] = { cross: cross, thick: thick };
+      maxCross = Math.max(maxCross, cross);
+    });
+    var along = 20;
+    ranks.forEach(function (r) {
+      var cross = (maxCross - rankExtent[r].cross) / 2 + 20;
+      layers[r].forEach(function (id) {
+        var L = layout[id];
+        var cSize = horizontal ? L.h : L.w;
+        var aSize = horizontal ? L.w : L.h;
+        var a = along + (rankExtent[r].thick - aSize) / 2;
+        if (horizontal) { L.x = a; L.y = cross; } else { L.x = cross; L.y = a; }
+        L.cx = L.x + L.w / 2; L.cy = L.y + L.h / 2;
+        cross += cSize + GAP_SIB;
+      });
+      along += rankExtent[r].thick + GAP_RANK;
+    });
+    var W = 0, H = 0;
+    ids.forEach(function (id) { var L = layout[id]; W = Math.max(W, L.x + L.w); H = Math.max(H, L.y + L.h); });
+    return { nodes: layout, width: W + 20, height: H + 20, horizontal: horizontal, back: back, layers: layers, ranks: ranks };
+  }
+
+  function wrapText(text, maxChars) {
+    var out = [];
+    str(text).split('\n').forEach(function (para) {
+      var words = para.split(/\s+/).filter(Boolean);
+      var cur = '';
+      words.forEach(function (w) {
+        while (w.length > maxChars) { if (cur) { out.push(cur); cur = ''; } out.push(w.slice(0, maxChars)); w = w.slice(maxChars); }
+        if (!cur) cur = w;
+        else if ((cur + ' ' + w).length <= maxChars) cur += ' ' + w;
+        else { out.push(cur); cur = w; }
+      });
+      out.push(cur);
+    });
+    if (!out.length) out.push('');
+    return out;
+  }
+
+  return {
+    VERSION: VERSION, uid: uid, defaultState: defaultState, normalize: normalize, byId: byId,
+    resolveNpc: resolveNpc, resolveLocation: resolveLocation, resolveTown: resolveTown,
+    roomsInTown: roomsInTown, standaloneRooms: standaloneRooms, findPlace: findPlace, placeLabel: placeLabel, placeMatches: placeMatches, placeGroups: placeGroups, placeAvailable: placeAvailable, defaultScopeFor: defaultScopeFor, TOWN_OVR: TOWN_OVR, resolveClue: resolveClue,
+    resolveTimeline: resolveTimeline, resolveScene: resolveScene, appliesTo: appliesTo,
+    killerCandidates: killerCandidates, resetPlayState: resetPlayState,
+    parseFlowchart: parseFlowchart, effectiveNodeKillers: effectiveNodeKillers, classifyFlow: classifyFlow, layoutFlow: layoutFlow,
+    APP_VERSION: APP_VERSION, VERSION_HISTORY: VERSION_HISTORY, killerNameMatches: killerNameMatches, resolveKillerName: resolveKillerName, FIXED_KILLERS: FIXED_KILLERS, fixedKillers: fixedKillers, extractKillers: extractKillers, wrapText: wrapText,
+    NPC_OVR: NPC_OVR, LOC_OVR: LOC_OVR
+  };
+})();
+if (typeof module !== 'undefined' && module.exports) module.exports = MIH;
+
+
+/* =====================================================================
+   UI
+   ===================================================================== */
+(function () {
+  if (typeof document === 'undefined') return;
+  var KEY = 'mih-dm-v1';
+  var S = load();
+  var ui = {
+    tab: 'board',
+    sel: { npcs: null, rooms: null, scenes: null },
+    detail: { npcs: false, rooms: false, scenes: false },
+    editing: { npcs: false, rooms: false, scenes: false },
+    draft: null,
+    clueFilter: { status: 'all', loc: '', suspect: '', showInactive: false },
+    sceneMode: 'table',
+    flowId: null, flowDraft: '', flowSel: null, importSel: {}, importType: {}, importParent: {}, importDefaultTown: "",
+    view: { k: 1, x: 0, y: 0 }, flowSig: ''
+  };
+
+  function load() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (raw) return MIH.normalize(JSON.parse(raw));
+    } catch (e) { console.warn('Could not load saved data', e); }
+    return MIH.defaultState();
+  }
+  var saveTimer = null, saveFailed = false;
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(S)); saveFailed = false; }
+    catch (e) { if (!saveFailed) { saveFailed = true; toast('Could not save locally — export a backup!'); } }
+  }
+
+  /* ---------- helpers ---------- */
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '"', "'": '&#39;' }[c]; }); }
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function $all(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+  function npcName(id) { var n = MIH.byId(S.suspects, id); return n ? (n.name || 'Unnamed') : ''; }
+  function locName(id) { return MIH.placeLabel(S, id); }
+  // Grouped <option> list: each Town Location (selectable as a whole) followed by its rooms, then standalone rooms.
+  function placeOptions(selected, blank) {
+    var pg = MIH.placeGroups(S);
+    var html = blank != null ? '<option value="">' + esc(blank) + '</option>' : '';
+    function opt(id, label) { return '<option value="' + esc(id) + '"' + (id === selected ? ' selected' : '') + '>' + esc(label) + '</option>'; }
+    pg.groups.forEach(function (g) {
+      var tn = g.town.name || 'Unnamed';
+      html += '<optgroup label="🏛 ' + esc(tn) + '">' + opt(g.town.id, '🏛 ' + tn + ' (whole location)') + g.rooms.map(function (r) { return opt(r.id, tn + ' › ' + (r.name || 'Unnamed')); }).join('') + '</optgroup>';
+    });
+    if (pg.standalone.length) {
+      var so = pg.standalone.map(function (r) { return opt(r.id, r.name || 'Unnamed'); }).join('');
+      html += pg.groups.length ? '<optgroup label="Standalone rooms">' + so + '</optgroup>' : so;
+    }
+    return html;
+  }
+  function activeKiller() { return S.session.activeKillerId ? MIH.byId(S.suspects, S.session.activeKillerId) : null; }
+  function kid() { var k = activeKiller(); return k ? k.id : null; }
+  function killerBadge(id) { return id && id === kid() ? ' <span class="badge killer">🔪 KILLER</span>' : ''; }
+  var toastT = null;
+  function toast(msg) {
+    var root = $('#toastRoot');
+    root.innerHTML = '<div class="toast" role="status">' + esc(msg) + '</div>';
+    clearTimeout(toastT);
+    toastT = setTimeout(function () { root.innerHTML = ''; }, 2400);
+  }
+  function confirmBox(title, msg, okLabel, danger) {
+    return new Promise(function (resolve) {
+      var root = $('#modalRoot');
+      root.innerHTML = '<div class="modal-bg"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mdlT"><h3 id="mdlT">' + esc(title) + '</h3><p class="muted">' + esc(msg) + '</p><div class="row"><button class="btn" data-m="no">Cancel</button><button class="btn ' + (danger ? 'danger' : 'primary') + '" data-m="yes">' + esc(okLabel || 'OK') + '</button></div></div></div>';
+      root.onclick = function (e) {
+        var b = e.target.closest('[data-m]');
+        if (b || e.target.classList.contains('modal-bg')) { root.innerHTML = ''; root.onclick = null; resolve(!!b && b.getAttribute('data-m') === 'yes'); }
+      };
+      var yes = root.querySelector('[data-m=yes]'); if (yes) yes.focus();
+    });
+  }
+  function emptyState(icon, title, text, buttons) {
+    return '<div class="empty"><span class="big" aria-hidden="true">' + icon + '</span><h3>' + esc(title) + '</h3><p>' + esc(text) + '</p>' + (buttons ? '<div class="row">' + buttons + '</div>' : '') + '</div>';
+  }
+  function options(list, selected, blank) {
+    return (blank != null ? '<option value="">' + esc(blank) + '</option>' : '') + list.map(function (x) {
+      return '<option value="' + esc(x.id) + '"' + (x.id === selected ? ' selected' : '') + '>' + esc(x.name || 'Unnamed') + '</option>';
+    }).join('');
+  }
+  function variantText(variants) {
+    if (variants === 'always') return 'Always present';
+    if (!variants.length) return 'No variants selected';
+    return 'Only if: ' + variants.map(npcName).filter(Boolean).join(', ');
+  }
+
+  /* ---------- Theme ---------- */
+  function applyVersion() { document.title = 'Murder in Hasbron DM v' + MIH.APP_VERSION; $all('.appver').forEach(function (e) { e.textContent = 'v' + MIH.APP_VERSION; }); }
+  function applyTheme() {
+    document.documentElement.setAttribute('data-theme', S.settings.theme);
+    $('#btnTheme').textContent = S.settings.theme === 'dark' ? '☀️' : '🌙';
+    var meta = document.querySelector('meta[name=theme-color]');
+    if (meta) meta.setAttribute('content', S.settings.theme === 'dark' ? '#1c1815' : '#fffaf2');
+  }
+
+  /* ---------- Top bar ---------- */
+  function renderTop() {
+    var sel = $('#killerSelect');
+    var cands = MIH.killerCandidates(S);
+    var k = activeKiller();
+    var html = '<option value="">' + '— Base (All) —' + '</option>';
+    html += cands.map(function (n) { return '<option value="' + esc(n.id) + '"' + (k && k.id === n.id ? ' selected' : '') + '>🔪 ' + esc(n.name || 'Unnamed') + '</option>'; }).join('');
+    if (k && !k.canBeKiller) html += '<option value="' + esc(k.id) + '" selected>🔪 ' + esc(k.name) + '</option>';
+    sel.innerHTML = html;
+    sel.value = k ? k.id : '';
+    $('#btnBase').classList.toggle('on', !k);
+    $('#btnBase').setAttribute('aria-pressed', String(!k));
+    var banner = $('#variantBanner');
+    if (k) banner.innerHTML = '<span class="ctxpill">🔪 Editing &amp; viewing variant: <b>' + esc(k.name || 'Unnamed') + '</b></span> <span>· new clues, events, scenes &amp; places attach to this killer</span>';
+    else banner.innerHTML = '<span class="ctxpill base">Viewing &amp; editing <b>Base (All Killers)</b></span> <span>· base details and every clue, event &amp; branch</span>';
+    ['#weaponTop', '#weaponMob'].forEach(function (s) { var el = $(s); if (document.activeElement !== el) el.value = S.session.weapon; });
+    ['#sceneTop', '#sceneMob'].forEach(function (s) { var el = $(s); if (document.activeElement !== el) el.value = S.session.crimeScene; });
+    var ss = [];
+    if (S.session.weapon) ss.push('🗡️ ' + S.session.weapon);
+    if (S.session.crimeScene) ss.push('📍 ' + S.session.crimeScene);
+    $('#sessionSummary').textContent = ss.length ? '· ' + ss.join(' · ') : '';
+    $('#locList').innerHTML = S.townLocations.map(function (t) { return '<option value="' + esc(t.name) + '">'; }).concat(S.locations.map(function (l) { return '<option value="' + esc(MIH.placeLabel(S, l.id)) + '">'; })).join('');
+  }
+
+  function setKiller(id) {
+    S.session.activeKillerId = id || null;
+    save(); renderAll();
+  }
+
+  /* ---------- Navigation ---------- */
+  function setTab(tab) {
+    ui.tab = tab;
+    $all('.nav button').forEach(function (b) { var on = b.getAttribute('data-tab') === tab; b.classList.toggle('active', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+    $all('.view').forEach(function (v) { v.classList.toggle('active', v.getAttribute('data-view') === tab); });
+    renderView();
+    try { window.scrollTo(0, 0); } catch (e) {}
+  }
+  function renderView() {
+    if (ui.tab === 'board') renderBoard();
+    else if (ui.tab === 'rooms') renderRooms();
+    else if (ui.tab === 'scenes') renderScenes();
+    else if (ui.tab === 'flow') renderFlow();
+    else if (ui.tab === 'data') renderData();
+  }
+  function renderAll() { renderTop(); renderView(); }
+
+  /* =====================================================================
+     BOARD
+     ===================================================================== */
+  function fieldRow(label, f) {
+    if (!f.value.trim()) return '';
+    return '<dt>' + esc(label) + (f.overridden ? ' <span class="badge override">variant</span>' : '') + '</dt><dd class="' + (f.overridden ? 'ovr' : '') + '">' + esc(f.value) + '</dd>';
+  }
+  function clueCard(c) {
+    var r = MIH.resolveClue(c, kid());
+    var badges = [];
+    badges.push('<span class="badge">' + esc(variantText(c.variants)) + '</span>');
+    if (!r.active) badges.push('<span class="badge">inactive in this variant</span>');
+    if (c.locationId) badges.push('<span>📍 ' + esc(locName(c.locationId)) + '</span>');
+    if (c.suspectId) badges.push('<span>🔪 ' + esc(npcName(c.suspectId)) + '</span>');
+    if (r.status === 'evidence') badges.push('<span class="badge evidence">Real evidence</span>');
+    if (r.status === 'herring') badges.push('<span class="badge herring">Red herring</span>');
+    if (r.status === 'neutral') badges.push('<span class="badge">Neutral</span>');
+    return '<article class="card clue' + (c.found ? ' found' : '') + '"' + (r.active ? '' : ' style="opacity:.55"') + '>' +
+      '<button class="btn foundbtn' + (c.found ? ' on' : '') + '" data-act="cluefound" data-id="' + esc(c.id) + '" aria-pressed="' + !!c.found + '" aria-label="' + (c.found ? 'Found — tap to mark unfound' : 'Unfound — tap to mark found') + '"><span class="ic" aria-hidden="true">' + (c.found ? '✔' : '○') + '</span>' + (c.found ? 'Found' : 'Unfound') + '</button>' +
+      '<div class="body"><div class="row between"><span class="title">' + esc(c.title || 'Untitled clue') + '</span><button class="btn sm ghost" data-act="editclue" data-id="' + esc(c.id) + '" aria-label="Edit clue">✎</button></div>' +
+      (r.text ? '<p class="pre">' + esc(r.text) + (r.textOverridden ? ' <span class="badge override">variant</span>' : '') + '</p>' : '') +
+      (r.note ? '<p class="pre small"><b>Variant note:</b> ' + esc(r.note) + '</p>' : '') +
+      (c.notes ? '<p class="pre small muted">' + esc(c.notes) + '</p>' : '') +
+      '<div class="meta">' + badges.join(' ') + '</div></div></article>';
+  }
+
+  function renderBoard() {
+    var v = $('#view-board');
+    var k = kid();
+    var html = '<div class="viewhead"><h2>Mystery Board</h2><div class="row"><button class="btn sm" data-act="addclue">+ Clue</button><button class="btn sm" data-act="addevent">+ Event</button></div></div>';
+    if (!S.clues.length && !S.timeline.length) {
+      html += emptyState('🕵️', 'Your mystery board is empty', 'Add your clues and timeline events, then choose the killer at the top to run that variant of the adventure.',
+        '<button class="btn primary" data-act="addclue">+ Add Clue</button><button class="btn" data-act="addevent">+ Add Event</button>');
+      v.innerHTML = html; return;
+    }
+    html += '<div class="boardcols">';
+    // Clues
+    var f = ui.clueFilter;
+    var list = S.clues.filter(function (c) {
+      var r = MIH.resolveClue(c, k);
+      if (!r.active && !f.showInactive) return false;
+      if (f.status === 'found' && !c.found) return false;
+      if (f.status === 'unfound' && c.found) return false;
+      if (f.loc && !MIH.placeMatches(S, c.locationId, f.loc)) return false;
+      if (f.suspect && c.suspectId !== f.suspect) return false;
+      return true;
+    });
+    var activeClues = S.clues.filter(function (c) { return MIH.resolveClue(c, k).active; });
+    var foundN = activeClues.filter(function (c) { return c.found; }).length;
+    html += '<div class="section"><div class="viewhead"><h3>Clues <span class="muted small">' + foundN + '/' + activeClues.length + ' found</span></h3><button class="btn sm" data-act="addclue">+ Clue</button></div>';
+    if (S.clues.length) {
+      html += '<div class="filters"><div class="seg" role="group" aria-label="Filter clues by status">' +
+        [['all', 'All'], ['found', 'Found'], ['unfound', 'Unfound']].map(function (x) { return '<button data-act="cluestatus" data-v="' + x[0] + '" class="' + (f.status === x[0] ? 'on' : '') + '">' + x[1] + '</button>'; }).join('') + '</div>' +
+        '<select data-act="clueloc" aria-label="Filter by location">' + placeOptions(f.loc, 'All locations') + '</select>' +
+        '<select data-act="cluesuspect" aria-label="Filter by related killer">' + options(S.suspects, f.suspect, 'All killers') + '</select></div>';
+      if (k && S.clues.length !== activeClues.length) html += '<label class="check small"><input type="checkbox" data-act="clueinactive"' + (f.showInactive ? ' checked' : '') + '> Show clues not present in this variant</label>';
+      html += list.length ? '<div class="stack">' + list.map(clueCard).join('') + '</div>' : '<p class="muted">No clues match these filters.</p>';
+    } else html += emptyState('🔍', 'No clues yet', 'Track clues, where they are, and whether they are real evidence or a red herring in each killer variant.', '<button class="btn primary" data-act="addclue">+ Add Clue</button>');
+    html += '</div>';
+    // Timeline
+    var tl = MIH.resolveTimeline(S, k);
+    html += '<div class="section"><div class="viewhead"><h3>Timeline <span class="muted small">(' + tl.length + ')</span></h3><button class="btn sm" data-act="addevent">+ Event</button></div>';
+    if (S.timeline.length) {
+      html += tl.length ? '<ol class="timeline">' + tl.map(function (t) {
+        return '<li class="' + (t.variants === 'always' ? '' : 'kspec') + '"><div class="row between"><span class="time">' + esc(t.time || '') + '</span><button class="btn sm ghost" data-act="editevent" data-id="' + esc(t.id) + '" aria-label="Edit event">✎</button></div><div class="title">' + esc(t.title || 'Untitled event') + '</div>' + (t.text ? '<p class="pre small">' + esc(t.text) + '</p>' : '') + '<div class="meta"><span class="badge">' + esc(variantText(t.variants)) + '</span></div></li>';
+      }).join('') + '</ol>' : '<p class="muted">No events for this variant.</p>';
+    } else html += emptyState('🕰️', 'No timeline events yet', 'Add what happened and when. Events can be always present or specific to certain killers.', '<button class="btn primary" data-act="addevent">+ Add Event</button>');
+    html += '</div></div>';
+    v.innerHTML = html;
+  }
+
+  /* =====================================================================
+     Selected-killer-first editing
+     ===================================================================== */
+  var NPC_VF = [{ key: 'traits', label: 'Traits' }, { key: 'attitude', label: 'Attitude / demeanor' }, { key: 'alibi', label: 'Alibi' }, { key: 'motive', label: 'Motive' }, { key: 'secrets', label: 'Secrets' }, { key: 'notes', label: 'DM notes' }];
+  var ROOM_VF = [{ key: 'description', label: 'Description' }, { key: 'exits', label: 'Exits / connections' }, { key: 'hiddenEvidence', label: 'Hidden evidence' }, { key: 'secretDetails', label: 'Locked / secret details' }, { key: 'notes', label: 'DM notes' }];
+  var TOWN_VF = [{ key: 'description', label: 'Description' }, { key: 'area', label: 'Area / notes' }, { key: 'hiddenEvidence', label: 'Hidden evidence' }, { key: 'notes', label: 'DM notes' }];
+  var CLUE_VF = [{ key: 'text', label: 'Clue text in this variant' }, { key: 'status', label: 'Status in this variant', type: 'select', options: [['', '— unchanged —'], ['evidence', 'Real evidence'], ['herring', 'Red herring'], ['neutral', 'Neutral']] }, { key: 'note', label: 'Variant note' }];
+  var SCENE_VF = [{ key: 'readAloud', label: 'Read-aloud (variant)' }, { key: 'readMode', label: 'Read-aloud mode', type: 'select', options: [['replace', 'Replace base text'], ['add', 'Add as addendum']] }, { key: 'dmNotes', label: 'DM notes (variant)' }, { key: 'dmMode', label: 'DM notes mode', type: 'select', options: [['replace', 'Replace base notes'], ['add', 'Add as addendum']] }];
+
+  function variantEditing() { return !!kid() && ui.editLayer !== 'base'; }
+  function editorContextBar(kind) {
+    var k = activeKiller();
+    if (!k) return '<div class="ctxbar base"><span>Editing <b>Base (All Killers)</b> details. Pick a killer at the top to edit that killer’s variant directly.</span></div>';
+    var ve = variantEditing();
+    return '<div class="ctxbar' + (ve ? '' : ' base') + '"><div class="small">' + (ve ? '🔪 Editing <b>' + esc(k.name || 'Unnamed') + '’s variant</b> — changes here apply only when ' + esc(k.name || 'this killer') + ' is the killer.' : 'Editing <b>Base (All Killers)</b> details. ' + esc(k.name || 'The selected killer') + ' is still the selected killer.') + '</div>' +
+      '<div class="seg layertoggle" role="group" aria-label="Editing layer">' +
+      '<button type="button" data-act="editlayer" data-v="variant" class="' + (ve ? 'on' : '') + '" aria-pressed="' + ve + '">🔪 ' + esc(k.name || 'Unnamed') + '’s Variant</button>' +
+      '<button type="button" data-act="editlayer" data-v="base" class="' + (!ve ? 'on' : '') + '" aria-pressed="' + (!ve) + '">Base (All Killers)</button></div></div>';
+  }
+  function variantFieldsPanel(kind, fields) {
+    var k = kid();
+    var d = ui.draft;
+    var o = (d.overrides && d.overrides[k]) || {};
+    var html = '<fieldset class="variantfs"><legend>🔪 When ' + esc(npcName(k) || 'this killer') + ' is the killer</legend><p class="small muted">Leave a field blank to keep the Base value (shown faintly inside the field).</p><div class="stack" data-ovr="' + esc(k) + '">';
+    fields.forEach(function (f) {
+      var baseVal = d[f.key] != null ? String(d[f.key]) : '';
+      if (f.type === 'select') {
+        html += '<div class="field"><label>' + esc(f.label) + '</label><select data-o="' + f.key + '">' + f.options.map(function (op) { return '<option value="' + op[0] + '"' + ((o[f.key] || f.options[0][0]) === op[0] ? ' selected' : '') + '>' + esc(op[1]) + '</option>'; }).join('') + '</select></div>';
+      } else {
+        var ph = baseVal.trim() ? 'Base: ' + baseVal : 'Base: (empty)';
+        html += '<div class="field"><label>' + esc(f.label) + '</label><textarea data-o="' + f.key + '" placeholder="' + esc(ph) + '">' + esc(o[f.key] || '') + '</textarea>' +
+          '</div>';
+      }
+    });
+    html += '</div></fieldset>';
+    var others = S.suspects.filter(function (x) { return x.id !== k && d.overrides && d.overrides[x.id] && Object.keys(d.overrides[x.id]).some(function (kk) { return kk !== 'readMode' && kk !== 'dmMode' && String(d.overrides[x.id][kk] || '').trim(); }); });
+    if (others.length) html += '<p class="tiny muted">Other killers with their own variant here: ' + esc(others.map(function (x) { return x.name; }).join(', ')) + '. Switch the killer at the top to edit theirs.</p>';
+    return html;
+  }
+  function scopeControl(variants) {
+    if (variants == null) variants = 'always';
+    var k = kid();
+    var html = '<div class="field scopectl"><span class="lbl">Available for</span><div class="row">';
+    var isAll = variants === 'always';
+    var onlyK = k && !isAll && variants.length === 1 && variants[0] === k;
+    html += '<button type="button" class="btn sm' + (isAll ? ' on' : '') + '" data-act="scopeall" aria-pressed="' + isAll + '">All Killers / Base</button>';
+    if (k) html += '<button type="button" class="btn sm' + (onlyK ? ' on' : '') + '" data-act="scopekiller" aria-pressed="' + !!onlyK + '">🔪 Only ' + esc(npcName(k)) + '</button>';
+    if (!isAll && !onlyK) html += '<span class="badge scope">🔪 Only: ' + esc(variants.map(npcName).filter(Boolean).join(', ') || '—') + '</span>';
+    html += '</div><details class="ovblock"><summary>Choose specific killers</summary><div class="ovbody">' + variantPicker(variants, 'scope').replace('<span class="lbl">Present in</span>', '') + '</div></details></div>';
+    return html;
+  }
+
+  /* ---------- Clue & event editors (inline panel) ---------- */
+  function variantPicker(variants, name) {
+    var always = variants === 'always';
+    var cands = S.suspects;
+    return '<div class="field"><span class="lbl">Present in</span><label class="check"><input type="checkbox" data-d="always" data-grp="' + name + '"' + (always ? ' checked' : '') + '> Always present (every variant)</label>' +
+      '<div class="chips" data-chips="' + name + '"' + (always ? ' style="opacity:.45"' : '') + '>' + (cands.length ? cands.map(function (n) {
+        var on = !always && variants.indexOf(n.id) >= 0;
+        return '<label class="chip' + (on ? ' on' : '') + '"><input type="checkbox" data-d="variant" value="' + esc(n.id) + '"' + (on ? ' checked' : '') + (always ? ' disabled' : '') + '> ' + esc(n.name || 'Unnamed') + '</label>';
+      }).join('') : '<span class="small muted">Add suspects to limit this to specific killer variants.</span>') + '</div></div>';
+  }
+  function readVariantPicker(root) {
+    var a = root.querySelector('[data-d=always]');
+    if (!a || a.checked) return 'always';
+    return $all('[data-d=variant]', root).filter(function (c) { return c.checked; }).map(function (c) { return c.value; });
+  }
+
+  function clueEditor(c, isNew) {
+    var d = ui.draft;
+    return '<div class="card form" id="clueForm"><h3>' + (isNew ? 'New Clue' : 'Edit Clue') + '</h3>' +
+      editorContextBar('clue') +
+      '<div class="field"><label for="cTitle">Clue</label><input type="text" id="cTitle" data-d="title" value="' + esc(d.title) + '" placeholder="Clue name"></div>' +
+      (variantEditing() ? variantFieldsPanel('clue', CLUE_VF) + '<details class="ovblock"><summary>Base details (All Killers)</summary><div class="ovbody"><div class="field"><label for="cText">Base details</label><textarea id="cText" data-d="text">' + esc(d.text) + '</textarea></div></div></details>' : '<div class="field"><label for="cText">Details</label><textarea id="cText" data-d="text" placeholder="What the clue is / what it reveals">' + esc(d.text) + '</textarea></div>') +
+      '<div class="fgrid two"><div class="field"><label for="cLoc">Location</label><select id="cLoc" data-d="locationId">' + placeOptions(d.locationId, '— none —') + '</select></div>' +
+      '<div class="field"><label for="cSus">Related killer</label><select id="cSus" data-d="suspectId">' + options(S.suspects, d.suspectId, '— none —') + '</select></div></div>' +
+      scopeControl(d.variants) +
+      '<div class="field"><label for="cNotes">DM notes</label><textarea id="cNotes" data-d="notes">' + esc(d.notes) + '</textarea></div>' +
+      (S.suspects.length && !variantEditing() ? '<div class="field"><span class="lbl">Per-killer overrides <span class="muted" style="font-weight:400">(clue text / real evidence vs. red herring when that killer is the killer)</span></span>' +
+        S.suspects.map(function (n) {
+          var o = d.overrides[n.id] || { text: '', status: '', note: '' };
+          var hasO = o.text || o.status || o.note;
+          return '<details class="ovblock' + (hasO ? ' has' : '') + '"' + (hasO || n.id === kid() ? ' open' : '') + '><summary>If ' + esc(n.name || 'Unnamed') + ' is the killer' + (hasO ? ' <span class="badge override">override</span>' : '') + '</summary><div class="ovbody" data-ovr="' + esc(n.id) + '">' +
+            '<div class="field"><label>Clue text in this variant (blank = base)</label><textarea data-o="text">' + esc(o.text) + '</textarea></div>' +
+            '<div class="field"><label>Status in this variant</label><select data-o="status"><option value="">— unchanged —</option><option value="evidence"' + (o.status === 'evidence' ? ' selected' : '') + '>Real evidence</option><option value="herring"' + (o.status === 'herring' ? ' selected' : '') + '>Red herring</option><option value="neutral"' + (o.status === 'neutral' ? ' selected' : '') + '>Neutral</option></select></div>' +
+            '<div class="field"><label>Variant note</label><textarea data-o="note">' + esc(o.note) + '</textarea></div></div></details>';
+        }).join('') + '</div>' : '') +
+      '<div class="formactions">' + (isNew ? '' : '<button class="btn danger" data-act="delclue">Delete</button>') + '<span class="grow"></span><button class="btn" data-act="cancelclue">Cancel</button><button class="btn primary" data-act="saveclue">Save Clue</button></div></div>';
+  }
+  function eventEditor(isNew) {
+    var d = ui.draft;
+    return '<div class="card form" id="eventForm"><h3>' + (isNew ? 'New Timeline Event' : 'Edit Timeline Event') + '</h3>' + editorContextBar('event') +
+      '<div class="fgrid two"><div class="field"><label for="eTime">Time label</label><input type="text" id="eTime" data-d="time" value="' + esc(d.time) + '" placeholder="e.g. 9:15 PM, Before dinner"></div>' +
+      '<div class="field"><label for="eSort">Sort order (number, optional)</label><input type="number" id="eSort" data-d="sort" value="' + (d.sort == null ? '' : esc(d.sort)) + '" placeholder="e.g. 1, 2, 3"></div></div>' +
+      '<div class="field"><label for="eTitle">Event</label><input type="text" id="eTitle" data-d="title" value="' + esc(d.title) + '"></div>' +
+      '<div class="field"><label for="eText">Details</label><textarea id="eText" data-d="text">' + esc(d.text) + '</textarea></div>' +
+      scopeControl(d.variants) +
+      '<div class="formactions">' + (isNew ? '' : '<button class="btn danger" data-act="delevent">Delete</button>') + '<span class="grow"></span><button class="btn" data-act="cancelevent">Cancel</button><button class="btn primary" data-act="saveevent">Save Event</button></div></div>';
+  }
+  function collectDraft(root) {
+    $all('[data-d]', root).forEach(function (el) {
+      var k = el.getAttribute('data-d');
+      if (k === 'always' || k === 'variant') return;
+      if (el.type === 'checkbox') ui.draft[k] = el.checked; else ui.draft[k] = el.value;
+    });
+    if (root.querySelector('[data-d=always]')) ui.draft.variants = readVariantPicker(root);
+    $all('[data-ovr]', root).forEach(function (blk) {
+      var id = blk.getAttribute('data-ovr');
+      var o = ui.draft.overrides[id] || {};
+      $all('[data-o]', blk).forEach(function (el) { o[el.getAttribute('data-o')] = el.type === 'checkbox' ? el.checked : el.value; });
+      ui.draft.overrides[id] = o;
+    });
+  }
+
+  /* =====================================================================
+     NPCS & ROOMS (master-detail)
+     ===================================================================== */
+  function mdShell(kind, listHtml, detailHtml, showDetail) {
+    return '<div class="md' + (showDetail ? ' show-detail' : '') + '"><div class="listpane">' + listHtml + '</div><div class="detailpane">' + detailHtml + '</div></div>';
+  }
+
+  function srcBadge(f) { return f.overridden ? ' <span class="badge override">override · this variant</span>' : (kid() ? ' <span class="badge base">base</span>' : ''); }
+  function detailField(label, f, always) {
+    if (!f.value.trim() && !always) return '';
+    return '<dt>' + esc(label) + srcBadge(f) + '</dt><dd class="' + (f.overridden ? 'ovr' : '') + '">' + (f.value.trim() ? esc(f.value) : '<span class="muted">—</span>') + '</dd>';
+  }
+
+
+  function ovrBlocks(kind, fields) {
+    var d = ui.draft;
+    var killers = S.suspects.filter(function (x) { return kind === 'npc' ? true : true; });
+    if (!killers.length) return '<p class="small muted">Add suspects first to create per-killer overrides.</p>';
+    return killers.map(function (n) {
+      if (kind === 'npc' && n.id === d.id) return ''; // an NPC's own "if I am the killer" is still allowed? keep it
+      var o = d.overrides[n.id] || {};
+      var hasO = fields.some(function (f) { return o[f.key] && String(o[f.key]).trim(); });
+      return '<details class="ovblock' + (hasO ? ' has' : '') + '"' + (hasO || n.id === kid() ? ' open' : '') + '><summary>If ' + esc(n.name || 'Unnamed') + ' is the killer' + (hasO ? ' <span class="badge override">override</span>' : '') + '</summary><div class="ovbody" data-ovr="' + esc(n.id) + '">' +
+        fields.map(function (f) {
+          if (f.type === 'select') return '<div class="field"><label>' + esc(f.label) + '</label><select data-o="' + f.key + '">' + f.options.map(function (op) { return '<option value="' + op[0] + '"' + ((o[f.key] || f.options[0][0]) === op[0] ? ' selected' : '') + '>' + esc(op[1]) + '</option>'; }).join('') + '</select></div>';
+          return '<div class="field"><label>' + esc(f.label) + '</label><textarea data-o="' + f.key + '" placeholder="Leave blank to keep base">' + esc(o[f.key] || '') + '</textarea></div>';
+        }).join('') + '</div></details>';
+    }).join('');
+  }
+
+
+  function townOf(room) { return room && room.townId ? MIH.byId(S.townLocations, room.townId) : null; }
+  function currentPlace() {
+    if (!ui.sel.rooms) return null;
+    return MIH.findPlace(S, ui.sel.rooms);
+  }
+  function scopeBadge(item, isPlace) {
+    var k = kid();
+    var out = '';
+    if (item.variants && item.variants !== 'always') out += ' <span class="badge scope">🔪 Only: ' + esc(item.variants.map(npcName).filter(Boolean).join(', ') || '—') + '</span>';
+    var avail = isPlace ? MIH.placeAvailable(S, item.id, k) : MIH.appliesTo(item.variants || 'always', k);
+    if (k && !avail) out += ' <span class="badge">not in this variant</span>';
+    return out;
+  }
+
+  function renderRooms() {
+    var v = $('#view-rooms');
+    var head = '<div class="viewhead"><h2>Places</h2><div class="row"><button class="btn primary sm" data-act="addtown">+ Town Location</button><button class="btn sm" data-act="addloc">+ Room</button></div></div>';
+    var anyPlaces = S.townLocations.length || S.locations.length;
+    if (!anyPlaces && !ui.editing.rooms) {
+      v.innerHTML = head + emptyState('🏛', 'No places yet', 'Add Town Locations — buildings, districts or venues around town — then add the Rooms inside each one. Standalone rooms work too. Places can change, hide evidence, or exist only when a certain killer is the murderer.',
+        '<button class="btn primary" data-act="addtown">+ Add Town Location</button><button class="btn" data-act="addloc">+ Add Standalone Room</button>');
+      return;
+    }
+    if (ui.sel.rooms && !MIH.findPlace(S, ui.sel.rooms)) ui.sel.rooms = null;
+    if (!ui.sel.rooms && !ui.editing.rooms) {
+      ui.sel.rooms = S.townLocations.length ? S.townLocations[0].id : (S.locations.length ? S.locations[0].id : null);
+      ui.detail.rooms = false;
+    }
+    var list = placesList();
+    var detail = '';
+    var p = currentPlace();
+    if (ui.editing.rooms && ui.draft) detail = ui.draftKind === 'town' ? townForm() : locForm();
+    else if (p) detail = p.kind === 'town' ? townDetail(p.item) : locDetail(p.item);
+    else detail = emptyState('🏛', 'Nothing selected', 'Pick a Town Location or room from the list.');
+    var showDetail = ui.detail.rooms || !anyPlaces;
+    v.innerHTML = head + mdShell('rooms', list, detail, showDetail);
+  }
+
+  function placesList() {
+    var k = kid();
+    var selId = ui.sel.rooms;
+    function roomItem(l, nested) {
+      var r = MIH.resolveLocation(l, k);
+      var nc = S.clues.filter(function (c) { return c.locationId === l.id && MIH.resolveClue(c, k).active; }).length;
+      var avail = MIH.placeAvailable(S, l.id, k);
+      return '<button class="listitem roomitem' + (nested ? ' nested' : '') + (l.id === selId ? ' sel' : '') + '" data-act="selloc" data-id="' + esc(l.id) + '"' + (k && !avail ? ' style="opacity:.6"' : '') + '><span aria-hidden="true">🚪</span><span class="li-main"><span class="title">' + esc(l.name || 'Unnamed') + (r.changed ? ' <span class="badge override">changed</span>' : '') + scopeBadge(l, true) + '</span><span class="meta">' + nc + ' active clue' + (nc === 1 ? '' : 's') + '</span></span><span class="chev">›</span></button>';
+    }
+    var html = '<div class="list">';
+    S.townLocations.forEach(function (t) {
+      var r = MIH.resolveTown(t, k);
+      var rooms = MIH.roomsInTown(S, t.id);
+      var avail = MIH.placeAvailable(S, t.id, k);
+      html += '<button class="listitem townitem' + (t.id === selId ? ' sel' : '') + '" data-act="seltown" data-id="' + esc(t.id) + '"' + (k && !avail ? ' style="opacity:.6"' : '') + '><span aria-hidden="true">🏛</span><span class="li-main"><span class="title">' + esc(t.name || 'Unnamed') + (r.changed ? ' <span class="badge override">changed</span>' : '') + scopeBadge(t, true) + '</span><span class="meta">' + rooms.length + ' room' + (rooms.length === 1 ? '' : 's') + '</span></span><span class="chev">›</span></button>';
+      html += rooms.map(function (l) { return roomItem(l, true); }).join('');
+    });
+    var solo = MIH.standaloneRooms(S);
+    if (solo.length) {
+      if (S.townLocations.length) html += '<div class="listhead">Standalone rooms</div>';
+      html += solo.map(function (l) { return roomItem(l, false); }).join('');
+    }
+    html += '</div>';
+    return html;
+  }
+
+  function linkedBadges(ids, labelFn) {
+    return ids.map(labelFn).join(' ');
+  }
+  function whereLabel(linkedId, townId) {
+    if (linkedId === townId) return '';
+    var rm = MIH.byId(S.locations, linkedId);
+    return rm ? ' <span class="tiny muted">in ' + esc(rm.name || 'Unnamed') + '</span>' : '';
+  }
+
+  function townDetail(t) {
+    var k = kid();
+    var r = MIH.resolveTown(t, k);
+    var rooms = MIH.roomsInTown(S, t.id);
+    var ids = [t.id].concat(rooms.map(function (x) { return x.id; }));
+    function inScope(lid) { return ids.indexOf(lid) >= 0; }
+    var clues = S.clues.filter(function (c) { return inScope(c.locationId); });
+    var active = clues.filter(function (c) { return MIH.resolveClue(c, k).active; });
+    var scenes = S.scenes.filter(function (s) { return inScope(s.locationId); });
+    var html = '<div class="card stack"><div class="row between"><button class="btn sm backbtn" data-act="back" data-kind="rooms">‹ All Places</button><div class="row"><button class="btn sm" data-act="edittown">✎ Edit</button></div></div>' +
+      '<div class="crumb tiny muted">🏛 Town Location</div>' +
+      '<h2>' + esc(t.name || 'Unnamed') + (r.changed ? ' <span class="badge override">changed in this variant</span>' : '') + scopeBadge(t, true) + '</h2>' +
+      '<dl class="kv">' + detailField('Description', r.fields.description, true) + detailField('Area / notes', r.fields.area) +
+      detailField('Hidden evidence', r.fields.hiddenEvidence) + detailField('DM notes', r.fields.notes) + '</dl>';
+    // Rooms section
+    html += '<section class="subsection"><div class="viewhead"><h3>Rooms in this Location <span class="muted small">(' + rooms.length + ')</span></h3><button class="btn primary sm" data-act="addroomintown" data-id="' + esc(t.id) + '">+ Add Room</button></div>';
+    if (rooms.length) {
+      html += '<div class="list">' + rooms.map(function (l) {
+        var rr = MIH.resolveLocation(l, k);
+        var nc = S.clues.filter(function (c) { return c.locationId === l.id && MIH.resolveClue(c, k).active; }).length;
+        return '<button class="listitem" data-act="selloc" data-id="' + esc(l.id) + '"><span aria-hidden="true">🚪</span><span class="li-main"><span class="title">' + esc(l.name || 'Unnamed') + (rr.changed ? ' <span class="badge override">changed</span>' : '') + scopeBadge(l, true) + '</span><span class="meta">' + nc + ' active clue' + (nc === 1 ? '' : 's') + '</span></span><span class="chev">›</span></button>';
+      }).join('') + '</div>';
+    } else html += '<p class="small muted">No rooms yet. Tap “+ Add Room” to add one inside ' + esc(t.name || 'this location') + '.</p>';
+    html += '</section>';
+    html += '<div><b class="small">Active clues here (' + active.length + '):</b> ' + (active.length ? active.map(function (c) { var rc = MIH.resolveClue(c, k); return '<span class="badge' + (c.found ? ' found' : '') + '">' + (c.found ? '✔ ' : '○ ') + esc(c.title) + (rc.status === 'herring' ? ' · red herring' : rc.status === 'evidence' ? ' · evidence' : '') + whereLabel(c.locationId, t.id) + '</span>'; }).join(' ') : '<span class="muted small">none</span>') +
+      (clues.length > active.length ? ' <span class="tiny muted">(' + (clues.length - active.length) + ' not present in this variant)</span>' : '') + '</div>' +
+      '<div><b class="small">Scenes here:</b> ' + (scenes.length ? scenes.map(function (s) { return '<span class="badge">' + esc(s.title) + whereLabel(s.locationId, t.id) + '</span>'; }).join(' ') : '<span class="muted small">none</span>') + '</div>';
+    var others = S.suspects.filter(function (x) { return t.overrides[x.id]; });
+    if (others.length) html += '<details class="ovblock"><summary>All variant overrides for this Town Location (' + others.length + ')</summary><div class="ovbody">' + others.map(function (x) {
+      var o = t.overrides[x.id];
+      return '<div class="card tight"><b>If ' + esc(x.name) + ' is the killer</b>' + (x.id === k ? ' <span class="badge override">active</span>' : '') + '<dl class="kv">' + MIH.TOWN_OVR.map(function (f) { return o[f] && o[f].trim() ? '<dt>' + f + '</dt><dd>' + esc(o[f]) + '</dd>' : ''; }).join('') + '</dl></div>';
+    }).join('') + '</div></details>';
+    html += '</div>';
+    return html;
+  }
+
+  function townSelect(selected) {
+    return '<option value="">— Standalone room (no Town Location) —</option>' + S.townLocations.map(function (t) { return '<option value="' + esc(t.id) + '"' + (t.id === selected ? ' selected' : '') + '>🏛 ' + esc(t.name || 'Unnamed') + '</option>'; }).join('');
+  }
+
+  function townForm() {
+    var d = ui.draft;
+    var isNew = !MIH.byId(S.townLocations, d.id);
+    return '<div class="card form" id="townForm"><div class="row between"><button class="btn sm backbtn" data-act="canceltown">‹ Cancel</button><h3>' + (isNew ? 'New Town Location' : 'Edit ' + esc(d.name || 'Town Location')) + '</h3></div>' +
+      editorContextBar('town') +
+      '<div class="field"><label for="tName">Name</label><input type="text" id="tName" data-d="name" value="' + esc(d.name) + '" placeholder="Building, district or venue"></div>' +
+      scopeControl(d.variants) +
+      (variantEditing() ? variantFieldsPanel('town', TOWN_VF) :
+        '<fieldset><legend>Base details (All Killers)</legend><div class="stack">' +
+        '<div class="field"><label for="tDesc">Description</label><textarea id="tDesc" data-d="description">' + esc(d.description) + '</textarea></div>' +
+        '<div class="field"><label for="tArea">Area / notes</label><textarea id="tArea" data-d="area">' + esc(d.area) + '</textarea></div>' +
+        '<div class="field"><label for="tNotes">DM notes</label><textarea id="tNotes" data-d="notes">' + esc(d.notes) + '</textarea></div>' +
+        '</div></fieldset>' +
+        '<fieldset><legend>Per-killer overrides</legend><p class="small muted">How this Town Location changes when a specific killer is the murderer. Blank fields inherit the base details.</p>' +
+        ovrBlocks('town', TOWN_VF.map(function (f) { return { key: f.key, label: f.label }; })) + '</fieldset>') +
+      '<div class="err" id="formErr"></div>' +
+      '<div class="formactions">' + (isNew ? '' : '<button class="btn danger" data-act="deltown">Delete</button>') + '<span class="grow"></span><button class="btn" data-act="canceltown">Cancel</button><button class="btn primary" data-act="savetown">Save</button></div></div>';
+  }
+
+  function locDetail(l) {
+    var k = kid();
+    var r = MIH.resolveLocation(l, k);
+    var town = townOf(l);
+    var clues = S.clues.filter(function (c) { return c.locationId === l.id; });
+    var active = clues.filter(function (c) { return MIH.resolveClue(c, k).active; });
+    var scenes = S.scenes.filter(function (s) { return s.locationId === l.id; });
+    var html = '<div class="card stack"><div class="row between">' +
+      (town ? '<button class="btn sm crumbbtn" data-act="seltown" data-id="' + esc(town.id) + '">‹ 🏛 ' + esc(town.name || 'Unnamed') + '</button>' : '<button class="btn sm backbtn" data-act="back" data-kind="rooms">‹ All Places</button>') +
+      '<button class="btn sm" data-act="editloc">✎ Edit</button></div>' +
+      '<nav class="crumb small muted" aria-label="Breadcrumb"><button class="linkbtn" data-act="back" data-kind="rooms">Places</button> › ' + (town ? '<button class="linkbtn" data-act="seltown" data-id="' + esc(town.id) + '">🏛 ' + esc(town.name || 'Unnamed') + '</button> › ' : '') + '🚪 ' + esc(l.name || 'Unnamed') + '</nav>' +
+      '<h2>' + esc(l.name || 'Unnamed') + (r.changed ? ' <span class="badge override">changed in this variant</span>' : '') + scopeBadge(l, true) + '</h2>' +
+      '<dl class="kv">' + detailField('Description', r.fields.description, true) +
+      detailField('Exits / connections', r.fields.exits) +
+      detailField('Hidden evidence', r.fields.hiddenEvidence) + detailField('Locked / secret details', r.fields.secretDetails) + detailField('DM notes', r.fields.notes) + '</dl>' +
+      '<div class="field"><label for="roomTown" class="small">Town Location</label><div class="row" style="flex-wrap:nowrap"><select id="roomTown" data-act="moveroom" data-id="' + esc(l.id) + '">' + townSelect(l.townId) + '</select></div></div>' +
+      '<div><b class="small">Active clues here (' + active.length + '):</b> ' + (active.length ? active.map(function (c) { var rc = MIH.resolveClue(c, k); return '<span class="badge' + (c.found ? ' found' : '') + '">' + (c.found ? '✔ ' : '○ ') + esc(c.title) + (rc.status === 'herring' ? ' · red herring' : rc.status === 'evidence' ? ' · evidence' : '') + '</span>'; }).join(' ') : '<span class="muted small">none</span>') +
+      (clues.length > active.length ? ' <span class="tiny muted">(' + (clues.length - active.length) + ' not present in this variant)</span>' : '') + '</div>' +
+      (scenes.length ? '<div><b class="small">Scenes here:</b> ' + scenes.map(function (s) { return '<span class="badge">' + esc(s.title) + '</span>'; }).join(' ') + '</div>' : '');
+    var others = S.suspects.filter(function (x) { return l.overrides[x.id]; });
+    if (others.length) html += '<details class="ovblock"><summary>All variant overrides for this room (' + others.length + ')</summary><div class="ovbody">' + others.map(function (x) {
+      var o = l.overrides[x.id];
+      return '<div class="card tight"><b>If ' + esc(x.name) + ' is the killer</b>' + (x.id === k ? ' <span class="badge override">active</span>' : '') + '<dl class="kv">' + MIH.LOC_OVR.map(function (f) { return o[f] && o[f].trim() ? '<dt>' + f + '</dt><dd>' + esc(o[f]) + '</dd>' : ''; }).join('') + '</dl></div>';
+    }).join('') + '</div></details>';
+    html += '</div>';
+    return html;
+  }
+
+  function locForm() {
+    var d = ui.draft;
+    var isNew = !MIH.byId(S.locations, d.id);
+    var town = d.townId ? MIH.byId(S.townLocations, d.townId) : null;
+    return '<div class="card form" id="locForm"><div class="row between"><button class="btn sm backbtn" data-act="cancelloc">‹ Cancel</button><h3>' + (isNew ? 'New Room' + (town ? ' in 🏛 ' + esc(town.name) : '') : 'Edit ' + esc(d.name || 'Room')) + '</h3></div>' +
+      editorContextBar('room') +
+      '<div class="fgrid two"><div class="field"><label for="lName">Name</label><input type="text" id="lName" data-d="name" value="' + esc(d.name) + '"></div>' +
+      '<div class="field"><label for="lTown">Town Location</label><select id="lTown" data-d="townId">' + townSelect(d.townId) + '</select></div></div>' +
+      scopeControl(d.variants) +
+      (variantEditing() ? variantFieldsPanel('room', ROOM_VF) :
+        '<fieldset><legend>Base details (All Killers)</legend><div class="stack">' +
+        '<div class="field"><label for="lDesc">Description</label><textarea id="lDesc" data-d="description">' + esc(d.description) + '</textarea></div>' +
+        '<div class="field"><label for="lExits">Exits / connections</label><textarea id="lExits" data-d="exits">' + esc(d.exits) + '</textarea></div>' +
+        '<div class="field"><label for="lNotes">General DM notes</label><textarea id="lNotes" data-d="notes">' + esc(d.notes) + '</textarea></div>' +
+        '</div></fieldset>' +
+        '<fieldset><legend>Per-killer overrides</legend><p class="small muted">How this room changes when a specific killer is the murderer. Blank fields inherit the base details.</p>' +
+        ovrBlocks('loc', ROOM_VF.map(function (f) { return { key: f.key, label: f.label }; })) + '</fieldset>') +
+      '<div class="err" id="formErr"></div>' +
+      '<div class="formactions">' + (isNew ? '' : '<button class="btn danger" data-act="delloc">Delete</button>') + '<span class="grow"></span><button class="btn" data-act="cancelloc">Cancel</button><button class="btn primary" data-act="saveloc">Save</button></div></div>';
+  }
+
+  /* =====================================================================
+     SCENES
+     ===================================================================== */
+  function sceneFieldHtml(label, f, cls) {
+    var body = '';
+    if (f.mode === 'add') body = (f.base ? '<div class="' + (cls === 'read' ? 'readtext' : 'pre') + '">' + esc(f.base) + '</div>' : '') + '<div style="margin-top:8px;border-top:1px dashed currentColor;padding-top:6px"><span class="badge override">variant addendum</span><div class="' + (cls === 'read' ? 'readtext' : 'pre') + '">' + esc(f.extra) + '</div></div>';
+    else body = '<div class="' + (cls === 'read' ? 'readtext' : 'pre') + '">' + (f.value ? esc(f.value) : '<span class="muted">—</span>') + '</div>';
+    var tag = f.overridden ? ' <span class="badge override">variant ' + (f.mode === 'add' ? 'addendum' : 'override') + '</span>' : '';
+    if (cls === 'read') return '<div class="readbox"><div class="boxlbl">📖 ' + esc(label) + tag + '</div>' + body + '</div>';
+    return '<div class="dmbox"><div class="boxlbl">🔒 ' + esc(label) + ' (DM only)' + tag + '</div>' + body + '</div>';
+  }
+
+  function renderScenes() {
+    var v = $('#view-scenes');
+    var head = '<div class="viewhead"><h2>Scenes &amp; Read-Aloud</h2><div class="row"><div class="row" role="group" aria-label="Scene view mode"><button class="btn sm' + (ui.sceneMode === 'table' ? ' on' : '') + '" data-act="scenemode" data-v="table">Table Mode</button><button class="btn sm' + (ui.sceneMode === 'edit' ? ' on' : '') + '" data-act="scenemode" data-v="edit">Edit</button></div><button class="btn primary sm" data-act="addscene">+ Scene</button></div></div>';
+    if (!S.scenes.length && !ui.editing.scenes) { v.innerHTML = head + emptyState('📜', 'No scenes yet', 'Add scenes in the order you plan to run them, with read-aloud text and private DM notes. Each scene can have different text depending on the killer.', '<button class="btn primary" data-act="addscene">+ Add Scene</button><button class="btn" data-act="gotoflow">Import from a flowchart</button>'); return; }
+    var idx = S.scenes.findIndex(function (s) { return s.id === ui.sel.scenes; });
+    if (idx < 0) { idx = 0; ui.sel.scenes = S.scenes.length ? S.scenes[0].id : null; }
+    var list = '<div class="list">' + S.scenes.map(function (s, i) {
+      var r = MIH.resolveScene(s, kid());
+      return '<div class="row" style="flex-wrap:nowrap;gap:4px"><button class="listitem' + (s.id === ui.sel.scenes ? ' sel' : '') + '" data-act="selscene" data-id="' + esc(s.id) + '"><span class="muted small" style="min-width:22px">' + (i + 1) + '.</span><span class="li-main"><span class="title">' + esc(s.title || 'Untitled scene') + (r.readAloud.overridden || r.dmNotes.overridden ? ' <span class="badge override">variant</span>' : '') + '</span>' + (s.locationId ? '<span class="meta">📍 ' + esc(locName(s.locationId)) + '</span>' : '') + (s.variants && s.variants !== 'always' ? '<span class="meta">' + scopeBadge(s, false) + '</span>' : '') + '</span></button>' +
+        (ui.sceneMode === 'edit' ? '<span class="ord" style="display:flex;flex-direction:column;gap:2px"><button class="btn sm" data-act="sceneup" data-id="' + esc(s.id) + '" aria-label="Move scene up"' + (i === 0 ? ' disabled' : '') + '>▲</button><button class="btn sm" data-act="scenedown" data-id="' + esc(s.id) + '" aria-label="Move scene down"' + (i === S.scenes.length - 1 ? ' disabled' : '') + '>▼</button></span>' : '') + '</div>';
+    }).join('') + '</div>';
+    var detail = '';
+    if (ui.editing.scenes && ui.draft) detail = sceneForm();
+    else if (ui.sel.scenes) {
+      var sc = MIH.byId(S.scenes, ui.sel.scenes);
+      var r = MIH.resolveScene(sc, kid());
+      detail = '<div class="card stack' + (ui.sceneMode === 'table' ? ' tablemode' : '') + '"><div class="row between"><button class="btn sm backbtn" data-act="back" data-kind="scenes">‹ All Scenes</button><span class="muted small">Scene ' + (idx + 1) + ' of ' + S.scenes.length + '</span>' + (ui.sceneMode === 'edit' ? '<button class="btn sm" data-act="editscene">✎ Edit</button>' : '') + '</div>' +
+        '<h2 class="serif">' + esc(sc.title || 'Untitled scene') + '</h2>' + ((sc.locationId || (sc.variants && sc.variants !== 'always')) ? '<div class="meta">' + (sc.locationId ? '📍 ' + esc(locName(sc.locationId)) : '') + scopeBadge(sc, false) + '</div>' : '') +
+        sceneFieldHtml('Read Aloud', r.readAloud, 'read') + sceneFieldHtml('DM Notes', r.dmNotes, 'dm') +
+        '<div class="scenenav"><button class="btn" data-act="sceneprev"' + (idx <= 0 ? ' disabled' : '') + '>‹ Previous</button><button class="btn" data-act="scenenext"' + (idx >= S.scenes.length - 1 ? ' disabled' : '') + '>Next ›</button></div></div>';
+    } else detail = emptyState('📜', 'Nothing selected', 'Pick a scene.');
+    v.innerHTML = head + mdShell('scenes', list, detail, ui.detail.scenes || S.scenes.length === 0);
+  }
+
+  function sceneForm() {
+    var d = ui.draft;
+    var isNew = !MIH.byId(S.scenes, d.id);
+    return '<div class="card form" id="sceneForm"><div class="row between"><button class="btn sm backbtn" data-act="cancelscene">‹ Cancel</button><h3>' + (isNew ? 'New Scene' : 'Edit ' + esc(d.title || 'Scene')) + '</h3></div>' +
+      editorContextBar('scene') +
+      '<fieldset><legend>' + (variantEditing() ? 'Scene (shared)' : 'Base scene (All Killers)') + '</legend><div class="stack">' +
+      '<div class="fgrid two"><div class="field"><label for="sTitle">Title</label><input type="text" id="sTitle" data-d="title" value="' + esc(d.title) + '"></div>' +
+      '<div class="field"><label for="sLoc">Linked location</label><select id="sLoc" data-d="locationId">' + placeOptions(d.locationId, '— none —') + '</select></div></div>' +
+      scopeControl(d.variants) +
+      (variantEditing() ? '' : '<div class="field"><label for="sRead">Base read-aloud text</label><textarea id="sRead" data-d="readAloud" style="min-height:130px">' + esc(d.readAloud) + '</textarea></div>' +
+      '<div class="field"><label for="sDm">Base DM notes</label><textarea id="sDm" data-d="dmNotes">' + esc(d.dmNotes) + '</textarea></div>') +
+      '</div></fieldset>' +
+      (variantEditing() ? variantFieldsPanel('scene', SCENE_VF) : '<fieldset><legend>Per-killer overrides / addenda</legend><p class="small muted">For each killer, replace the base text or add an addendum that is shown after it.</p>' +
+      ovrBlocks('scene', SCENE_VF) +
+      '</fieldset>') + '<div class="err" id="formErr"></div>' +
+      '<div class="formactions">' + (isNew ? '' : '<button class="btn danger" data-act="delscene">Delete</button>') + '<span class="grow"></span><button class="btn" data-act="cancelscene">Cancel</button><button class="btn primary" data-act="savescene">Save</button></div></div>';
+  }
+
+  /* =====================================================================
+     FLOWCHART
+     ===================================================================== */
+  var SVGNS = 'http://www.w3.org/2000/svg';
+  function currentFlow() { return ui.flowId ? MIH.byId(S.flowcharts, ui.flowId) : null; }
+  function flowGraph() { return MIH.parseFlowchart(ui.flowDraft || ''); }
+
+  function renderFlow() {
+    var v = $('#view-flow');
+    if (ui.flowId && !currentFlow()) ui.flowId = null;
+    var k = activeKiller();
+    var html = '<div class="viewhead"><h2>Flowchart Interpreter</h2></div>';
+    if (!S.flowcharts.length && !(ui.flowDraft || '').trim()) {
+      html += emptyState('🔀', 'Turn your flowchart notes into a live map', 'Paste or type your flowchart below — arrows, Mermaid, or an indented outline all work. Branches tagged with a killer, like “[Killer: Name]” or “|If Name|”, light up automatically for the active killer.', '');
+    }
+    html += '<div class="flowcols"><div class="stack">';
+    html += '<div class="card stack"><div class="field"><label for="flowPick">Saved flowcharts</label><div class="row" style="flex-wrap:nowrap"><select id="flowPick" data-act="flowpick"><option value="">— New / unsaved —</option>' + S.flowcharts.map(function (f) { return '<option value="' + esc(f.id) + '"' + (f.id === ui.flowId ? ' selected' : '') + '>' + esc(f.name) + '</option>'; }).join('') + '</select>' +
+      (ui.flowId ? '<button class="btn iconbtn danger" data-act="flowdelete" aria-label="Delete this flowchart">🗑</button>' : '') + '</div></div>' +
+      '<div class="field"><label for="flowSrc">Flowchart text</label><textarea id="flowSrc" class="syntax" style="min-height:200px" spellcheck="false" placeholder="Paste flowchart text here…">' + esc(ui.flowDraft) + '</textarea></div>' +
+      '<div class="row"><button class="btn primary" data-act="flowsave">💾 Save</button><button class="btn" data-act="flowsaveas">Save as new</button><button class="btn" data-act="flowclear">Clear</button></div>' +
+      '<details class="ovblock"><summary>Supported syntax</summary><div class="ovbody small syntax">' +
+      '<div>Library -&gt; Hall</div><div>Hall --&gt;|finds note| Kitchen</div><div>Hall -[secret door]-&gt; Cellar</div><div>Cellar -- ladder --&gt; Attic</div>' +
+      '<div>flowchart TD<br>&nbsp;&nbsp;A[Library] --&gt; B{Who did it?}<br>&nbsp;&nbsp;B --&gt;|Yes| C(Clue)</div>' +
+      '<div>Hall --&gt;|Killer: Name| Study<br>Hall --&gt;|If Name| Garden<br>Study [Killer: Name] --&gt; Attic</div>' +
+      '<div>- Start<br>&nbsp;&nbsp;- Library<br>&nbsp;&nbsp;&nbsp;&nbsp;- Clue<br>&nbsp;&nbsp;- [Killer: Name] branch</div>' +
+      '</div></details></div>';
+    html += '<div id="flowImport"></div>';
+    html += '</div><div class="stack"><div class="card tight"><div class="row between" style="margin-bottom:6px"><b>Diagram</b><span class="small muted" id="flowVariantLbl">' + (k ? 'Highlighting: 🔪 ' + esc(k.name) : 'Base (All): all branches shown') + '</span></div>' +
+      '<div class="flowwrap" id="flowWrap"><svg id="flowSvg" aria-label="Flowchart diagram"></svg><div class="flowtools"><button class="btn iconbtn" data-act="zoomin" aria-label="Zoom in">＋</button><button class="btn iconbtn" data-act="zoomout" aria-label="Zoom out">－</button><button class="btn iconbtn" data-act="zoomfit" aria-label="Fit diagram">⤢</button></div></div>' +
+      '<div class="flowlegend"><span><i class="hl"></i>Active killer path</span><span><i class="dim"></i>Other killer branch</span><span><i></i>Shared</span><span>Tap a node for details</span></div>' +
+      '<div id="flowNodeInfo" style="margin-top:8px"></div><div id="flowWarn" class="small err"></div></div></div></div>';
+    v.innerHTML = html;
+    ui.flowSig = '';
+    drawFlow(true);
+    renderImport();
+  }
+
+  function el(tag, attrs, text) {
+    var e = document.createElementNS(SVGNS, tag);
+    if (attrs) Object.keys(attrs).forEach(function (a) { e.setAttribute(a, attrs[a]); });
+    if (text != null) e.textContent = text;
+    return e;
+  }
+
+  function drawFlow(fit) {
+    var svg = $('#flowSvg');
+    if (!svg) return;
+    var g = flowGraph();
+    ui.graph = g;
+    var cls = MIH.classifyFlow(g, S, kid());
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    var warn = $('#flowWarn'); if (warn) warn.textContent = g.warnings.join(' ');
+    if (!g.nodes.length) {
+      var t = el('text', { x: '50%', y: '50%', 'text-anchor': 'middle', fill: 'currentColor', 'font-size': '14', opacity: '.6' }, 'Your flowchart will appear here');
+      svg.appendChild(t); renderNodeInfo(); return;
+    }
+    var L = MIH.layoutFlow(g);
+    ui.layout = L;
+    var defs = el('defs');
+    [['arrN', 'var(--faint)'], ['arrH', 'var(--accent)']].forEach(function (m) {
+      var mk = el('marker', { id: m[0], viewBox: '0 0 10 10', refX: '9', refY: '5', markerWidth: '7', markerHeight: '7', orient: 'auto-start-reverse' });
+      mk.appendChild(el('path', { d: 'M 0 0 L 10 5 L 0 10 z', fill: m[1] }));
+      defs.appendChild(mk);
+    });
+    svg.appendChild(defs);
+    var root = el('g', { id: 'flowRoot' });
+    svg.appendChild(root);
+    var horiz = L.horizontal;
+    function bez(t, p0, p1, p2, p3) { var u = 1 - t; return u * u * u * p0 + 3 * u * u * t * p1 + 3 * u * t * t * p2 + t * t * t * p3; }
+    // edges
+    var labels = [];
+    g.edges.forEach(function (e, i) {
+      var a = L.nodes[e.from], b = L.nodes[e.to];
+      if (!a || !b) return;
+      var st = cls.edges[i];
+      var d, lx, ly;
+      var isBack = L.back[e.from + '>' + e.to];
+      if (!horiz) {
+        var x1 = a.cx, y1 = a.y + a.h, x2 = b.cx, y2 = b.y;
+        if (isBack || y2 <= y1) {
+          var sx = a.x + a.w, ex = b.x + b.w, off = Math.max(sx, ex) + 40;
+          d = 'M ' + sx + ' ' + a.cy + ' C ' + off + ' ' + a.cy + ', ' + off + ' ' + b.cy + ', ' + (ex + 2) + ' ' + b.cy;
+          lx = bez(0.38, sx, off, off, ex); ly = bez(0.38, a.cy, a.cy, b.cy, b.cy);
+        } else {
+          var my = (y1 + y2) / 2;
+          d = 'M ' + x1 + ' ' + y1 + ' C ' + x1 + ' ' + my + ', ' + x2 + ' ' + my + ', ' + x2 + ' ' + (y2 - 2);
+          lx = bez(0.38, x1, x1, x2, x2); ly = bez(0.38, y1, my, my, y2);
+        }
+      } else {
+        var hx1 = a.x + a.w, hy1 = a.cy, hx2 = b.x, hy2 = b.cy;
+        if (isBack || hx2 <= hx1) {
+          var sy = a.y + a.h, ey = b.y + b.h, off2 = Math.max(sy, ey) + 40;
+          d = 'M ' + a.cx + ' ' + sy + ' C ' + a.cx + ' ' + off2 + ', ' + b.cx + ' ' + off2 + ', ' + b.cx + ' ' + (ey + 2);
+          lx = bez(0.38, a.cx, a.cx, b.cx, b.cx); ly = bez(0.38, sy, off2, off2, ey);
+        } else {
+          var mx = (hx1 + hx2) / 2;
+          d = 'M ' + hx1 + ' ' + hy1 + ' C ' + mx + ' ' + hy1 + ', ' + mx + ' ' + hy2 + ', ' + (hx2 - 2) + ' ' + hy2;
+          lx = bez(0.38, hx1, mx, mx, hx2); ly = bez(0.38, hy1, hy1, hy2, hy2);
+        }
+      }
+      root.appendChild(el('path', { d: d, 'class': 'fedge ' + (st === 'hl' ? 'hl' : st === 'dim' ? 'dim' : ''), 'marker-end': st === 'hl' ? 'url(#arrH)' : 'url(#arrN)' }));
+      var lab = e.label || '';
+      var tgt = g.nodes.filter(function (x) { return x.id === e.to; })[0];
+      var dupK = tgt && e.killers.length && e.killers.every(function (kk) { return tgt.killers.indexOf(kk) >= 0; });
+      if (e.killers.length && !dupK) lab = (lab ? lab + ' · ' : '') + '🔪 ' + e.killers.join(' / ');
+      if (lab) labels.push({ x: lx, y: ly, text: lab, st: st });
+    });
+    // nodes
+    g.nodes.forEach(function (n) {
+      var P = L.nodes[n.id];
+      var st = cls.nodes[n.id];
+      var grp = el('g', { 'class': 'fnode ' + (st === 'hl' ? 'hl' : st === 'dim' ? 'dim' : '') + (ui.flowSel === n.id ? ' sel' : ''), 'data-node': n.id, tabindex: '0', role: 'button' });
+      var x = P.x, y = P.y, w = P.w, h = P.h;
+      if (n.shape === 'diamond') grp.appendChild(el('polygon', { points: [x + w / 2, y, x + w, y + h / 2, x + w / 2, y + h, x, y + h / 2].join(' ') }));
+      else if (n.shape === 'circle') grp.appendChild(el('ellipse', { cx: x + w / 2, cy: y + h / 2, rx: w / 2, ry: h / 2 }));
+      else if (n.shape === 'round' || n.shape === 'subroutine') grp.appendChild(el('rect', { x: x, y: y, width: w, height: h, rx: n.shape === 'round' ? h / 2 : 4 }));
+      else if (n.shape === 'hexagon') { var q = Math.min(18, w / 4); grp.appendChild(el('polygon', { points: [x + q, y, x + w - q, y, x + w, y + h / 2, x + w - q, y + h, x + q, y + h, x, y + h / 2].join(' ') })); }
+      else grp.appendChild(el('rect', { x: x, y: y, width: w, height: h, rx: 8 }));
+      var lines = P.lines;
+      var startY = y + h / 2 - (lines.length - 1) * 8.5 + 4.5;
+      lines.forEach(function (ln, j) { grp.appendChild(el('text', { x: x + w / 2, y: startY + j * 17, 'text-anchor': 'middle' }, ln)); });
+      if (n.killers.length) grp.appendChild(el('text', { x: x + w / 2, y: y - 4, 'text-anchor': 'middle', 'font-size': '10' }, '🔪 ' + n.killers.join(' / ')));
+      root.appendChild(grp);
+    });
+    labels.forEach(function (lb) {
+      var grp = el('g', { 'class': 'elabel ' + (lb.st === 'hl' ? 'hl' : lb.st === 'dim' ? 'dim' : '') });
+      var w = lb.text.length * 6.4 + 10;
+      grp.appendChild(el('rect', { x: lb.x - w / 2, y: lb.y - 9, width: w, height: 18, rx: 4 }));
+      grp.appendChild(el('text', { x: lb.x, y: lb.y + 4, 'text-anchor': 'middle' }, lb.text));
+      root.appendChild(grp);
+    });
+    var sig = (ui.flowDraft || '') + '|' + L.horizontal;
+    if (fit || sig !== ui.flowSig) { fitFlow(); ui.flowSig = sig; } else applyView();
+    renderNodeInfo();
+  }
+
+  function svgSize() { var svg = $('#flowSvg'); var r = svg.getBoundingClientRect(); return { w: r.width || 300, h: r.height || 300 }; }
+  function fitFlow() {
+    if (!ui.layout) return;
+    var s = svgSize();
+    var L = ui.layout;
+    var k = Math.min(s.w / (L.width + 20), s.h / (L.height + 20), 1.4);
+    if (!isFinite(k) || k <= 0) k = 1;
+    ui.view = { k: k, x: (s.w - L.width * k) / 2, y: (s.h - L.height * k) / 2 };
+    applyView();
+  }
+  function applyView() {
+    var root = $('#flowRoot');
+    if (root) root.setAttribute('transform', 'translate(' + ui.view.x + ',' + ui.view.y + ') scale(' + ui.view.k + ')');
+  }
+  function zoomBy(f, cx, cy) {
+    var s = svgSize();
+    if (cx == null) { cx = s.w / 2; cy = s.h / 2; }
+    var nk = Math.max(0.15, Math.min(4, ui.view.k * f));
+    var r = nk / ui.view.k;
+    ui.view.x = cx - (cx - ui.view.x) * r;
+    ui.view.y = cy - (cy - ui.view.y) * r;
+    ui.view.k = nk;
+    applyView();
+  }
+
+  function attachPanZoom() {
+    var wrap = $('#main');
+    var pts = {}; var last = null; var pinch = null; var moved = false; var downNode = null;
+    function svgPt(e) { var r = $('#flowSvg').getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+    wrap.addEventListener('pointerdown', function (e) {
+      var svg = e.target.closest && e.target.closest('#flowSvg');
+      if (!svg) return;
+      pts[e.pointerId] = svgPt(e);
+      var ids = Object.keys(pts);
+      moved = false;
+      var nd = e.target.closest('[data-node]');
+      downNode = nd ? nd.getAttribute('data-node') : null;
+      if (ids.length === 1) last = pts[e.pointerId];
+      if (ids.length === 2) { var a = pts[ids[0]], b = pts[ids[1]]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) }; }
+      svg.classList.add('drag');
+      try { svg.setPointerCapture(e.pointerId); } catch (x) {}
+    });
+    wrap.addEventListener('pointermove', function (e) {
+      if (!pts[e.pointerId]) return;
+      pts[e.pointerId] = svgPt(e);
+      var ids = Object.keys(pts);
+      if (ids.length === 2 && pinch) {
+        var a = pts[ids[0]], b = pts[ids[1]];
+        var d = Math.hypot(a.x - b.x, a.y - b.y);
+        if (pinch.d > 0) zoomBy(d / pinch.d, (a.x + b.x) / 2, (a.y + b.y) / 2);
+        pinch.d = d; moved = true; return;
+      }
+      if (ids.length === 1 && last) {
+        var p = pts[e.pointerId];
+        var dx = p.x - last.x, dy = p.y - last.y;
+        if (Math.abs(dx) + Math.abs(dy) > 3) moved = true;
+        if (moved) { ui.view.x += dx; ui.view.y += dy; applyView(); }
+        last = p;
+      }
+    });
+    function up(e) {
+      if (!pts[e.pointerId]) return;
+      delete pts[e.pointerId];
+      var ids = Object.keys(pts);
+      if (ids.length < 2) pinch = null;
+      if (ids.length === 1) last = pts[ids[0]]; else last = null;
+      var svg = $('#flowSvg'); if (svg && !ids.length) svg.classList.remove('drag');
+      if (!moved && downNode && e.type === 'pointerup') { ui.flowSel = downNode; drawFlow(false); }
+      downNode = null;
+    }
+    wrap.addEventListener('pointerup', up);
+    wrap.addEventListener('pointercancel', up);
+    wrap.addEventListener('wheel', function (e) {
+      if (!(e.target.closest && e.target.closest('#flowSvg'))) return;
+      e.preventDefault();
+      var r = $('#flowSvg').getBoundingClientRect();
+      zoomBy(e.deltaY < 0 ? 1.12 : 0.89, e.clientX - r.left, e.clientY - r.top);
+    }, { passive: false });
+    wrap.addEventListener('keydown', function (e) {
+      var nd = e.target.closest && e.target.closest('[data-node]');
+      if (nd && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); ui.flowSel = nd.getAttribute('data-node'); drawFlow(false); }
+    });
+    var rt = null;
+    window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { if (ui.tab === 'flow') fitFlow(); }, 150); });
+  }
+
+  function renderNodeInfo() {
+    var box = $('#flowNodeInfo');
+    if (!box) return;
+    var g = ui.graph;
+    if (!g || !ui.flowSel) { box.innerHTML = ''; return; }
+    var n = g.nodes.filter(function (x) { return x.id === ui.flowSel; })[0];
+    if (!n) { box.innerHTML = ''; ui.flowSel = null; return; }
+    var nm = function (id) { var x = g.nodes.filter(function (y) { return y.id === id; })[0]; return x ? x.display : '?'; };
+    function conn(e) { return (e.label ? '<i>' + esc(e.label) + '</i> ' : '') + (e.killers.length ? '<span class="badge killer">🔪 ' + esc(e.killers.join(' / ')) + '</span> ' : ''); }
+    var outs = g.edges.filter(function (e) { return e.from === n.id; });
+    var ins = g.edges.filter(function (e) { return e.to === n.id; });
+    box.innerHTML = '<div class="card tight stack"><div class="row between"><b>' + esc(n.display) + '</b>' + (n.killers.length ? '<span class="badge killer">🔪 ' + esc(n.killers.join(' / ')) + '</span>' : '') + '<button class="btn sm ghost" data-act="flownodedesel" aria-label="Close node details">✕</button></div>' +
+      (n.display !== n.label ? '<div class="pre small muted">' + esc(n.label) + '</div>' : '') +
+      '<div class="small"><b>From:</b> ' + (ins.length ? ins.map(function (e) { return esc(nm(e.from)) + (e.label || e.killers.length ? ' (' + conn(e).trim() + ')' : ''); }).join(', ') : '<span class="muted">—</span>') + '</div>' +
+      '<div class="small"><b>Leads to:</b> ' + (outs.length ? outs.map(function (e) { return (e.label || e.killers.length ? '(' + conn(e).trim() + ') ' : '') + esc(nm(e.to)); }).join(', ') : '<span class="muted">—</span>') + '</div></div>';
+  }
+
+  function guessType(n) {
+    var t = (n.display || '').toLowerCase();
+    if (/^clue\b|\bclue:|\bevidence\b/.test(t)) return 'clue';
+    if (/^scene\b|\bscene:|\bread[- ]?aloud\b/.test(t)) return 'scene';
+    if (/^event\b|\bevent:|^\d{1,2}[:.]\d{2}|\b\d{1,2}\s?(am|pm)\b/.test(t)) return 'event';
+    if (/^town\b|\btown:|^building\b|^district\b/.test(t)) return 'town';
+    if (/^location\b|^room\b|\broom:|\blocation:/.test(t)) return 'location';
+    if (n.shape === 'cylinder') return 'location';
+    return 'scene';
+  }
+
+  function renderImport() {
+    var box = $('#flowImport');
+    if (!box) return;
+    var g = ui.graph || flowGraph();
+    if (!g.nodes.length) { box.innerHTML = ''; return; }
+    var eff = MIH.effectiveNodeKillers(g);
+    var types = [['scene', 'Scene'], ['town', 'Town Location'], ['location', 'Room'], ['clue', 'Clue'], ['event', 'Timeline Event'], ['skip', 'Skip']];
+    var rows = g.nodes.map(function (n) {
+      var ty = ui.importType[n.id] || guessType(n);
+      var checked = ui.importSel[n.id] !== false && ty !== 'skip';
+      return '<tr><td><input type="checkbox" data-imp="' + esc(n.id) + '"' + (checked ? ' checked' : '') + ' aria-label="Import ' + esc(n.display) + '"></td><td>' + esc(n.display) + ((eff[n.id] || []).length ? ' <span class="badge killer">🔪 ' + esc(eff[n.id].join(' / ')) + '</span>' : '') + '</td>' +
+        '<td><select data-imptype="' + esc(n.id) + '" aria-label="Import as">' + types.map(function (t) { return '<option value="' + t[0] + '"' + (t[0] === ty ? ' selected' : '') + '>' + t[1] + '</option>'; }).join('') + '</select>' +
+        (S.townLocations.length ? '<select data-impparent="' + esc(n.id) + '" aria-label="Parent Town Location" style="margin-top:4px' + (ty === 'location' ? '' : ';display:none') + '"><option value="">— Standalone —</option>' + S.townLocations.map(function (t) { return '<option value="' + esc(t.id) + '"' + ((ui.importParent[n.id] || ui.importDefaultTown) === t.id ? ' selected' : '') + '>🏛 ' + esc(t.name || 'Unnamed') + '</option>'; }).join('') + '</select>' : '') + '</td></tr>';
+    }).join('');
+    box.innerHTML = '<div class="card stack"><div class="row between"><h3>Import Parsed Nodes</h3><span class="small muted">' + g.nodes.length + ' nodes</span></div>' +
+      '<p class="small muted">Review the parsed nodes and choose what each becomes. Importing appends new entries and never changes existing ones; nodes whose name already exists are skipped. Killer tags become variant limits on clues and events.</p>' +
+      '<div class="row"><button class="btn sm" data-act="impall">Select all</button><button class="btn sm" data-act="impnone">Select none</button></div>' +
+      (S.townLocations.length ? '<div class="field"><label for="impTown" class="small">Put imported Rooms in</label><select id="impTown" data-act="impdefaulttown"><option value="">— Standalone rooms —</option>' + S.townLocations.map(function (t) { return '<option value="' + esc(t.id) + '"' + (ui.importDefaultTown === t.id ? ' selected' : '') + '>🏛 ' + esc(t.name || 'Unnamed') + '</option>'; }).join('') + '</select></div>' : '') +
+      '<div style="overflow-x:auto"><table id="importTable"><thead><tr><th></th><th>Node</th><th>Import as</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+      '<div class="row end"><button class="btn primary" data-act="impgo">Import selected</button></div><div id="impResult" class="small"></div></div>';
+  }
+
+  function killerIdsFromNames(names) {
+    var ids = [];
+    names.forEach(function (nm) {
+      S.suspects.forEach(function (s) { if (MIH.killerNameMatches(nm, s) && ids.indexOf(s.id) < 0) ids.push(s.id); });
+    });
+    return ids;
+  }
+
+  function doImport() {
+    var g = ui.graph || flowGraph();
+    var added = { scene: 0, location: 0, town: 0, clue: 0, event: 0 }, skipped = 0;
+    var newTownByNode = {};
+    function exists(list, name, key) { var nn = name.trim().toLowerCase(); return list.some(function (x) { return String(x[key] || '').trim().toLowerCase() === nn; }); }
+    var effK = MIH.effectiveNodeKillers(g);
+    var ordered = g.nodes.filter(function (n) { return (ui.importType[n.id] || guessType(n)) === 'town'; }).concat(g.nodes.filter(function (n) { return (ui.importType[n.id] || guessType(n)) !== 'town'; }));
+    ordered.forEach(function (n) {
+      var ty = ui.importType[n.id] || guessType(n);
+      var checked = ui.importSel[n.id] !== false && ty !== 'skip';
+      var cb = document.querySelector('[data-imp="' + n.id + '"]');
+      if (cb) checked = cb.checked && ty !== 'skip';
+      if (!checked) return;
+      var name = (n.display || n.label).trim();
+      if (!name) return;
+      var nk = effK[n.id] || [];
+      var variants = nk.length ? killerIdsFromNames(nk) : 'always';
+      if (Array.isArray(variants) && !variants.length) variants = 'always';
+      if (ty === 'scene') {
+        if (exists(S.scenes, name, 'title')) { skipped++; return; }
+        S.scenes.push({ id: MIH.uid('scn'), title: name, locationId: '', readAloud: '', dmNotes: nk.length ? 'Killer branch: ' + nk.join(' / ') : '', overrides: {} }); added.scene++;
+      } else if (ty === 'town') {
+        if (exists(S.townLocations, name, 'name')) { skipped++; var ex = S.townLocations.filter(function (t) { return t.name.trim().toLowerCase() === name.toLowerCase(); })[0]; if (ex) newTownByNode[n.id] = ex.id; return; }
+        var tid = MIH.uid('town');
+        S.townLocations.push({ id: tid, name: name, description: '', area: '', notes: '', variants: 'always', overrides: {} }); added.town++;
+        newTownByNode[n.id] = tid;
+      } else if (ty === 'location') {
+        if (exists(S.locations, name, 'name')) { skipped++; return; }
+        var psel = document.querySelector('[data-impparent="' + n.id + '"]');
+        var par = psel ? psel.value : (ui.importParent[n.id] != null ? ui.importParent[n.id] : (ui.importDefaultTown || ''));
+        if (!par) {
+          // No explicit parent: if this node hangs directly under a node imported as a Town Location, use that town.
+          g.edges.forEach(function (e) { if (!par && e.to === n.id && newTownByNode[e.from]) par = newTownByNode[e.from]; });
+        }
+        if (par && !MIH.byId(S.townLocations, par)) par = '';
+        S.locations.push({ id: MIH.uid('loc'), name: name, description: '', exits: '', notes: '', townId: par, variants: 'always', overrides: {} }); added.location++;
+      } else if (ty === 'clue') {
+        if (exists(S.clues, name, 'title')) { skipped++; return; }
+        S.clues.push({ id: MIH.uid('clue'), title: name.replace(/^clue\s*:\s*/i, ''), text: '', locationId: '', suspectId: '', variants: variants, found: false, notes: '', overrides: {} }); added.clue++;
+      } else if (ty === 'event') {
+        if (exists(S.timeline, name, 'title')) { skipped++; return; }
+        S.timeline.push({ id: MIH.uid('evt'), time: '', sort: null, title: name, text: '', variants: variants, order: S.timeline.length }); added.event++;
+      }
+    });
+    save();
+    var parts = [];
+    if (added.scene) parts.push(added.scene + ' scene(s)');
+    if (added.town) parts.push(added.town + ' Town Location(s)');
+    if (added.location) parts.push(added.location + ' room(s)');
+    if (added.clue) parts.push(added.clue + ' clue(s)');
+    if (added.event) parts.push(added.event + ' event(s)');
+    var msg = (parts.length ? 'Imported ' + parts.join(', ') + '.' : 'Nothing imported.') + (skipped ? ' Skipped ' + skipped + ' already existing.' : '');
+    toast(msg);
+    var r = $('#impResult'); if (r) r.textContent = msg;
+    renderTop();
+  }
+
+  /* =====================================================================
+     DATA
+     ===================================================================== */
+  function renderData() {
+    var v = $('#view-data');
+    var counts = S.townLocations.length + ' Town Locations · ' + S.locations.length + ' rooms · ' + S.clues.length + ' clues · ' + S.timeline.length + ' events · ' + S.scenes.length + ' scenes · ' + S.flowcharts.length + ' flowcharts';
+    v.innerHTML = '<div class="viewhead"><h2>Data &amp; Backup</h2><span class="savehint">Auto-saves to this browser</span></div>' +
+      '<p class="muted small">' + esc(counts) + '</p>' +
+      '<div class="datagrid">' +
+      '<div class="card stack versioncard" id="versionCard"><h3>Version</h3><p class="small">Murder in Hasbron DM <b class="appver-data">v' + esc(MIH.APP_VERSION) + '</b></p><ul class="verhist">' + MIH.VERSION_HISTORY.map(function (h) { return '<li><b>v' + esc(h.v) + '</b> — ' + esc(h.text) + (h.v === MIH.APP_VERSION ? ' <span class="badge">current</span>' : '') + '</li>'; }).join('') + '</ul></div>' +
+      '<div class="card stack"><h3>Export</h3><p class="small muted">Download a backup file, or copy the JSON to paste on another device (e.g. Fold ⇄ laptop).</p><div class="row"><button class="btn primary" data-act="exportfile">⬇ Export JSON file</button><button class="btn" data-act="copyjson">⧉ Copy JSON</button></div><textarea id="exportArea" class="hidden" readonly aria-label="Exported JSON"></textarea></div>' +
+      '<div class="card stack"><h3>Import</h3><p class="small muted">Load a backup file or paste JSON. This replaces the data currently in this browser.</p><div class="row"><button class="btn" data-act="importfile">⬆ Import JSON file</button></div><textarea id="pasteArea" placeholder="Paste exported JSON here…" aria-label="Paste JSON"></textarea><div class="row"><button class="btn" data-act="pastejson">Import pasted JSON</button></div><div class="err small" id="importErr"></div></div>' +
+      '<div class="card stack"><h3>Session</h3><p class="small muted">Reset Session Play State marks all clues unfound but keeps all your prep.</p><div class="row"><button class="btn" data-act="resetsession">↺ Reset Session Play State</button></div><hr style="border:0;border-top:1px solid var(--line);width:100%"><p class="small muted">Erase all prep and start blank. The six killers stay.</p><div class="row"><button class="btn danger" data-act="wipeall">Delete all data</button></div>' +
+      '<hr style="border:0;border-top:1px solid var(--line);width:100%"><div class="row"><span class="small">Theme</span><button class="btn sm" data-act="theme">' + (S.settings.theme === 'dark' ? '☀️ Switch to light' : '🌙 Switch to dark') + '</button></div></div>' +
+      '</div>';
+  }
+
+  function exportJson() { var out = { appVersion: MIH.APP_VERSION }; Object.keys(S).forEach(function (k) { out[k] = S[k]; }); return JSON.stringify(out, null, 2); }
+  function downloadJson() {
+    var blob = new Blob([exportJson()], { type: 'application/json' });
+    var a = document.createElement('a');
+    var d = new Date(); var stamp = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'hasbron-backup-v' + MIH.APP_VERSION + '-' + stamp + '.json';
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    toast('Backup downloaded');
+  }
+  function copyJson() {
+    var txt = exportJson();
+    function fallback() {
+      var ta = $('#exportArea');
+      ta.classList.remove('hidden'); ta.value = txt; ta.focus(); ta.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) {}
+      toast(ok ? 'JSON copied to clipboard' : 'Select the text below and copy it');
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(function () { toast('JSON copied to clipboard'); }, fallback);
+    else fallback();
+  }
+  function importJsonText(txt) {
+    var err = $('#importErr');
+    try {
+      var obj = JSON.parse(txt);
+      if (!obj || typeof obj !== 'object' || Array.isArray(obj)) throw new Error('Not a Murder in Hasbron backup');
+      if (!['suspects', 'locations', 'townLocations', 'clues', 'scenes', 'timeline', 'flowcharts'].some(function (k) { return Array.isArray(obj[k]); })) throw new Error('No adventure data found in this JSON');
+      return confirmBox('Replace current data?', 'Importing replaces everything currently saved in this browser. Export a backup first if you need it.', 'Import', true).then(function (ok) {
+        if (!ok) return;
+        S = MIH.normalize(obj);
+        ui.sel = { npcs: null, rooms: null, scenes: null }; ui.detail = { npcs: false, rooms: false, scenes: false };
+        ui.editing = { npcs: false, rooms: false, scenes: false }; ui.draft = null;
+        ui.flowId = S.flowcharts.length ? S.flowcharts[0].id : null; ui.flowDraft = ui.flowId ? S.flowcharts[0].source : '';
+        save(); applyTheme(); renderAll(); toast('Data imported');
+      });
+    } catch (e) {
+      if (err) err.textContent = 'Could not import: ' + e.message;
+      toast('Import failed');
+    }
+  }
+
+  /* =====================================================================
+     Actions
+     ===================================================================== */
+  function clone(x) { return JSON.parse(JSON.stringify(x)); }
+  function startLocEdit(l, townId) {
+    ui.draftKind = 'room'; ui.editLayer = 'variant';
+    ui.draft = l ? clone(l) : { id: MIH.uid('loc'), name: '', description: '', exits: '', notes: '', townId: townId || '', variants: MIH.defaultScopeFor(kid()), overrides: {} };
+    if (!ui.draft.variants) ui.draft.variants = 'always';
+    if (ui.draft.townId == null) ui.draft.townId = '';
+    ui.editing.rooms = true; ui.detail.rooms = true;
+    if (ui.tab !== 'rooms') setTab('rooms'); else renderRooms();
+    setTimeout(function () { var f = $('#lName'); if (f) f.focus(); }, 30);
+  }
+  function startTownEdit(t) {
+    ui.draftKind = 'town'; ui.editLayer = 'variant';
+    ui.draft = t ? clone(t) : { id: MIH.uid('town'), name: '', description: '', area: '', notes: '', variants: MIH.defaultScopeFor(kid()), overrides: {} };
+    if (!ui.draft.variants) ui.draft.variants = 'always';
+    ui.editing.rooms = true; ui.detail.rooms = true;
+    if (ui.tab !== 'rooms') setTab('rooms'); else renderRooms();
+    setTimeout(function () { var f = $('#tName'); if (f) f.focus(); }, 30);
+  }
+  function currentEditorRoot() {
+    var h = $('#boardEditorHolder');
+    if (h && boardEditor) return h;
+    return $('.view.active .form');
+  }
+  function rerenderEditor() {
+    var h = $('#boardEditorHolder');
+    if (h && boardEditor && ui.draft) {
+      h.innerHTML = boardEditor.kind === 'clue' ? clueEditor(null, boardEditor.isNew) : eventEditor(boardEditor.isNew);
+      return;
+    }
+    renderView();
+  }
+
+  function startSceneEdit(s) {
+    ui.editLayer = 'variant';
+    ui.draft = s ? clone(s) : { id: MIH.uid('scn'), title: '', locationId: '', readAloud: '', dmNotes: '', variants: MIH.defaultScopeFor(kid()), overrides: {} };
+    if (!ui.draft.variants) ui.draft.variants = 'always';
+    ui.editing.scenes = true; ui.detail.scenes = true; ui.sceneMode = 'edit';
+    if (ui.tab !== 'scenes') setTab('scenes'); else renderScenes();
+    setTimeout(function () { var f = $('#sTitle'); if (f) f.focus(); }, 30);
+  }
+  var boardEditor = null; // {kind:'clue'|'event', isNew}
+  function openBoardEditor(kind, item) {
+    var scope = MIH.defaultScopeFor(kid());
+    if (kind === 'clue') ui.draft = item ? clone(item) : { id: MIH.uid('clue'), title: '', text: '', locationId: '', suspectId: '', variants: scope, found: false, notes: '', overrides: {} };
+    else ui.draft = item ? clone(item) : { id: MIH.uid('evt'), time: '', sort: null, title: '', text: '', variants: scope, order: S.timeline.length };
+    ui.editLayer = 'variant';
+    boardEditor = { kind: kind, isNew: !item };
+    if (ui.tab !== 'board') setTab('board');
+    renderBoard();
+    var v = $('#view-board');
+    var holder = document.createElement('div');
+    holder.id = 'boardEditorHolder';
+    holder.style.marginBottom = '14px';
+    holder.innerHTML = kind === 'clue' ? clueEditor(item, !item) : eventEditor(!item);
+    v.insertBefore(holder, v.children[1] || null);
+    holder.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  }
+  function closeBoardEditor() { boardEditor = null; ui.draft = null; renderBoard(); }
+
+  function upsert(list, item) {
+    var i = list.findIndex(function (x) { return x.id === item.id; });
+    if (i >= 0) list[i] = item; else list.push(item);
+  }
+  function moveScene(id, dir) {
+    var i = S.scenes.findIndex(function (s) { return s.id === id; });
+    var j = i + dir;
+    if (i < 0 || j < 0 || j >= S.scenes.length) return;
+    var t = S.scenes[i]; S.scenes[i] = S.scenes[j]; S.scenes[j] = t;
+    save(); renderScenes();
+  }
+
+  function onClick(e) {
+    var nav = e.target.closest('.nav button');
+    if (nav) { setTab(nav.getAttribute('data-tab')); return; }
+    if (e.target.closest('#btnTheme')) { toggleTheme(); return; }
+    if (e.target.closest('#btnBase')) { setKiller(null); return; }
+    if (e.target.closest('#btnRandom')) {
+      var c = MIH.killerCandidates(S);
+      if (!c.length) { toast('No killers available'); return; }
+      var pick = c[Math.floor(Math.random() * c.length)];
+      if (c.length > 1) { var guard = 0; while (pick.id === S.session.activeKillerId && guard++ < 20) pick = c[Math.floor(Math.random() * c.length)]; }
+      setKiller(pick.id); toast('Killer: ' + pick.name);
+      return;
+    }
+    var b = e.target.closest('[data-act]');
+    if (!b || b.tagName === 'SELECT' || b.tagName === 'INPUT') return;
+    var act = b.getAttribute('data-act');
+    var id = b.getAttribute('data-id');
+    var h = $('#boardEditorHolder');
+
+    switch (act) {
+      /* board */
+      case 'cluefound': { var c = MIH.byId(S.clues, id); if (c) { c.found = !c.found; save(); renderBoard(); restoreEditor(h); } break; }
+      case 'cluestatus': ui.clueFilter.status = b.getAttribute('data-v'); renderBoard(); restoreEditor(h); break;
+      case 'addclue': openBoardEditor('clue', null); break;
+      case 'editclue': openBoardEditor('clue', MIH.byId(S.clues, id)); break;
+      case 'cancelclue': case 'cancelevent': closeBoardEditor(); break;
+      case 'saveclue': {
+        collectDraft(h);
+        if (!ui.draft.title.trim() && !ui.draft.text.trim()) { toast('Give the clue a name'); return; }
+        if (!ui.draft.title.trim()) ui.draft.title = ui.draft.text.trim().slice(0, 40);
+        var norm = MIH.normalize({ clues: [ui.draft], suspects: S.suspects, locations: S.locations, townLocations: S.townLocations });
+        var saved = norm.clues[0]; saved.found = !!ui.draft.found;
+        upsert(S.clues, saved); save(); closeBoardEditor(); toast('Clue saved'); break;
+      }
+      case 'delclue': confirmBox('Delete clue?', 'This removes the clue from your prep.', 'Delete', true).then(function (ok) { if (ok) { S.clues = S.clues.filter(function (x) { return x.id !== ui.draft.id; }); save(); closeBoardEditor(); } }); break;
+      case 'addevent': openBoardEditor('event', null); break;
+      case 'editevent': openBoardEditor('event', MIH.byId(S.timeline, id)); break;
+      case 'saveevent': {
+        collectDraft(h);
+        if (!ui.draft.title.trim() && !ui.draft.text.trim()) { toast('Describe the event'); return; }
+        if (!ui.draft.title.trim()) ui.draft.title = ui.draft.text.trim().slice(0, 40);
+        var ne = MIH.normalize({ timeline: [ui.draft], suspects: S.suspects }).timeline[0];
+        upsert(S.timeline, ne); save(); closeBoardEditor(); toast('Event saved'); break;
+      }
+      case 'delevent': confirmBox('Delete event?', 'This removes the timeline event.', 'Delete', true).then(function (ok) { if (ok) { S.timeline = S.timeline.filter(function (x) { return x.id !== ui.draft.id; }); save(); closeBoardEditor(); } }); break;
+
+      case 'back': { var kind = b.getAttribute('data-kind'); ui.detail[kind] = false; ui.editing[kind] = false; ui.draft = null; renderView(); break; }
+
+      /* places: town locations & rooms */
+      case 'addtown': startTownEdit(null); break;
+      case 'seltown': ui.sel.rooms = id; ui.detail.rooms = true; ui.editing.rooms = false; ui.draft = null; renderRooms(); break;
+      case 'edittown': startTownEdit(MIH.byId(S.townLocations, ui.sel.rooms)); break;
+      case 'canceltown': ui.editing.rooms = false; ui.draft = null; renderRooms(); break;
+      case 'savetown': {
+        collectDraft($('#townForm'));
+        if (!ui.draft.name.trim()) { $('#formErr').textContent = 'Please enter a name.'; return; }
+        var nt = MIH.normalize({ townLocations: S.townLocations.filter(function (x) { return x.id !== ui.draft.id; }).concat([ui.draft]), suspects: S.suspects }).townLocations.filter(function (x) { return x.id === ui.draft.id; })[0];
+        upsert(S.townLocations, nt); save();
+        ui.sel.rooms = nt.id; ui.editing.rooms = false; ui.draft = null; ui.detail.rooms = true;
+        renderTop(); renderRooms(); toast('Saved'); break;
+      }
+      case 'deltown': confirmBox('Delete Town Location?', 'Its rooms are kept and become standalone rooms. Clues and scenes linked to the Town Location itself become unlinked.', 'Delete', true).then(function (ok) {
+        if (!ok) return;
+        var tid = ui.draft.id;
+        S.townLocations = S.townLocations.filter(function (x) { return x.id !== tid; });
+        S.locations.forEach(function (l) { if (l.townId === tid) l.townId = ''; });
+        S = MIH.normalize(S); save();
+        ui.editing.rooms = false; ui.draft = null; ui.sel.rooms = null; ui.detail.rooms = false; renderTop(); renderRooms();
+      }); break;
+      case 'addroomintown': startLocEdit(null, id); break;
+      case 'moveroom': break;
+      case 'addloc': startLocEdit(null, ''); break;
+      case 'selloc': ui.sel.rooms = id; ui.detail.rooms = true; ui.editing.rooms = false; ui.draft = null; renderRooms(); break;
+      case 'editloc': startLocEdit(MIH.byId(S.locations, ui.sel.rooms)); break;
+      case 'cancelloc': {
+        ui.editing.rooms = false; ui.draft = null;
+        if (!currentPlace()) ui.detail.rooms = false;
+        renderRooms(); break;
+      }
+      case 'saveloc': {
+        collectDraft($('#locForm'));
+        if (!ui.draft.name.trim()) { $('#formErr').textContent = 'Please enter a name.'; return; }
+        var nl = MIH.normalize({ locations: [ui.draft], suspects: S.suspects, townLocations: S.townLocations }).locations[0];
+        upsert(S.locations, nl); save();
+        ui.sel.rooms = nl.id; ui.editing.rooms = false; ui.draft = null; ui.detail.rooms = true;
+        renderTop(); renderRooms(); toast('Saved'); break;
+      }
+      case 'delloc': confirmBox('Delete room?', 'Clues and scenes linked to it will become unlinked.', 'Delete', true).then(function (ok) {
+        if (!ok) return;
+        var room = MIH.byId(S.locations, ui.draft.id);
+        var parent = room ? room.townId : '';
+        S.locations = S.locations.filter(function (x) { return x.id !== ui.draft.id; });
+        S = MIH.normalize(S); save();
+        ui.editing.rooms = false; ui.draft = null; ui.sel.rooms = parent && MIH.byId(S.townLocations, parent) ? parent : null; ui.detail.rooms = !!ui.sel.rooms; renderTop(); renderRooms();
+      }); break;
+
+      /* selected-killer editing layer & scope */
+      case 'editlayer': {
+        var root = currentEditorRoot();
+        if (root) collectDraft(root);
+        ui.editLayer = b.getAttribute('data-v') === 'base' ? 'base' : 'variant';
+        rerenderEditor();
+        break;
+      }
+      case 'scopeall': case 'scopekiller': {
+        var root2 = currentEditorRoot();
+        if (root2) collectDraft(root2);
+        ui.draft.variants = act === 'scopeall' ? 'always' : (kid() ? [kid()] : 'always');
+        rerenderEditor();
+        break;
+      }
+
+      /* scenes */
+      case 'addscene': startSceneEdit(null); break;
+      case 'gotoflow': setTab('flow'); break;
+      case 'scenemode': ui.sceneMode = b.getAttribute('data-v'); if (ui.sceneMode === 'table') { ui.editing.scenes = false; ui.draft = null; } renderScenes(); break;
+      case 'selscene': ui.sel.scenes = id; ui.detail.scenes = true; ui.editing.scenes = false; ui.draft = null; renderScenes(); break;
+      case 'editscene': startSceneEdit(MIH.byId(S.scenes, ui.sel.scenes)); break;
+      case 'cancelscene': ui.editing.scenes = false; ui.draft = null; renderScenes(); break;
+      case 'savescene': {
+        collectDraft($('#sceneForm'));
+        if (!ui.draft.title.trim()) { $('#formErr').textContent = 'Please enter a title.'; return; }
+        var ns = MIH.normalize({ scenes: [ui.draft], suspects: S.suspects, locations: S.locations, townLocations: S.townLocations }).scenes[0];
+        upsert(S.scenes, ns); save();
+        ui.sel.scenes = ns.id; ui.editing.scenes = false; ui.draft = null; ui.detail.scenes = true; renderScenes(); toast('Saved'); break;
+      }
+      case 'delscene': confirmBox('Delete scene?', 'This removes the scene.', 'Delete', true).then(function (ok) {
+        if (!ok) return;
+        S.scenes = S.scenes.filter(function (x) { return x.id !== ui.draft.id; }); save();
+        ui.editing.scenes = false; ui.draft = null; ui.sel.scenes = null; ui.detail.scenes = false; renderScenes();
+      }); break;
+      case 'sceneup': moveScene(id, -1); break;
+      case 'scenedown': moveScene(id, 1); break;
+      case 'sceneprev': case 'scenenext': {
+        var i = S.scenes.findIndex(function (s) { return s.id === ui.sel.scenes; });
+        var j = act === 'sceneprev' ? i - 1 : i + 1;
+        if (j >= 0 && j < S.scenes.length) { ui.sel.scenes = S.scenes[j].id; renderScenes(); }
+        break;
+      }
+
+      /* flow */
+      case 'flowsave': case 'flowsaveas': {
+        var src = $('#flowSrc').value; ui.flowDraft = src;
+        var f = act === 'flowsave' ? currentFlow() : null;
+        if (f) { f.source = src; save(); renderFlow(); toast('Flowchart saved'); }
+        else {
+          var nm = window.prompt('Name this flowchart', 'Flowchart ' + (S.flowcharts.length + 1));
+          if (nm == null) return;
+          var nf = { id: MIH.uid('flow'), name: nm.trim() || 'Flowchart ' + (S.flowcharts.length + 1), source: src };
+          S.flowcharts.push(nf); ui.flowId = nf.id; save(); renderFlow(); toast('Flowchart saved');
+        }
+        break;
+      }
+      case 'flowdelete': confirmBox('Delete flowchart?', 'The saved flowchart script will be removed. Imported scenes, clues etc. stay.', 'Delete', true).then(function (ok) {
+        if (!ok) return;
+        S.flowcharts = S.flowcharts.filter(function (x) { return x.id !== ui.flowId; }); ui.flowId = null; ui.flowDraft = ''; save(); renderFlow();
+      }); break;
+      case 'flowclear': ui.flowDraft = ''; ui.flowId = null; ui.flowSel = null; renderFlow(); break;
+      case 'zoomin': zoomBy(1.25); break;
+      case 'zoomout': zoomBy(0.8); break;
+      case 'zoomfit': fitFlow(); break;
+      case 'flownodedesel': ui.flowSel = null; drawFlow(false); break;
+      case 'impall': case 'impnone': $all('[data-imp]').forEach(function (c) { c.checked = act === 'impall'; ui.importSel[c.getAttribute('data-imp')] = c.checked; }); break;
+      case 'impgo': doImport(); break;
+
+      /* data */
+      case 'exportfile': downloadJson(); break;
+      case 'copyjson': copyJson(); break;
+      case 'importfile': $('#fileImport').click(); break;
+      case 'pastejson': { var t = $('#pasteArea').value.trim(); if (!t) { $('#importErr').textContent = 'Paste JSON first.'; return; } importJsonText(t); break; }
+      case 'resetsession': confirmBox('Reset session play state?', 'Found clues become unfound. Your prep is kept.', 'Reset').then(function (ok) { if (ok) { MIH.resetPlayState(S); save(); renderData(); toast('Session play state reset'); } }); break;
+      case 'wipeall': confirmBox('Delete all data?', 'This erases every Town Location, room, clue, event, scene and flowchart in this browser. The six killers stay. This cannot be undone.', 'Delete everything', true).then(function (ok) {
+        if (!ok) return;
+        var theme = S.settings.theme;
+        S = MIH.defaultState(); S.settings.theme = theme; ui.flowId = null; ui.flowDraft = ''; save(); renderAll(); toast('All data deleted');
+      }); break;
+      case 'theme': toggleTheme(); break;
+    }
+  }
+  function restoreEditor(h) {
+    if (h && boardEditor && ui.draft) {
+      var holder = document.createElement('div');
+      holder.id = 'boardEditorHolder'; holder.style.marginBottom = '14px';
+      holder.innerHTML = h.innerHTML;
+      var v = $('#view-board');
+      v.insertBefore(holder, v.children[1] || null);
+    }
+  }
+  function toggleTheme() { S.settings.theme = S.settings.theme === 'dark' ? 'light' : 'dark'; save(); applyTheme(); if (ui.tab === 'data') renderData(); }
+
+  function onChange(e) {
+    var t = e.target;
+    if (t.id === 'killerSelect') { setKiller(t.value || null); return; }
+    if (t.id === 'flowPick') {
+      ui.flowId = t.value || null; var f = currentFlow(); ui.flowDraft = f ? f.source : ''; ui.flowSel = null; ui.importSel = {}; ui.importType = {}; renderFlow(); return;
+    }
+    var act = t.getAttribute && t.getAttribute('data-act');
+    if (act === 'clueloc') { ui.clueFilter.loc = t.value; renderBoard(); }
+    if (act === 'cluesuspect') { ui.clueFilter.suspect = t.value; renderBoard(); }
+    if (act === 'clueinactive') { ui.clueFilter.showInactive = t.checked; renderBoard(); }
+    if (t.getAttribute && t.getAttribute('data-d') === 'always') {
+      var chips = t.closest('.field').querySelector('.chips');
+      $all('input', chips).forEach(function (c) { c.disabled = t.checked; });
+      chips.style.opacity = t.checked ? '.45' : '';
+    }
+    if (t.getAttribute && t.getAttribute('data-d') === 'variant') t.closest('.chip').classList.toggle('on', t.checked);
+    if (t.hasAttribute && t.hasAttribute('data-imptype')) { ui.importType[t.getAttribute('data-imptype')] = t.value; }
+    if (t.hasAttribute && t.hasAttribute('data-impparent')) { ui.importParent[t.getAttribute('data-impparent')] = t.value; }
+    if (act === 'impdefaulttown') { ui.importDefaultTown = t.value; ui.importParent = {}; renderImport(); }
+    if (t.hasAttribute && t.hasAttribute('data-imptype')) { var ps = t.parentNode.querySelector('[data-impparent]'); if (ps) ps.style.display = t.value === 'location' ? '' : 'none'; }
+    if (t.hasAttribute && t.hasAttribute('data-imp')) { ui.importSel[t.getAttribute('data-imp')] = t.checked; }
+    if (act === 'moveroom') {
+      var rm = MIH.byId(S.locations, t.getAttribute('data-id'));
+      if (rm) { rm.townId = t.value || ''; S = MIH.normalize(S); save(); renderRooms(); toast(rm.townId ? 'Moved to ' + ((MIH.byId(S.townLocations, rm.townId) || {}).name || 'Town Location') : 'Now a standalone room'); }
+    }
+    if (t.id === 'fileImport' && t.files && t.files[0]) {
+      var fr = new FileReader();
+      fr.onload = function () { importJsonText(String(fr.result)); t.value = ''; };
+      fr.readAsText(t.files[0]);
+    }
+  }
+  function onInput(e) {
+    var t = e.target;
+    if (t.id === 'weaponTop' || t.id === 'weaponMob') { S.session.weapon = t.value; save(); syncSession(t); }
+    if (t.id === 'sceneTop' || t.id === 'sceneMob') { S.session.crimeScene = t.value; save(); syncSession(t); }
+    if (t.id === 'flowSrc') {
+      ui.flowDraft = t.value;
+      clearTimeout(ui.flowT);
+      ui.flowT = setTimeout(function () {
+        var f = currentFlow(); if (f) { f.source = ui.flowDraft; save(); }
+        drawFlow(false); renderImport();
+      }, 250);
+    }
+  }
+  function syncSession(src) {
+    ['#weaponTop', '#weaponMob'].forEach(function (s) { var el = $(s); if (el !== src) el.value = S.session.weapon; });
+    ['#sceneTop', '#sceneMob'].forEach(function (s) { var el = $(s); if (el !== src) el.value = S.session.crimeScene; });
+    var ss = [];
+    if (S.session.weapon) ss.push('🗡️ ' + S.session.weapon);
+    if (S.session.crimeScene) ss.push('📍 ' + S.session.crimeScene);
+    $('#sessionSummary').textContent = ss.length ? '· ' + ss.join(' · ') : '';
+  }
+
+  function init() {
+    applyTheme(); applyVersion();
+    document.addEventListener('click', onClick);
+    document.addEventListener('change', onChange);
+    document.addEventListener('input', onInput);
+    attachPanZoom();
+    if (S.flowcharts.length) { ui.flowId = S.flowcharts[0].id; ui.flowDraft = S.flowcharts[0].source; }
+    setTab('board');
+    renderTop();
+    // keep sticky offsets in sync with top bar height
+    var tb = $('#topbar');
+    function setH() { document.documentElement.style.setProperty('--top-h', tb.offsetHeight + 'px'); }
+    setH();
+    if (window.ResizeObserver) new ResizeObserver(setH).observe(tb); else window.addEventListener('resize', setH);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+
+  // Debug/testing hook
+  window.MIH_APP = { getState: function () { return S; }, setTab: setTab };
+})();
+</script>
+</body>
+</html>
