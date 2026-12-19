@@ -362,7 +362,7 @@ textarea::placeholder{color:var(--faint);opacity:.8}
   </div>
   <div class="variant-banner" id="variantBanner"></div>
   <details class="session" id="sessionDetails">
-    <summary>🗡️ Weapon & 📍 Crime Scene <span id="sessionSummary" class="muted"></span> ▾</summary>
+    <summary>🗡️ Weapon &amp; 📍 Crime Scene <span id="sessionSummary" class="muted"></span> ▾</summary>
     <div class="session-row">
       <label class="fld"><span>🗡️ Weapon</span><input type="text" id="weaponMob" placeholder="Weapon" autocomplete="off"></label>
       <label class="fld"><span>📍 Scene</span><input type="text" id="sceneMob" placeholder="Crime scene" autocomplete="off" list="locList"></label>
@@ -1303,7 +1303,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MIH;
   }
 
   /* ---------- helpers ---------- */
-  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&', '<': '<', '>': '>', '"': '"', "'": '&#39;' }[c]; }); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function $(sel, root) { return (root || document).querySelector(sel); }
   function $all(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
   function npcName(id) { var n = MIH.byId(S.suspects, id); return n ? (n.name || 'Unnamed') : ''; }
@@ -1380,8 +1380,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MIH;
     $('#btnBase').classList.toggle('on', !k);
     $('#btnBase').setAttribute('aria-pressed', String(!k));
     var banner = $('#variantBanner');
-    if (k) banner.innerHTML = '<span class="ctxpill">🔪 Editing & viewing variant: <b>' + esc(k.name || 'Unnamed') + '</b></span> <span>· new clues, events, scenes & places attach to this killer</span>';
-    else banner.innerHTML = '<span class="ctxpill base">Viewing & editing <b>Base (All Killers)</b></span> <span>· base details and every clue, event & branch</span>';
+    if (k) banner.innerHTML = '<span class="ctxpill">🔪 Editing &amp; viewing variant: <b>' + esc(k.name || 'Unnamed') + '</b></span> <span>· new clues, events, scenes &amp; places attach to this killer</span>';
+    else banner.innerHTML = '<span class="ctxpill base">Viewing &amp; editing <b>Base (All Killers)</b></span> <span>· base details and every clue, event &amp; branch</span>';
     ['#weaponTop', '#weaponMob'].forEach(function (s) { var el = $(s); if (document.activeElement !== el) el.value = S.session.weapon; });
     ['#sceneTop', '#sceneMob'].forEach(function (s) { var el = $(s); if (document.activeElement !== el) el.value = S.session.crimeScene; });
     var ss = [];
@@ -1824,7 +1824,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MIH;
 
   function renderScenes() {
     var v = $('#view-scenes');
-    var head = '<div class="viewhead"><h2>Scenes & Read-Aloud</h2><div class="row"><div class="row" role="group" aria-label="Scene view mode"><button class="btn sm' + (ui.sceneMode === 'table' ? ' on' : '') + '" data-act="scenemode" data-v="table">Table Mode</button><button class="btn sm' + (ui.sceneMode === 'edit' ? ' on' : '') + '" data-act="scenemode" data-v="edit">Edit</button></div><button class="btn primary sm" data-act="addscene">+ Scene</button></div></div>';
+    var head = '<div class="viewhead"><h2>Scenes &amp; Read-Aloud</h2><div class="row"><div class="row" role="group" aria-label="Scene view mode"><button class="btn sm' + (ui.sceneMode === 'table' ? ' on' : '') + '" data-act="scenemode" data-v="table">Table Mode</button><button class="btn sm' + (ui.sceneMode === 'edit' ? ' on' : '') + '" data-act="scenemode" data-v="edit">Edit</button></div><button class="btn primary sm" data-act="addscene">+ Scene</button></div></div>';
     if (!S.scenes.length && !ui.editing.scenes) { v.innerHTML = head + emptyState('📜', 'No scenes yet', 'Add scenes in the order you plan to run them, with read-aloud text and private DM notes. Each scene can have different text depending on the killer.', '<button class="btn primary" data-act="addscene">+ Add Scene</button><button class="btn" data-act="gotoflow">Import from a flowchart</button>'); return; }
     var idx = S.scenes.findIndex(function (s) { return s.id === ui.sel.scenes; });
     if (idx < 0) { idx = 0; ui.sel.scenes = S.scenes.length ? S.scenes[0].id : null; }
@@ -1885,9 +1885,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MIH;
       '<div class="field"><label for="flowSrc">Flowchart text</label><textarea id="flowSrc" class="syntax" style="min-height:200px" spellcheck="false" placeholder="Paste flowchart text here…">' + esc(ui.flowDraft) + '</textarea></div>' +
       '<div class="row"><button class="btn primary" data-act="flowsave">💾 Save</button><button class="btn" data-act="flowsaveas">Save as new</button><button class="btn" data-act="flowclear">Clear</button></div>' +
       '<details class="ovblock"><summary>Supported syntax</summary><div class="ovbody small syntax">' +
-      '<div>Library -> Hall</div><div>Hall -->|finds note| Kitchen</div><div>Hall -[secret door]-> Cellar</div><div>Cellar -- ladder --> Attic</div>' +
-      '<div>flowchart TD<br>&nbsp;&nbsp;A[Library] --> B{Who did it?}<br>&nbsp;&nbsp;B -->|Yes| C(Clue)</div>' +
-      '<div>Hall -->|Killer: Name| Study<br>Hall -->|If Name| Garden<br>Study [Killer: Name] --> Attic</div>' +
+      '<div>Library -&gt; Hall</div><div>Hall --&gt;|finds note| Kitchen</div><div>Hall -[secret door]-&gt; Cellar</div><div>Cellar -- ladder --&gt; Attic</div>' +
+      '<div>flowchart TD<br>&nbsp;&nbsp;A[Library] --&gt; B{Who did it?}<br>&nbsp;&nbsp;B --&gt;|Yes| C(Clue)</div>' +
+      '<div>Hall --&gt;|Killer: Name| Study<br>Hall --&gt;|If Name| Garden<br>Study [Killer: Name] --&gt; Attic</div>' +
       '<div>- Start<br>&nbsp;&nbsp;- Library<br>&nbsp;&nbsp;&nbsp;&nbsp;- Clue<br>&nbsp;&nbsp;- [Killer: Name] branch</div>' +
       '</div></details></div>';
     html += '<div id="flowImport"></div>';
@@ -2207,7 +2207,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MIH;
   function renderData() {
     var v = $('#view-data');
     var counts = S.townLocations.length + ' Town Locations · ' + S.locations.length + ' rooms · ' + S.clues.length + ' clues · ' + S.timeline.length + ' events · ' + S.scenes.length + ' scenes · ' + S.flowcharts.length + ' flowcharts';
-    v.innerHTML = '<div class="viewhead"><h2>Data & Backup</h2><span class="savehint">Auto-saves to this browser</span></div>' +
+    v.innerHTML = '<div class="viewhead"><h2>Data &amp; Backup</h2><span class="savehint">Auto-saves to this browser</span></div>' +
       '<p class="muted small">' + esc(counts) + '</p>' +
       '<div class="datagrid">' +
       '<div class="card stack versioncard" id="versionCard"><h3>Version</h3><p class="small">Murder in Hasbron DM <b class="appver-data">v' + esc(MIH.APP_VERSION) + '</b></p><ul class="verhist">' + MIH.VERSION_HISTORY.map(function (h) { return '<li><b>v' + esc(h.v) + '</b> — ' + esc(h.text) + (h.v === MIH.APP_VERSION ? ' <span class="badge">current</span>' : '') + '</li>'; }).join('') + '</ul></div>' +
