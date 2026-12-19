@@ -1,0 +1,3 @@
+A &amp; B &lt; C &gt; D &quot; E &#39; F &apos; G &nbsp; H
+raw & alone
+literal &amp;amp; and &amp;lt;
