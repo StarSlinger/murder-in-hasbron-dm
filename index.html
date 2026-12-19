@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1c1815">
 <meta name="color-scheme" content="dark light">
-<title>Murder in Hasbron DM v1.5</title>
+<title>Murder in Hasbron DM v1.6</title>
 <style>
 
 :root{
@@ -409,7 +409,7 @@ textarea::placeholder{color:var(--faint);opacity:.8}
 </header>
 
 <nav class="nav" id="nav" aria-label="Main">
-  <div class="navbrand">🕯️ Murder in Hasbron<br><span class="tiny muted" style="font-family:sans-serif;font-weight:500">DM Tool <span class="appver">v1.5</span></span></div>
+  <div class="navbrand">🕯️ Murder in Hasbron<br><span class="tiny muted" style="font-family:sans-serif;font-weight:500">DM Tool <span class="appver">v1.6</span></span></div>
   <button data-tab="board"><span class="ic" aria-hidden="true">🕵️</span><span>Board</span></button>
   <button data-tab="scenes"><span class="ic" aria-hidden="true">📜</span><span>Locations</span></button>
   <button data-tab="npcs"><span class="ic" aria-hidden="true">🧑</span><span>NPCs</span></button>
@@ -447,14 +447,15 @@ var MIH = (function () {
   }
 
   // App version: bump here only.
-  var APP_VERSION = '1.5';
+  var APP_VERSION = '1.6';
   var VERSION_HISTORY = [
     { v: '1.0', text: 'First build of the DM tool.' },
     { v: '1.1', text: 'Added Town Locations with Rooms and selected-killer editing.' },
     { v: '1.2', text: 'Built in the six fixed killers and removed the Suspects section.' },
     { v: '1.3', text: 'Renamed the Scenes tab to Locations.' },
     { v: '1.4', text: 'Removed the Places tab and unified everything into Locations with sub-locations; added NPCs and Encounters tabs that change with the selected killer.' },
-    { v: '1.5', text: 'Updated the six killer profiles with their full character names. Added a Profile & Notes section for each killer and a Victim section for City Lord Fredrick Bodee (with per-killer variants) on the Board.' }
+    { v: '1.5', text: 'Updated the six killer profiles with their full character names. Added a Profile & Notes section for each killer and a Victim section for City Lord Fredrick Bodee (with per-killer variants) on the Board.' },
+    { v: '1.6', text: 'Added common narrative notes (City Lord Manor, Lord Bodee’s Study, Boran’s Folly, timeline, clues, profiles, and Manor Guards) with automatic non-destructive sync.' }
   ];
 
   // Permanent built-in killer list (never stored as user data).
@@ -479,6 +480,78 @@ var MIH = (function () {
   var VICTIM_FIELDS = ['details', 'cause', 'notes'];
   function emptyVictim() { return { details: '', cause: '', notes: '', overrides: {} }; }
 
+
+  /* ---------- v1.6 baseline common-narrative content (non-destructive sync) ---------- */
+  var CONTENT_VERSION = 1;
+  var BASELINE_CONTENT = {
+    victim: {
+      details: 'City Lord of Hasbron. Held a party the night before for the six possible killers—all city socialites and colleagues or friends—to celebrate winning a personal game where he challenged his peers to acquire the large red gemstone “Boran’s Folly” first.',
+      cause: 'Found murdered in his study at City Lord Manor around 2:00 AM after manor guards heard a noise inside. The large red gemstone “Boran’s Folly” is also missing.',
+      notes: 'Last seen at 12:00 (midnight) giving the traditional bow to his guests, officially ending the party. The players are a special detective unit with the Hasbron City Guard ordered to investigate the murder and theft.'
+    },
+    crimeScene: 'City Lord Manor › Lord Bodee’s Study',
+    killerProfiles: {
+      peacock: { profile: 'City socialite and colleague or friend of Lord Bodee who lives at City Lord Manor. Attended his party celebrating the end of the “Boran’s Folly” game and remained at the manor after the other guests seemingly left at midnight.' },
+      plum: { profile: 'City socialite and colleague or friend of Lord Bodee. Invited to his party at City Lord Manor celebrating the end of the “Boran’s Folly” game; seemingly left after midnight.' },
+      mustard: { profile: 'City socialite and colleague or friend of Lord Bodee. Invited to his party at City Lord Manor celebrating the end of the “Boran’s Folly” game; seemingly left after midnight.' },
+      white: { profile: 'City socialite and colleague or friend of Lord Bodee. Invited to his party at City Lord Manor celebrating the end of the “Boran’s Folly” game; seemingly left after midnight.' },
+      green: { profile: 'City socialite and colleague or friend of Lord Bodee. Invited to his party at City Lord Manor celebrating the end of the “Boran’s Folly” game; seemingly left after midnight.' },
+      scarlet: { profile: 'City socialite and colleague or friend of Lord Bodee. Invited to his party at City Lord Manor celebrating the end of the “Boran’s Folly” game; seemingly left after midnight.' }
+    },
+    locations: [
+      { id: 'base-loc-manor', name: 'City Lord Manor', parentId: '', description: 'Home of City Lord Fredrick Bodee and Lady Patrica (Peacock) Bodie. Site of the party celebrating Lord Bodee winning the personal game to acquire “Boran’s Folly.” All guests seemingly left after midnight, except Lady Patrica (Peacock) Bodie, who lives here.' },
+      { id: 'base-loc-study', name: 'Lord Bodee’s Study', parentId: 'base-loc-manor', description: 'Crime scene. Around 2:00 AM, manor guards heard a noise here; inside, City Lord Fredrick Bodee was found murdered and “Boran’s Folly” was missing.' }
+    ],
+    timeline: [
+      { id: 'base-evt-party', time: 'Night before (Party)', title: 'Lord Bodee hosts a party at City Lord Manor for the six possible killers (all city socialites and colleagues or friends) to celebrate winning his personal game to acquire “Boran’s Folly” first.' },
+      { id: 'base-evt-midnight', time: '12:00 AM (Midnight)', title: 'Lord Bodee is last seen giving the traditional bow to his guests, officially ending the party. All guests seemingly leave, except Lady Patrica (Peacock) Bodie, who lives at City Lord Manor.' },
+      { id: 'base-evt-2am', time: '~2:00 AM', title: 'Manor guards hear a noise in Lord Bodee’s study. Inside, Lord Bodee is found murdered and “Boran’s Folly” is missing.' },
+      { id: 'base-evt-guard', time: 'Investigation begins', title: 'The players, a special detective unit with the Hasbron City Guard, are ordered to investigate the murder and theft.' }
+    ],
+    clues: [
+      { id: 'base-clue-folly', title: 'Missing “Boran’s Folly”', text: 'A large red gemstone that Lord Bodee won in his personal game with his peers is missing from his study where he was found murdered.', locationId: 'base-loc-study' },
+      { id: 'base-clue-noise', title: 'Manor Guards’ 2:00 AM Report', text: 'Manor guards heard a noise in Lord Bodee’s study around 2:00 AM, leading them to discover his body and the missing gemstone.', locationId: 'base-loc-study' }
+    ],
+    npcs: [
+      { id: 'base-npc-guards', name: 'Manor Guards', role: 'Guards', locationId: 'base-loc-manor', info: 'Heard a noise in Lord Bodee’s study around 2:00 AM; inside, they found Lord Bodee murdered and “Boran’s Folly” missing.' }
+    ],
+    encounters: []
+  };
+  function blank(v) { return !String(v == null ? '' : v).trim(); }
+  // Fills only empty fields and adds only missing baseline ids. Never overwrites or deletes user data.
+  function applyBaseline(state) {
+    var added = 0, filled = 0, B = BASELINE_CONTENT;
+    function fill(obj, key, val) { if (obj && blank(obj[key]) && !blank(val)) { obj[key] = val; filled++; } }
+    if (!state.victim) state.victim = emptyVictim();
+    ['details', 'cause', 'notes'].forEach(function (f) { fill(state.victim, f, B.victim[f]); });
+    if (!state.killerProfiles) state.killerProfiles = emptyKillerProfiles();
+    Object.keys(B.killerProfiles).forEach(function (kid) {
+      if (!state.killerProfiles[kid]) state.killerProfiles[kid] = emptyProfile();
+      PROFILE_FIELDS.forEach(function (f) { if (B.killerProfiles[kid][f]) fill(state.killerProfiles[kid], f, B.killerProfiles[kid][f]); });
+    });
+    if (!state.session) state.session = { activeKillerId: null, weapon: '', crimeScene: '' };
+    fill(state.session, 'crimeScene', B.crimeScene);
+    function addMissing(listName, items, make) {
+      if (!Array.isArray(state[listName])) state[listName] = [];
+      var have = {}; state[listName].forEach(function (x) { if (x && x.id) have[x.id] = true; });
+      var fresh = items.filter(function (it) { return !have[it.id]; }).map(make);
+      // baseline items go before existing ones so the timeline stays chronological
+      state[listName] = fresh.concat(state[listName]);
+      added += fresh.length;
+    }
+    addMissing('locations', B.locations, function (l) { return { id: l.id, name: l.name, parentId: l.parentId || '', description: l.description || '', readAloud: '', dmNotes: '', exits: '', hiddenEvidence: '', notes: '', variants: 'always', overrides: {} }; });
+    var locIds = {}; state.locations.forEach(function (l) { locIds[l.id] = true; });
+    state.locations.forEach(function (l) { if (l.parentId && !locIds[l.parentId]) l.parentId = ''; });
+    addMissing('timeline', B.timeline, function (t, i) { return { id: t.id, time: t.time || '', sort: null, title: t.title || '', text: t.text || '', variants: 'always', order: 0 }; });
+    state.timeline.forEach(function (t, i) { t.order = i; });
+    addMissing('clues', B.clues, function (c) { return { id: c.id, title: c.title || '', text: c.text || '', locationId: locIds[c.locationId] ? c.locationId : '', suspectId: '', variants: 'always', found: false, notes: '', overrides: {} }; });
+    addMissing('npcs', B.npcs, function (n) { return { id: n.id, name: n.name || '', role: n.role || '', locationId: locIds[n.locationId] ? n.locationId : '', traits: '', info: n.info || '', secrets: '', status: '', variants: 'always', overrides: {} }; });
+    addMissing('encounters', B.encounters, function (x) { return x; });
+    state.contentVersion = CONTENT_VERSION;
+    return { added: added, filled: filled, changed: added + filled > 0 };
+  }
+  function baselineState() { var s = defaultState(); applyBaseline(s); return s; }
+
   function defaultState() {
     return {
       version: VERSION,
@@ -495,7 +568,8 @@ var MIH = (function () {
       victim: emptyVictim(),
       flowcharts: [],
       session: { activeKillerId: null, weapon: '', crimeScene: '' },
-      settings: { theme: 'dark' }
+      settings: { theme: 'dark' },
+      contentVersion: 0
     };
   }
 
@@ -704,6 +778,7 @@ var MIH = (function () {
       var src = obj(rawP[key]), dst = s.killerProfiles[fid];
       PROFILE_FIELDS.forEach(function (f) { var val = str(src[f]); if (val && !dst[f]) dst[f] = val; else if (val && dst[f] !== val) dst[f] = dst[f] + '\n\n' + val; });
     });
+    s.contentVersion = (typeof raw.contentVersion === 'number' && isFinite(raw.contentVersion)) ? raw.contentVersion : 0;
     // v1.5: Victim — City Lord Fredrick Bodee (name fixed), with per-killer overrides
     s.victim = emptyVictim();
     var rv = obj(raw.victim);
@@ -1519,7 +1594,7 @@ var MIH = (function () {
     resolveNpc: resolveNpc, resolveLocation: resolveLocation, resolveTown: resolveTown,
     roomsInTown: roomsInTown, standaloneRooms: standaloneRooms, findPlace: findPlace, placeLabel: placeLabel, placeMatches: placeMatches, placeGroups: placeGroups, childrenOf: childrenOf, ancestorsOf: ancestorsOf, descendantsOf: descendantsOf, treeOrder: treeOrder, wouldCycle: wouldCycle, MODEL: MODEL, resolveAdv: resolveAdv, advAvailable: advAvailable, advLocation: advLocation, NPC2_OVR: NPC2_OVR, ENC_OVR: ENC_OVR, placeAvailable: placeAvailable, defaultScopeFor: defaultScopeFor, TOWN_OVR: TOWN_OVR, resolveClue: resolveClue,
     resolveTimeline: resolveTimeline, resolveScene: resolveScene, appliesTo: appliesTo,
-    killerCandidates: killerCandidates, resetPlayState: resetPlayState, PROFILE_FIELDS: PROFILE_FIELDS, emptyKillerProfiles: emptyKillerProfiles, VICTIM_NAME: VICTIM_NAME, VICTIM_FIELDS: VICTIM_FIELDS, emptyVictim: emptyVictim,
+    killerCandidates: killerCandidates, resetPlayState: resetPlayState, CONTENT_VERSION: CONTENT_VERSION, BASELINE_CONTENT: BASELINE_CONTENT, applyBaseline: applyBaseline, baselineState: baselineState, PROFILE_FIELDS: PROFILE_FIELDS, emptyKillerProfiles: emptyKillerProfiles, VICTIM_NAME: VICTIM_NAME, VICTIM_FIELDS: VICTIM_FIELDS, emptyVictim: emptyVictim,
     parseFlowchart: parseFlowchart, effectiveNodeKillers: effectiveNodeKillers, classifyFlow: classifyFlow, layoutFlow: layoutFlow,
     APP_VERSION: APP_VERSION, VERSION_HISTORY: VERSION_HISTORY, killerNameMatches: killerNameMatches, resolveKillerName: resolveKillerName, FIXED_KILLERS: FIXED_KILLERS, fixedKillers: fixedKillers, extractKillers: extractKillers, wrapText: wrapText,
     NPC_OVR: NPC_OVR, LOC_OVR: LOC_OVR
@@ -1535,6 +1610,17 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MIH;
   if (typeof document === 'undefined') return;
   var KEY = 'mih-dm-v1';
   var S = load();
+  var baselineNotice = false;
+  (function () {
+    var hadSave = false;
+    try { hadSave = !!localStorage.getItem(KEY); } catch (e) {}
+    if (hadSave) {
+      if ((S.contentVersion || 0) < MIH.CONTENT_VERSION) { var r = MIH.applyBaseline(S); baselineNotice = r.changed; save(); }
+    } else {
+      // fresh start: load the built-in adventure notes
+      MIH.applyBaseline(S);
+    }
+  })();
   var ui = {
     tab: 'board',
     sel: { npcs: null, rooms: null, scenes: null, encounters: null },
@@ -2599,7 +2685,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MIH;
       '<div class="card stack versioncard" id="versionCard"><h3>Version</h3><p class="small">Murder in Hasbron DM <b class="appver-data">v' + esc(MIH.APP_VERSION) + '</b></p><ul class="verhist">' + MIH.VERSION_HISTORY.map(function (h) { return '<li><b>v' + esc(h.v) + '</b> — ' + esc(h.text) + (h.v === MIH.APP_VERSION ? ' <span class="badge">current</span>' : '') + '</li>'; }).join('') + '</ul></div>' +
       '<div class="card stack"><h3>Export</h3><p class="small muted">Download a backup file, or copy the JSON to paste on another device (e.g. Fold ⇄ laptop).</p><div class="row"><button class="btn primary" data-act="exportfile">⬇ Export JSON file</button><button class="btn" data-act="copyjson">⧉ Copy JSON</button></div><textarea id="exportArea" class="hidden" readonly aria-label="Exported JSON"></textarea></div>' +
       '<div class="card stack"><h3>Import</h3><p class="small muted">Load a backup file or paste JSON. This replaces the data currently in this browser.</p><div class="row"><button class="btn" data-act="importfile">⬆ Import JSON file</button></div><textarea id="pasteArea" placeholder="Paste exported JSON here…" aria-label="Paste JSON"></textarea><div class="row"><button class="btn" data-act="pastejson">Import pasted JSON</button></div><div class="err small" id="importErr"></div></div>' +
-      '<div class="card stack"><h3>Session</h3><p class="small muted">Reset Session Play State marks all clues unfound but keeps all your prep.</p><div class="row"><button class="btn" data-act="resetsession">↺ Reset Session Play State</button></div><hr style="border:0;border-top:1px solid var(--line);width:100%"><p class="small muted">Erase all prep and start blank. The six killers stay.</p><div class="row"><button class="btn danger" data-act="wipeall">Delete all data</button></div>' +
+      '<div class="card stack"><h3>Session</h3><p class="small muted">Reset Session Play State marks all clues unfound but keeps all your prep.</p><div class="row"><button class="btn" data-act="resetsession">↺ Reset Session Play State</button></div><hr style="border:0;border-top:1px solid var(--line);width:100%"><p class="small muted">Restore Built-in Adventure Notes adds back any built-in v1.6 common-narrative locations, events, clues, NPCs or notes that are missing, and fills blank note fields. It never overwrites or deletes anything you wrote.</p><div class="row"><button class="btn" data-act="restorebaseline">📖 Restore Built-in Adventure Notes</button></div><hr style="border:0;border-top:1px solid var(--line);width:100%"><p class="small muted">Erase all prep and start blank. The six killers stay.</p><div class="row"><button class="btn danger" data-act="wipeall">Delete all data</button></div>' +
       '<hr style="border:0;border-top:1px solid var(--line);width:100%"><div class="row"><span class="small">Theme</span><button class="btn sm" data-act="theme">' + (S.settings.theme === 'dark' ? '☀️ Switch to light' : '🌙 Switch to dark') + '</button></div></div>' +
       '</div>';
   }
@@ -2636,6 +2722,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MIH;
       return confirmBox('Replace current data?', 'Importing replaces everything currently saved in this browser. Export a backup first if you need it.', 'Import', true).then(function (ok) {
         if (!ok) return;
         S = MIH.normalize(obj);
+        if ((S.contentVersion || 0) < MIH.CONTENT_VERSION) MIH.applyBaseline(S);
         ui.sel = { npcs: null, rooms: null, scenes: null }; ui.detail = { npcs: false, rooms: false, scenes: false };
         ui.editing = { npcs: false, rooms: false, scenes: false }; ui.draft = null;
         ui.flowId = S.flowcharts.length ? S.flowcharts[0].id : null; ui.flowDraft = ui.flowId ? S.flowcharts[0].source : '';
@@ -2914,10 +3001,15 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MIH;
       case 'importfile': $('#fileImport').click(); break;
       case 'pastejson': { var t = $('#pasteArea').value.trim(); if (!t) { $('#importErr').textContent = 'Paste JSON first.'; return; } importJsonText(t); break; }
       case 'resetsession': confirmBox('Reset session play state?', 'Found clues become unfound. Your prep is kept.', 'Reset').then(function (ok) { if (ok) { MIH.resetPlayState(S); save(); renderData(); toast('Session play state reset'); } }); break;
+      case 'restorebaseline': {
+        var rb = MIH.applyBaseline(S); save(); renderAll();
+        toast(rb.changed ? 'Built-in adventure notes restored' : 'Built-in adventure notes are already present');
+        break;
+      }
       case 'wipeall': confirmBox('Delete all data?', 'This erases every Town Location, room, clue, event, scene and flowchart in this browser. The six killers stay. This cannot be undone.', 'Delete everything', true).then(function (ok) {
         if (!ok) return;
         var theme = S.settings.theme;
-        S = MIH.defaultState(); S.settings.theme = theme; ui.flowId = null; ui.flowDraft = ''; save(); renderAll(); toast('All data deleted');
+        S = MIH.defaultState(); S.settings.theme = theme; S.contentVersion = MIH.CONTENT_VERSION; ui.flowId = null; ui.flowDraft = ''; save(); renderAll(); toast('All data deleted');
       }); break;
       case 'theme': toggleTheme(); break;
     }
@@ -2998,6 +3090,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MIH;
     if (S.flowcharts.length) { ui.flowId = S.flowcharts[0].id; ui.flowDraft = S.flowcharts[0].source; }
     setTab('board');
     renderTop();
+    save();
+    if (baselineNotice) setTimeout(function () { toast('Updated with v1.6 adventure notes'); }, 300);
     // keep sticky offsets in sync with top bar height
     var tb = $('#topbar');
     function setH() { document.documentElement.style.setProperty('--top-h', tb.offsetHeight + 'px'); }
