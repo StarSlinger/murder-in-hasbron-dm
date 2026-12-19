@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1c1815">
 <meta name="color-scheme" content="dark light">
-<title>Murder in Hasbron DM v1.8</title>
+<title>Murder in Hasbron DM v1.9</title>
 <style>
 
 :root{
@@ -403,6 +403,13 @@ textarea::placeholder{color:var(--faint);opacity:.8}
 .kp-item-btns{display:flex;gap:6px;flex:0 0 auto}
 .kp-open .kp-inds{margin-top:2px}
 details.session > summary{min-height:44px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+
+/* v1.9 Boran’s Folly */
+.gem-card{border-left:4px solid #b03a4a}
+.gem-card .layertoggle{flex-wrap:wrap}
+.gem-card .layertoggle button{white-space:normal;overflow-wrap:anywhere;min-width:0;max-width:100%}
+.gem-edit textarea{width:100%;min-width:0}
+.gem-card .pre{overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -434,7 +441,7 @@ details.session > summary{min-height:44px;display:flex;align-items:center;gap:6p
 </header>
 
 <nav class="nav" id="nav" aria-label="Main">
-  <div class="navbrand">🕯️ Murder in Hasbron<br><span class="tiny muted" style="font-family:sans-serif;font-weight:500">DM Tool <span class="appver">v1.8</span></span></div>
+  <div class="navbrand">🕯️ Murder in Hasbron<br><span class="tiny muted" style="font-family:sans-serif;font-weight:500">DM Tool <span class="appver">v1.9</span></span></div>
   <button data-tab="board"><span class="ic" aria-hidden="true">🕵️</span><span>Board</span></button>
   <button data-tab="scenes"><span class="ic" aria-hidden="true">📜</span><span>Locations</span></button>
   <button data-tab="npcs"><span class="ic" aria-hidden="true">🧑</span><span>NPCs</span></button>
@@ -472,7 +479,7 @@ var MIH = (function () {
   }
 
   // App version: bump here only.
-  var APP_VERSION = '1.8';
+  var APP_VERSION = '1.9';
   var VERSION_HISTORY = [
     { v: '1.0', text: 'First build of the DM tool.' },
     { v: '1.1', text: 'Added Town Locations with Rooms and selected-killer editing.' },
@@ -482,7 +489,8 @@ var MIH = (function () {
     { v: '1.5', text: 'Updated the six killer profiles with their full character names. Added a Profile & Notes section for each killer and a Victim section for City Lord Fredrick Bodee (with per-killer variants) on the Board.' },
     { v: '1.6', text: 'Added common narrative notes (City Lord Manor, Lord Bodee’s Study, Boran’s Folly, timeline, clues, profiles, and Manor Guards) with automatic non-destructive sync.' },
     { v: '1.7', text: 'Added a World & Setting section on the Board with notes on the City of Hasbron, the Empire, and City Lord succession.' },
-    { v: '1.8', text: 'Split each character profile into Base, Is the Killer, and Not the Killer (Suspect) profiles that automatically switch on the Board based on the active killer.' }
+    { v: '1.8', text: 'Split each character profile into Base, Is the Killer, and Not the Killer (Suspect) profiles that automatically switch on the Board based on the active killer.' },
+    { v: '1.9', text: 'Added a dedicated Boran’s Folly section on the Board with Overview, History, Dark Secret, and per-killer whereabouts/notes.' }
   ];
 
   // Permanent built-in killer list (never stored as user data).
@@ -542,7 +550,7 @@ var MIH = (function () {
 
 
   /* ---------- v1.6 baseline common-narrative content (non-destructive sync) ---------- */
-  var CONTENT_VERSION = 2;
+  var CONTENT_VERSION = 3;
   var BASELINE_CONTENT = {
     victim: {
       details: 'City Lord of Hasbron. Held a party the night before for the six possible killers—all city socialites and colleagues or friends—to celebrate winning a personal game where he challenged his peers to acquire the large red gemstone “Boran’s Folly” first.',
@@ -610,6 +618,9 @@ var MIH = (function () {
     // v1.7 (content 2): World & Setting overview, only if blank
     if (!state.world) state.world = emptyWorld();
     fill(state.world, 'overview', WORLD_OVERVIEW);
+    // v1.9 (content 3): Boran’s Folly overview, only if blank
+    if (!state.gem) state.gem = emptyGem();
+    fill(state.gem, 'overview', GEM_OVERVIEW);
     state.contentVersion = CONTENT_VERSION;
     return { added: added, filled: filled, changed: added + filled > 0 };
   }
@@ -617,6 +628,10 @@ var MIH = (function () {
 
   function emptyWorld() { return { overview: '', notes: '' }; }
   var WORLD_OVERVIEW = 'The City of Hasbron is a large city-state in a high-fantasy world. It is part of a larger empire referred to as “the Empire.” The City Lord is appointed by the Kingdom’s ruler to run the city as part of the kingdom. The City Lord has the power to appoint successors, and many make the position hereditary. Only the Kingdom’s ruler can override this.';
+
+  var GEM_FIELDS = ['overview', 'history', 'darkSecret', 'notes'];
+  function emptyGem() { return { overview: '', history: '', darkSecret: '', notes: '', overrides: {} }; }
+  var GEM_OVERVIEW = 'A large red gemstone that City Lord Fredrick Bodee won in his personal game with his peers and that went missing from his study the night he was murdered.';
 
   function defaultState() {
     return {
@@ -633,6 +648,7 @@ var MIH = (function () {
       killerProfiles: emptyKillerProfiles(),
       victim: emptyVictim(),
       world: emptyWorld(),
+      gem: emptyGem(),
       flowcharts: [],
       session: { activeKillerId: null, weapon: '', crimeScene: '' },
       settings: { theme: 'dark' },
@@ -849,6 +865,17 @@ var MIH = (function () {
     s.world = emptyWorld();
     var rw = obj(raw.world);
     s.world.overview = str(rw.overview); s.world.notes = str(rw.notes);
+    // v1.9: Boran’s Folly, with per-killer overrides
+    s.gem = emptyGem();
+    var rg = obj(raw.gem);
+    GEM_FIELDS.forEach(function (f) { s.gem[f] = str(rg[f]); });
+    var rgo = remapOverrides(rg.overrides);
+    Object.keys(rgo).forEach(function (kid3) {
+      if (!isFixedKiller(kid3)) return;
+      var o = obj(rgo[kid3]), c = {}, any = false;
+      GEM_FIELDS.forEach(function (f) { c[f] = str(o[f]); if (c[f].trim()) any = true; });
+      if (any) s.gem.overrides[kid3] = c;
+    });
     s.contentVersion = (typeof raw.contentVersion === 'number' && isFinite(raw.contentVersion)) ? raw.contentVersion : 0;
     // v1.5: Victim — City Lord Fredrick Bodee (name fixed), with per-killer overrides
     s.victim = emptyVictim();
@@ -1665,7 +1692,7 @@ var MIH = (function () {
     resolveNpc: resolveNpc, resolveLocation: resolveLocation, resolveTown: resolveTown,
     roomsInTown: roomsInTown, standaloneRooms: standaloneRooms, findPlace: findPlace, placeLabel: placeLabel, placeMatches: placeMatches, placeGroups: placeGroups, childrenOf: childrenOf, ancestorsOf: ancestorsOf, descendantsOf: descendantsOf, treeOrder: treeOrder, wouldCycle: wouldCycle, MODEL: MODEL, resolveAdv: resolveAdv, advAvailable: advAvailable, advLocation: advLocation, NPC2_OVR: NPC2_OVR, ENC_OVR: ENC_OVR, placeAvailable: placeAvailable, defaultScopeFor: defaultScopeFor, TOWN_OVR: TOWN_OVR, resolveClue: resolveClue,
     resolveTimeline: resolveTimeline, resolveScene: resolveScene, appliesTo: appliesTo,
-    killerCandidates: killerCandidates, resetPlayState: resetPlayState, CONTENT_VERSION: CONTENT_VERSION, BASELINE_CONTENT: BASELINE_CONTENT, applyBaseline: applyBaseline, baselineState: baselineState, emptyWorld: emptyWorld, WORLD_OVERVIEW: WORLD_OVERVIEW, toNestedProfile: toNestedProfile, PROFILE_SECTIONS: PROFILE_SECTIONS, PROFILE_FIELDS: PROFILE_FIELDS, emptyKillerProfiles: emptyKillerProfiles, VICTIM_NAME: VICTIM_NAME, VICTIM_FIELDS: VICTIM_FIELDS, emptyVictim: emptyVictim,
+    killerCandidates: killerCandidates, resetPlayState: resetPlayState, CONTENT_VERSION: CONTENT_VERSION, BASELINE_CONTENT: BASELINE_CONTENT, applyBaseline: applyBaseline, baselineState: baselineState, emptyWorld: emptyWorld, WORLD_OVERVIEW: WORLD_OVERVIEW, toNestedProfile: toNestedProfile, PROFILE_SECTIONS: PROFILE_SECTIONS, emptyGem: emptyGem, GEM_FIELDS: GEM_FIELDS, GEM_OVERVIEW: GEM_OVERVIEW, PROFILE_FIELDS: PROFILE_FIELDS, emptyKillerProfiles: emptyKillerProfiles, VICTIM_NAME: VICTIM_NAME, VICTIM_FIELDS: VICTIM_FIELDS, emptyVictim: emptyVictim,
     parseFlowchart: parseFlowchart, effectiveNodeKillers: effectiveNodeKillers, classifyFlow: classifyFlow, layoutFlow: layoutFlow,
     APP_VERSION: APP_VERSION, VERSION_HISTORY: VERSION_HISTORY, killerNameMatches: killerNameMatches, resolveKillerName: resolveKillerName, FIXED_KILLERS: FIXED_KILLERS, fixedKillers: fixedKillers, extractKillers: extractKillers, wrapText: wrapText,
     NPC_OVR: NPC_OVR, LOC_OVR: LOC_OVR
@@ -1866,6 +1893,38 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MIH;
     }
     return h + '</div>';
   }
+  var GEM_UI_FIELDS = [['overview', 'Overview / Description', 'What the gem is'], ['history', 'History', 'The gem’s history'], ['darkSecret', 'Dark Secret', 'The gem’s dark secret'], ['notes', 'Whereabouts & DM Notes', 'Where it is now, and DM notes']];
+  function gem() { if (!S.gem) S.gem = MIH.emptyGem(); if (!S.gem.overrides) S.gem.overrides = {}; return S.gem; }
+  function gemHtml() {
+    var k = kid(), G = gem(), h;
+    if (ui.gemEdit) {
+      var d = ui.gemDraft, ve = !!k && ui.gemLayer !== 'base';
+      h = '<div class="card kp-card gem-card gem-edit" id="gemEditor"><div class="viewhead"><h3>✎ Edit 💎 Boran’s Folly</h3></div><form id="gemForm" class="stack" onsubmit="return false">';
+      if (k) h += '<div class="ctxbar' + (ve ? '' : ' base') + '"><div class="small">' + (ve ? '🔪 Editing <b>' + esc(npcName(k)) + '’s variant</b> — leave a field blank to keep the Base value.' : 'Editing <b>Base (All Killers)</b> Boran’s Folly details.') + '</div><div class="seg layertoggle" role="group" aria-label="Boran’s Folly editing layer"><button type="button" data-act="gemlayer" data-v="variant" class="' + (ve ? 'on' : '') + '" aria-pressed="' + ve + '">🔪 ' + esc(npcName(k)) + '’s Variant</button><button type="button" data-act="gemlayer" data-v="base" class="' + (!ve ? 'on' : '') + '" aria-pressed="' + (!ve) + '">Base (All Killers)</button></div></div>';
+      var o = ve ? ((d.overrides && d.overrides[k]) || {}) : null;
+      h += GEM_UI_FIELDS.map(function (f) {
+        var val = ve ? (o[f[0]] || '') : (d[f[0]] || '');
+        var ph = ve ? (String(d[f[0]] || '').trim() ? 'Base: ' + d[f[0]] : 'Base: (empty)') : f[2];
+        return '<div class="field"><label for="gem_' + f[0] + '">' + f[1] + (ve ? ' (variant)' : '') + '</label><textarea id="gem_' + f[0] + '" data-gem="' + f[0] + '" placeholder="' + esc(ph) + '">' + esc(val) + '</textarea></div>';
+      }).join('');
+      h += '<div class="row end"><button type="button" class="btn" data-act="gemcancel">Cancel</button><button type="button" class="btn primary" data-act="gemsave">💾 Save Boran’s Folly</button></div></form></div>';
+      return h;
+    }
+    var open = ui.gemOpen !== false;
+    var ov = k ? (G.overrides[k] || {}) : {};
+    h = '<div class="card kp-card gem-card" id="gemCard"><div class="viewhead"><button type="button" class="world-toggle" data-act="gemtoggle" aria-expanded="' + open + '"><span aria-hidden="true">' + (open ? '▾' : '▸') + '</span> 💎 Boran’s Folly</button><button class="btn sm primary" data-act="gemedit">✎ Edit Boran’s Folly</button></div>';
+    if (open) {
+      var any = false;
+      h += '<dl class="kp-fields">' + GEM_UI_FIELDS.map(function (f) {
+        var o2 = String(ov[f[0]] || '').trim(), b = String(G[f[0]] || '').trim();
+        if (!o2 && !b) return '';
+        any = true;
+        return '<div><dt>' + f[1] + (o2 ? ' <span class="badge killer">🔪 ' + esc(npcName(k)) + ' variant</span>' : '') + '</dt><dd class="pre">' + esc(o2 ? ov[f[0]] : G[f[0]]) + '</dd></div>';
+      }).join('') + '</dl>';
+      if (!any) h += '<p class="muted small">No details yet. Tap Edit Boran’s Folly to add an overview, history, dark secret and whereabouts.</p>';
+    }
+    return h + '</div>';
+  }
   function victimHtml() {
     var k = kid(), V = vic(), h;
     if (ui.vicEdit) {
@@ -1973,10 +2032,10 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MIH;
     if (!S.clues.length && !S.timeline.length) {
       html += emptyState('🕵️', 'Your mystery board is empty', 'Add your clues and timeline events, then choose the killer at the top to run that variant of the adventure.',
         '<button class="btn primary" data-act="addclue">+ Add Clue</button><button class="btn" data-act="addevent">+ Add Event</button>');
-      v.innerHTML = worldHtml() + victimHtml() + kpBoardHtml() + html; return;
+      v.innerHTML = worldHtml() + gemHtml() + victimHtml() + kpBoardHtml() + html; return;
     }
     
-    html += worldHtml() + victimHtml() + kpBoardHtml();
+    html += worldHtml() + gemHtml() + victimHtml() + kpBoardHtml();
     html += '<div class="boardcols">';
     // Clues
     var f = ui.clueFilter;
@@ -2866,6 +2925,15 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MIH;
   /* =====================================================================
      Actions
      ===================================================================== */
+  function gemCollect() {
+    var d = ui.gemDraft; if (!d || !$('#gemForm')) return;
+    var k = kid(), ve = !!k && ui.gemLayer !== 'base';
+    $all('#gemForm [data-gem]').forEach(function (t) {
+      var f = t.getAttribute('data-gem');
+      if (ve) { d.overrides = d.overrides || {}; d.overrides[k] = d.overrides[k] || {}; d.overrides[k][f] = t.value; }
+      else d[f] = t.value;
+    });
+  }
   function vicCollect() {
     var d = ui.vicDraft; if (!d || !$('#vicForm')) return;
     var k = kid(), ve = !!k && ui.vicLayer !== 'base';
@@ -2962,6 +3030,19 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MIH;
         $all('#worldForm [data-world]').forEach(function (t) { ui.worldDraft[t.getAttribute('data-world')] = t.value; });
         var W = world(); W.overview = ui.worldDraft.overview || ''; W.notes = ui.worldDraft.notes || '';
         ui.worldEdit = false; ui.worldDraft = null; save(); renderBoard(); toast('World & Setting saved'); break;
+      }
+      case 'gemtoggle': ui.gemOpen = ui.gemOpen === false; renderBoard(); break;
+      case 'gemedit': ui.gemEdit = true; ui.gemDraft = clone(gem()); ui.gemLayer = kid() ? 'variant' : 'base'; ui.gemOpen = true; renderBoard(); setTimeout(function () { var f = $('#gemEditor'); if (f) { try { f.scrollIntoView({ block: 'start' }); } catch (e) {} } }, 30); break;
+      case 'gemlayer': if (!ui.gemDraft) break; gemCollect(); ui.gemLayer = b.getAttribute('data-v'); renderBoard(); break;
+      case 'gemcancel': ui.gemEdit = false; ui.gemDraft = null; renderBoard(); break;
+      case 'gemsave': {
+        if (!ui.gemDraft) break;
+        gemCollect();
+        var gd = ui.gemDraft, GG = gem(), GF = ['overview', 'history', 'darkSecret', 'notes'];
+        GF.forEach(function (f) { GG[f] = gd[f] || ''; });
+        GG.overrides = {};
+        Object.keys(gd.overrides || {}).forEach(function (kk) { var o = gd.overrides[kk] || {}, c = {}, any = false; GF.forEach(function (f) { c[f] = o[f] || ''; if (String(c[f]).trim()) any = true; }); if (any) GG.overrides[kk] = c; });
+        ui.gemEdit = false; ui.gemDraft = null; save(); renderBoard(); toast('Boran’s Folly saved'); break;
       }
       case 'vicedit': ui.vicEdit = true; ui.vicDraft = clone(vic()); ui.vicLayer = kid() ? 'variant' : 'base'; renderBoard(); setTimeout(function () { var f = $('#vic_details'); if (f) { try { f.scrollIntoView({ block: 'center' }); } catch (e) {} } }, 30); break;
       case 'viclayer': {
@@ -3237,7 +3318,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MIH;
     setTab('board');
     renderTop();
     save();
-    if (baselineNotice) setTimeout(function () { toast('Updated with v1.8 adventure notes'); }, 300);
+    if (baselineNotice) setTimeout(function () { toast('Updated with v1.9 adventure notes'); }, 300);
     // keep sticky offsets in sync with top bar height
     var tb = $('#topbar');
     function setH() { document.documentElement.style.setProperty('--top-h', tb.offsetHeight + 'px'); }

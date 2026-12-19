@@ -1,10 +1,10 @@
 # Murder in Hasbron DM Tool
 
-This repository hosts the Murder in Hasbron DM Tool (currently v1.8) on GitHub Pages.
+This repository hosts the Murder in Hasbron DM Tool (currently v1.9) on GitHub Pages.
 
-v1.8 splits each character's profile into three sections: Base (Always), 🔪 Is the Killer, and 🕵️ Not the Killer (Suspect). When a killer is selected, the Board shows that character as 🔪 The Killer with their Base and Is the Killer profile, and lists the other five under 🕵️ Suspects (Not the Killer) with their Base and Suspect profiles. Switching the active killer swaps the cards automatically. On Base (All), all six characters are listed under Suspect & Killer Profiles with indicators for which sections have notes. The profile editor has a tab for each of the three sections. Profiles saved in v1.5–v1.7 are migrated automatically with no data loss.
+v1.9 adds a dedicated, collapsible 💎 Boran’s Folly card on the Board, between World & Setting and the Victim. It has Overview / Description (pre-filled with a short summary of the gem from the common narrative), History, Dark Secret, and Whereabouts & DM Notes. History and Dark Secret start empty for your own notes. The editor has a 🔪 [Killer]'s Variant tab beside Base (All Killers), so details can change with the active killer. Existing saves get the overview automatically on refresh if that field is blank, without overwriting anything you wrote.
 
-v1.7 added a World & Setting section on the Board. v1.6 added the common narrative notes with automatic non-destructive sync. Backups from v1.0–v1.7 are migrated automatically.
+v1.8 split each character's profile into Base (Always), Is the Killer, and Not the Killer (Suspect) sections that switch on the Board based on the active killer. v1.7 added a World & Setting section. v1.6 added the common narrative notes with automatic non-destructive sync. Backups from v1.0–v1.8 are migrated automatically.
 
 Live app: https://starslinger.github.io/murder-in-hasbron-dm/
 
