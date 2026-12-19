@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1c1815">
 <meta name="color-scheme" content="dark light">
-<title>Murder in Hasbron DM v1.6</title>
+<title>Murder in Hasbron DM v1.7</title>
 <style>
 
 :root{
@@ -378,6 +378,13 @@ textarea::placeholder{color:var(--faint);opacity:.8}
 .vic-card .layertoggle{flex-wrap:wrap}
 .vic-card .layertoggle button{white-space:normal;overflow-wrap:anywhere;min-width:0;max-width:100%}
 .vic-edit textarea{width:100%;min-width:0}
+
+/* v1.7 World & Setting */
+.world-card{border-left:4px solid #4f8a6b}
+.world-toggle{background:none;border:0;color:var(--text);font:inherit;font-weight:700;font-size:1.05rem;min-height:44px;padding:4px 6px;cursor:pointer;text-align:left;min-width:0;overflow-wrap:anywhere}
+.world-lbl{font-size:.8rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.03em;margin-top:6px}
+.world-card .pre{overflow-wrap:anywhere}
+.world-card textarea{width:100%;min-width:0}
 </style>
 </head>
 <body>
@@ -409,7 +416,7 @@ textarea::placeholder{color:var(--faint);opacity:.8}
 </header>
 
 <nav class="nav" id="nav" aria-label="Main">
-  <div class="navbrand">🕯️ Murder in Hasbron<br><span class="tiny muted" style="font-family:sans-serif;font-weight:500">DM Tool <span class="appver">v1.6</span></span></div>
+  <div class="navbrand">🕯️ Murder in Hasbron<br><span class="tiny muted" style="font-family:sans-serif;font-weight:500">DM Tool <span class="appver">v1.7</span></span></div>
   <button data-tab="board"><span class="ic" aria-hidden="true">🕵️</span><span>Board</span></button>
   <button data-tab="scenes"><span class="ic" aria-hidden="true">📜</span><span>Locations</span></button>
   <button data-tab="npcs"><span class="ic" aria-hidden="true">🧑</span><span>NPCs</span></button>
@@ -447,7 +454,7 @@ var MIH = (function () {
   }
 
   // App version: bump here only.
-  var APP_VERSION = '1.6';
+  var APP_VERSION = '1.7';
   var VERSION_HISTORY = [
     { v: '1.0', text: 'First build of the DM tool.' },
     { v: '1.1', text: 'Added Town Locations with Rooms and selected-killer editing.' },
@@ -455,7 +462,8 @@ var MIH = (function () {
     { v: '1.3', text: 'Renamed the Scenes tab to Locations.' },
     { v: '1.4', text: 'Removed the Places tab and unified everything into Locations with sub-locations; added NPCs and Encounters tabs that change with the selected killer.' },
     { v: '1.5', text: 'Updated the six killer profiles with their full character names. Added a Profile & Notes section for each killer and a Victim section for City Lord Fredrick Bodee (with per-killer variants) on the Board.' },
-    { v: '1.6', text: 'Added common narrative notes (City Lord Manor, Lord Bodee’s Study, Boran’s Folly, timeline, clues, profiles, and Manor Guards) with automatic non-destructive sync.' }
+    { v: '1.6', text: 'Added common narrative notes (City Lord Manor, Lord Bodee’s Study, Boran’s Folly, timeline, clues, profiles, and Manor Guards) with automatic non-destructive sync.' },
+    { v: '1.7', text: 'Added a World & Setting section on the Board with notes on the City of Hasbron, the Empire, and City Lord succession.' }
   ];
 
   // Permanent built-in killer list (never stored as user data).
@@ -482,7 +490,7 @@ var MIH = (function () {
 
 
   /* ---------- v1.6 baseline common-narrative content (non-destructive sync) ---------- */
-  var CONTENT_VERSION = 1;
+  var CONTENT_VERSION = 2;
   var BASELINE_CONTENT = {
     victim: {
       details: 'City Lord of Hasbron. Held a party the night before for the six possible killers—all city socialites and colleagues or friends—to celebrate winning a personal game where he challenged his peers to acquire the large red gemstone “Boran’s Folly” first.',
@@ -547,10 +555,16 @@ var MIH = (function () {
     addMissing('clues', B.clues, function (c) { return { id: c.id, title: c.title || '', text: c.text || '', locationId: locIds[c.locationId] ? c.locationId : '', suspectId: '', variants: 'always', found: false, notes: '', overrides: {} }; });
     addMissing('npcs', B.npcs, function (n) { return { id: n.id, name: n.name || '', role: n.role || '', locationId: locIds[n.locationId] ? n.locationId : '', traits: '', info: n.info || '', secrets: '', status: '', variants: 'always', overrides: {} }; });
     addMissing('encounters', B.encounters, function (x) { return x; });
+    // v1.7 (content 2): World & Setting overview, only if blank
+    if (!state.world) state.world = emptyWorld();
+    fill(state.world, 'overview', WORLD_OVERVIEW);
     state.contentVersion = CONTENT_VERSION;
     return { added: added, filled: filled, changed: added + filled > 0 };
   }
   function baselineState() { var s = defaultState(); applyBaseline(s); return s; }
+
+  function emptyWorld() { return { overview: '', notes: '' }; }
+  var WORLD_OVERVIEW = 'The City of Hasbron is a large city-state in a high-fantasy world. It is part of a larger empire referred to as “the Empire.” The City Lord is appointed by the Kingdom’s ruler to run the city as part of the kingdom. The City Lord has the power to appoint successors, and many make the position hereditary. Only the Kingdom’s ruler can override this.';
 
   function defaultState() {
     return {
@@ -566,6 +580,7 @@ var MIH = (function () {
       encounters: [],
       killerProfiles: emptyKillerProfiles(),
       victim: emptyVictim(),
+      world: emptyWorld(),
       flowcharts: [],
       session: { activeKillerId: null, weapon: '', crimeScene: '' },
       settings: { theme: 'dark' },
@@ -778,6 +793,10 @@ var MIH = (function () {
       var src = obj(rawP[key]), dst = s.killerProfiles[fid];
       PROFILE_FIELDS.forEach(function (f) { var val = str(src[f]); if (val && !dst[f]) dst[f] = val; else if (val && dst[f] !== val) dst[f] = dst[f] + '\n\n' + val; });
     });
+    // v1.7: World & Setting
+    s.world = emptyWorld();
+    var rw = obj(raw.world);
+    s.world.overview = str(rw.overview); s.world.notes = str(rw.notes);
     s.contentVersion = (typeof raw.contentVersion === 'number' && isFinite(raw.contentVersion)) ? raw.contentVersion : 0;
     // v1.5: Victim — City Lord Fredrick Bodee (name fixed), with per-killer overrides
     s.victim = emptyVictim();
@@ -1594,7 +1613,7 @@ var MIH = (function () {
     resolveNpc: resolveNpc, resolveLocation: resolveLocation, resolveTown: resolveTown,
     roomsInTown: roomsInTown, standaloneRooms: standaloneRooms, findPlace: findPlace, placeLabel: placeLabel, placeMatches: placeMatches, placeGroups: placeGroups, childrenOf: childrenOf, ancestorsOf: ancestorsOf, descendantsOf: descendantsOf, treeOrder: treeOrder, wouldCycle: wouldCycle, MODEL: MODEL, resolveAdv: resolveAdv, advAvailable: advAvailable, advLocation: advLocation, NPC2_OVR: NPC2_OVR, ENC_OVR: ENC_OVR, placeAvailable: placeAvailable, defaultScopeFor: defaultScopeFor, TOWN_OVR: TOWN_OVR, resolveClue: resolveClue,
     resolveTimeline: resolveTimeline, resolveScene: resolveScene, appliesTo: appliesTo,
-    killerCandidates: killerCandidates, resetPlayState: resetPlayState, CONTENT_VERSION: CONTENT_VERSION, BASELINE_CONTENT: BASELINE_CONTENT, applyBaseline: applyBaseline, baselineState: baselineState, PROFILE_FIELDS: PROFILE_FIELDS, emptyKillerProfiles: emptyKillerProfiles, VICTIM_NAME: VICTIM_NAME, VICTIM_FIELDS: VICTIM_FIELDS, emptyVictim: emptyVictim,
+    killerCandidates: killerCandidates, resetPlayState: resetPlayState, CONTENT_VERSION: CONTENT_VERSION, BASELINE_CONTENT: BASELINE_CONTENT, applyBaseline: applyBaseline, baselineState: baselineState, emptyWorld: emptyWorld, WORLD_OVERVIEW: WORLD_OVERVIEW, PROFILE_FIELDS: PROFILE_FIELDS, emptyKillerProfiles: emptyKillerProfiles, VICTIM_NAME: VICTIM_NAME, VICTIM_FIELDS: VICTIM_FIELDS, emptyVictim: emptyVictim,
     parseFlowchart: parseFlowchart, effectiveNodeKillers: effectiveNodeKillers, classifyFlow: classifyFlow, layoutFlow: layoutFlow,
     APP_VERSION: APP_VERSION, VERSION_HISTORY: VERSION_HISTORY, killerNameMatches: killerNameMatches, resolveKillerName: resolveKillerName, FIXED_KILLERS: FIXED_KILLERS, fixedKillers: fixedKillers, extractKillers: extractKillers, wrapText: wrapText,
     NPC_OVR: NPC_OVR, LOC_OVR: LOC_OVR
@@ -1781,6 +1800,23 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MIH;
   function kpHas(id) { var p = kp(id); return KP_FIELDS.some(function (f) { return String(p[f[0]] || '').trim(); }); }
   var VIC_FIELDS = [['details', 'Character Details / Profile', 'Background, role, relationships, personality'], ['cause', 'Cause of Death / Body & Crime Scene Details', 'How they died, the body, the crime scene'], ['notes', 'Notes', 'Freeform DM notes']];
   function vic() { if (!S.victim) S.victim = MIH.emptyVictim(); if (!S.victim.overrides) S.victim.overrides = {}; return S.victim; }
+  function world() { if (!S.world) S.world = MIH.emptyWorld(); return S.world; }
+  function worldHtml() {
+    var W = world(), h;
+    if (ui.worldEdit) {
+      return '<div class="card kp-card world-card" id="worldEditor"><div class="viewhead"><h3>🌍 Edit World & Setting</h3></div><form id="worldForm" class="stack" onsubmit="return false">' +
+        '<div class="field"><label for="world_overview">Larger World / Setting Overview</label><textarea id="world_overview" data-world="overview">' + esc(ui.worldDraft.overview) + '</textarea></div>' +
+        '<div class="field"><label for="world_notes">Additional World Notes</label><textarea id="world_notes" data-world="notes" placeholder="Factions, politics, history, other world details">' + esc(ui.worldDraft.notes) + '</textarea></div>' +
+        '<div class="row end"><button type="button" class="btn" data-act="worldcancel">Cancel</button><button type="button" class="btn primary" data-act="worldsave">💾 Save World</button></div></form></div>';
+    }
+    var open = ui.worldOpen !== false;
+    h = '<div class="card kp-card world-card" id="worldCard"><div class="viewhead"><button type="button" class="world-toggle" data-act="worldtoggle" aria-expanded="' + open + '"><span aria-hidden="true">' + (open ? '▾' : '▸') + '</span> 🌍 World & Setting</button><button class="btn sm primary" data-act="worldedit">✎ Edit World</button></div>';
+    if (open) {
+      h += String(W.overview || '').trim() ? '<div class="world-lbl">Larger World / Setting Overview</div><p class="pre">' + esc(W.overview) + '</p>' : '<p class="muted small">No world overview yet. Tap Edit World to add one.</p>';
+      if (String(W.notes || '').trim()) h += '<div class="world-lbl">Additional World Notes</div><p class="pre">' + esc(W.notes) + '</p>';
+    }
+    return h + '</div>';
+  }
   function victimHtml() {
     var k = kid(), V = vic(), h;
     if (ui.vicEdit) {
@@ -1844,10 +1880,10 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MIH;
     if (!S.clues.length && !S.timeline.length) {
       html += emptyState('🕵️', 'Your mystery board is empty', 'Add your clues and timeline events, then choose the killer at the top to run that variant of the adventure.',
         '<button class="btn primary" data-act="addclue">+ Add Clue</button><button class="btn" data-act="addevent">+ Add Event</button>');
-      v.innerHTML = victimHtml() + kpBoardHtml() + html; return;
+      v.innerHTML = worldHtml() + victimHtml() + kpBoardHtml() + html; return;
     }
     
-    html += victimHtml() + kpBoardHtml();
+    html += worldHtml() + victimHtml() + kpBoardHtml();
     html += '<div class="boardcols">';
     // Clues
     var f = ui.clueFilter;
@@ -2825,6 +2861,15 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MIH;
 
     switch (act) {
       /* board */
+      case 'worldtoggle': ui.worldOpen = ui.worldOpen === false; renderBoard(); break;
+      case 'worldedit': ui.worldEdit = true; ui.worldDraft = clone(world()); ui.worldOpen = true; renderBoard(); setTimeout(function () { var f = $('#world_overview'); if (f) { try { f.scrollIntoView({ block: 'center' }); } catch (e) {} } }, 30); break;
+      case 'worldcancel': ui.worldEdit = false; ui.worldDraft = null; renderBoard(); break;
+      case 'worldsave': {
+        if (!ui.worldDraft) break;
+        $all('#worldForm [data-world]').forEach(function (t) { ui.worldDraft[t.getAttribute('data-world')] = t.value; });
+        var W = world(); W.overview = ui.worldDraft.overview || ''; W.notes = ui.worldDraft.notes || '';
+        ui.worldEdit = false; ui.worldDraft = null; save(); renderBoard(); toast('World & Setting saved'); break;
+      }
       case 'vicedit': ui.vicEdit = true; ui.vicDraft = clone(vic()); ui.vicLayer = kid() ? 'variant' : 'base'; renderBoard(); setTimeout(function () { var f = $('#vic_details'); if (f) { try { f.scrollIntoView({ block: 'center' }); } catch (e) {} } }, 30); break;
       case 'viclayer': {
         if (!ui.vicDraft) break;
@@ -3091,7 +3136,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MIH;
     setTab('board');
     renderTop();
     save();
-    if (baselineNotice) setTimeout(function () { toast('Updated with v1.6 adventure notes'); }, 300);
+    if (baselineNotice) setTimeout(function () { toast('Updated with v1.7 adventure notes'); }, 300);
     // keep sticky offsets in sync with top bar height
     var tb = $('#topbar');
     function setH() { document.documentElement.style.setProperty('--top-h', tb.offsetHeight + 'px'); }
