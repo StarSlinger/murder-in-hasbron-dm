@@ -1,8 +1,8 @@
 # Murder in Hasbron DM Tool
 
-This repository hosts the Murder in Hasbron DM Tool (currently v1.3) on GitHub Pages.
+This repository hosts the Murder in Hasbron DM Tool (currently v1.4) on GitHub Pages.
 
-v1.3 renames the Scenes tab to Locations. Saved data and JSON backups from earlier versions stay compatible.
+v1.4 removes the Places tab and unifies everything into Locations with sub-locations (for example, a Study inside a Manor House). It also adds NPCs and Encounters tabs, which change with the selected killer. Backups from v1.0–v1.3 (Town Locations, Rooms and Scenes) are migrated automatically.
 
 Live app: https://starslinger.github.io/murder-in-hasbron-dm/
 

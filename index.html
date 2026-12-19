@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1c1815">
 <meta name="color-scheme" content="dark light">
-<title>Murder in Hasbron DM v1.3</title>
+<title>Murder in Hasbron DM v1.4</title>
 <style>
 
 :root{
@@ -85,7 +85,7 @@ details.session summary::-webkit-details-marker{display:none}
 .stack{display:flex;flex-direction:column;gap:10px}
 
 /* ---------- Navigation ---------- */
-.nav{position:fixed;left:0;right:0;bottom:0;z-index:45;display:grid;grid-template-columns:repeat(5,1fr);background:var(--bg2);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:45;display:grid;grid-template-columns:repeat(6,1fr);background:var(--bg2);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
 .nav button{background:none;border:0;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:var(--nav-h);font-size:.72rem;font-weight:600;padding:4px 2px}
 .nav button .ic{font-size:1.25rem;line-height:1}
 .nav button.active{color:var(--accent2)}
@@ -341,6 +341,22 @@ textarea::placeholder{color:var(--faint);opacity:.8}
 .appver{font-size:.68rem;font-weight:500;color:var(--muted);letter-spacing:.02em}
 .verhist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
 .verhist li{font-size:.85rem}
+
+/* v1.4 location tree */
+.crumbs{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.linkbtn{background:none;border:0;color:var(--accent2);padding:6px 4px;min-height:44px;font:inherit;cursor:pointer;text-decoration:underline}
+.treerow .listitem{flex:1;min-width:0}
+
+.nav button{min-width:0}
+.nav button span:last-child{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.linkbadge{cursor:pointer;min-height:44px;font:inherit;font-size:.8rem}
+.advsearch{min-height:44px;flex:1 1 140px}
+.play-resolved{opacity:.8}
+.seg:not(.filters .seg){display:inline-grid;grid-auto-flow:column;border:1px solid var(--line2);border-radius:10px;overflow:hidden}
+.field .seg button,.layertoggle button{border:0;background:var(--bg3);min-height:44px;padding:6px 14px;color:var(--text);font-weight:600;border-right:1px solid var(--line)}
+.field .seg button:last-child{border-right:0}
+.field .seg button.on{background:var(--accent);color:var(--accent-ink)}
+@media (max-width:420px){.nav button{font-size:.62rem;padding:4px 0}.nav button .ic{font-size:1.1rem}}
 </style>
 </head>
 <body>
@@ -372,18 +388,20 @@ textarea::placeholder{color:var(--faint);opacity:.8}
 </header>
 
 <nav class="nav" id="nav" aria-label="Main">
-  <div class="navbrand">🕯️ Murder in Hasbron<br><span class="tiny muted" style="font-family:sans-serif;font-weight:500">DM Tool <span class="appver">v1.3</span></span></div>
+  <div class="navbrand">🕯️ Murder in Hasbron<br><span class="tiny muted" style="font-family:sans-serif;font-weight:500">DM Tool <span class="appver">v1.4</span></span></div>
   <button data-tab="board"><span class="ic" aria-hidden="true">🕵️</span><span>Board</span></button>
-  <button data-tab="rooms"><span class="ic" aria-hidden="true">🚪</span><span>Places</span></button>
   <button data-tab="scenes"><span class="ic" aria-hidden="true">📜</span><span>Locations</span></button>
+  <button data-tab="npcs"><span class="ic" aria-hidden="true">🧑</span><span>NPCs</span></button>
+  <button data-tab="encounters"><span class="ic" aria-hidden="true">⚔️</span><span>Encounters</span></button>
   <button data-tab="flow"><span class="ic" aria-hidden="true">🔀</span><span>Flow</span></button>
   <button data-tab="data"><span class="ic" aria-hidden="true">💾</span><span>Data</span></button>
 </nav>
 
 <main id="main">
   <section class="view" id="view-board" data-view="board"></section>
-  <section class="view" id="view-rooms" data-view="rooms"></section>
   <section class="view" id="view-scenes" data-view="scenes"></section>
+  <section class="view" id="view-npcs" data-view="npcs"></section>
+  <section class="view" id="view-encounters" data-view="encounters"></section>
   <section class="view" id="view-flow" data-view="flow"></section>
   <section class="view" id="view-data" data-view="data"></section>
 </main>
@@ -401,18 +419,20 @@ textarea::placeholder{color:var(--faint);opacity:.8}
    ===================================================================== */
 var MIH = (function () {
   var VERSION = 1;
+  var MODEL = 'locations-v14';
 
   function uid(prefix) {
     return (prefix || 'id') + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
   }
 
   // App version: bump here only.
-  var APP_VERSION = '1.3';
+  var APP_VERSION = '1.4';
   var VERSION_HISTORY = [
     { v: '1.0', text: 'First build of the DM tool.' },
     { v: '1.1', text: 'Added Town Locations with Rooms and selected-killer editing.' },
     { v: '1.2', text: 'Built in the six fixed killers and removed the Suspects section.' },
-    { v: '1.3', text: 'Renamed the Scenes tab to Locations.' }
+    { v: '1.3', text: 'Renamed the Scenes tab to Locations.' },
+    { v: '1.4', text: 'Removed the Places tab and unified everything into Locations with sub-locations; added NPCs and Encounters tabs that change with the selected killer.' }
   ];
 
   // Permanent built-in killer list (never stored as user data).
@@ -433,11 +453,14 @@ var MIH = (function () {
     return {
       version: VERSION,
       suspects: fixedKillers(),
+      model: MODEL,
       townLocations: [],
       locations: [],
+      scenes: [],
       clues: [],
       timeline: [],
-      scenes: [],
+      npcs: [],
+      encounters: [],
       flowcharts: [],
       session: { activeKillerId: null, weapon: '', crimeScene: '' },
       settings: { theme: 'dark' }
@@ -454,6 +477,9 @@ var MIH = (function () {
   var CLUE_OVR = ['text', 'status', 'note'];
   var SCENE_OVR = ['readAloud', 'readMode', 'dmNotes', 'dmMode'];
   var TOWN_OVR = ['description', 'area', 'hiddenEvidence', 'notes'];
+  var NPC2_OVR = ['locationId', 'role', 'traits', 'info', 'secrets', 'status'];
+  var ENC_OVR = ['locationId', 'type', 'trigger', 'creatures', 'tactics', 'outcome'];
+  var PLACE_OVR = ['description', 'readAloud', 'readMode', 'dmNotes', 'dmMode', 'exits', 'hiddenEvidence', 'notes'];
 
   function cleanVariants(v) {
     if (v === 'always' || v == null) return 'always';
@@ -532,11 +558,16 @@ var MIH = (function () {
         overrides: cleanOverrides(remapOverrides(t.overrides), TOWN_OVR)
       };
     });
-    s.locations = arr(raw.locations).map(function (l) {
-      l = obj(l);
+    var unifiedInput = raw.model === MODEL || (!arr(raw.townLocations).length && !arr(raw.scenes).length && (function () {
+      var ls = arr(raw.locations).map(obj), ids = {};
+      ls.forEach(function (l) { if (l.id) ids[str(l.id)] = true; });
+      return ls.every(function (l) { return !l.townId && (!l.parentId || ids[str(l.parentId)]); });
+    })());
+    var rawLocs = arr(raw.locations).map(obj);
+    s.locations = rawLocs.map(function (l) {
       return {
         id: str(l.id) || uid('loc'), name: str(l.name), description: str(l.description),
-        exits: str(l.exits), notes: str(l.notes), townId: str(l.townId || l.parentId || ''),
+        exits: str(l.exits), notes: str(l.notes), townId: str(unifiedInput ? '' : (l.townId || l.parentId || '')),
         variants: remapVariants(l.variants),
         overrides: cleanOverrides(remapOverrides(l.overrides), LOC_OVR)
       };
@@ -603,56 +634,194 @@ var MIH = (function () {
     });
     s.townLocations.forEach(function (t) { if (t.variants !== 'always') t.variants = t.variants.filter(function (k) { return npcIds[k]; }); });
     s.locations.forEach(function (l) { if (l.variants !== 'always') l.variants = l.variants.filter(function (k) { return npcIds[k]; }); });
+    unifyLocations(s, raw, rawLocs, unifiedInput);
+    // v1.4+: adventure NPCs & Encounters. Pre-v1.4 saves: an "npcs" array (if any) held suspects,
+    // which were already folded into the fixed killers, so it is not reused as adventure NPCs.
+    var advInput = raw.model === MODEL;
+    var locIds2 = {}; s.locations.forEach(function (l) { locIds2[l.id] = true; });
+    var killerOk = {}; s.suspects.forEach(function (k) { killerOk[k.id] = true; });
+    function cleanScope(v) {
+      if (v === 'always' || v == null) return 'always';
+      var ids = arr(v).map(str).filter(function (id, i, a) { return killerOk[id] && a.indexOf(id) === i; });
+      return ids.length ? ids : 'always';
+    }
+    function cleanAdvOvr(o, keys) {
+      var c = cleanOverrides(remapOverrides(o), keys);
+      Object.keys(c).forEach(function (k) { if (c[k].locationId && !locIds2[c[k].locationId]) c[k].locationId = ''; });
+      return c;
+    }
+    s.npcs = (advInput ? arr(raw.npcs) : []).map(function (n) {
+      n = obj(n);
+      return { id: str(n.id) || uid('npc'), name: str(n.name), role: str(n.role), locationId: locIds2[str(n.locationId)] ? str(n.locationId) : '',
+        traits: str(n.traits), info: str(n.info), secrets: str(n.secrets), status: str(n.status),
+        variants: cleanScope(n.variants), overrides: cleanAdvOvr(n.overrides, NPC2_OVR) };
+    });
+    s.encounters = (advInput ? arr(raw.encounters) : []).map(function (x) {
+      x = obj(x);
+      return { id: str(x.id) || uid('enc'), title: str(x.title), type: str(x.type), locationId: locIds2[str(x.locationId)] ? str(x.locationId) : '',
+        trigger: str(x.trigger), creatures: str(x.creatures), tactics: str(x.tactics), outcome: str(x.outcome),
+        playState: ['pending', 'active', 'resolved'].indexOf(x.playState) >= 0 ? x.playState : 'pending',
+        variants: cleanScope(x.variants), overrides: cleanAdvOvr(x.overrides, ENC_OVR) };
+    });
     return s;
+  }
+
+  /* ---------- v1.4 unified Locations model ---------- */
+  function joinText(a, b) { a = str(a); b = str(b); if (!has(a)) return b; if (!has(b)) return a; return a.replace(/\s+$/, '') + '\n\n' + b; }
+  function unifyLocations(s, raw, rawLocs, unifiedInput) {
+    var out = [];
+    var used = {};
+    function uniq(id, prefix) { if (!id || used[id]) id = uid(prefix); used[id] = true; return id; }
+    function convOvr(src, map) {
+      var o = {};
+      Object.keys(obj(src)).forEach(function (kid) {
+        var from = obj(src[kid]), to = {};
+        Object.keys(map).forEach(function (k) { if (from[map[k]] != null) to[k] = from[map[k]]; });
+        if (map.notes && map._area && has(from[map._area])) to.notes = joinText(from[map._area], to.notes);
+        if (map._secret && has(from[map._secret])) to.hiddenEvidence = joinText(to.hiddenEvidence, 'Secret: ' + from[map._secret]);
+        o[kid] = to;
+      });
+      return o;
+    }
+    if (unifiedInput) {
+      rawLocs.forEach(function (l) {
+        out.push({
+          id: uniq(str(l.id), 'loc'), name: str(l.name), parentId: str(l.parentId),
+          description: str(l.description), readAloud: str(l.readAloud), dmNotes: str(l.dmNotes),
+          exits: str(l.exits), hiddenEvidence: str(l.hiddenEvidence), notes: str(l.notes),
+          variants: remapVariantsLater(l.variants, s), overrides: cleanOverrides(l.overrides, PLACE_OVR)
+        });
+      });
+    } else {
+      // Legacy v1.0-v1.3: Town Locations -> top-level, rooms -> sub-locations (or top-level), scenes merged.
+      var idFix = {};
+      s.townLocations.forEach(function (t) {
+        var id = uniq(t.id, 'loc'); idFix[t.id] = id;
+        out.push({ id: id, name: t.name, parentId: '', description: t.description, readAloud: '',
+          dmNotes: joinText(has(t.area) ? 'Area: ' + t.area : '', t.notes), exits: '', hiddenEvidence: '', notes: '',
+          variants: t.variants, overrides: convOvr(t.overrides, { description: 'description', hiddenEvidence: 'hiddenEvidence', notes: 'notes', _area: 'area' }) });
+      });
+      s.locations.forEach(function (l, i) {
+        var raw0 = rawLocs[i] || {};
+        var id = uniq(l.id, 'loc'); idFix[l.id] = id;
+        var parent = l.townId ? (idFix[l.townId] || '') : '';
+        var notes = l.notes;
+        if (raw0.hiddenEvidence && !l.notes) notes = '';
+        out.push({ id: id, name: l.name, parentId: parent, description: l.description, readAloud: '', dmNotes: l.notes,
+          exits: l.exits, hiddenEvidence: joinText(str(raw0.hiddenEvidence), has(raw0.secretDetails) ? 'Secret: ' + str(raw0.secretDetails) : ''), notes: '',
+          variants: l.variants, overrides: convOvr(l.overrides, { description: 'description', exits: 'exits', hiddenEvidence: 'hiddenEvidence', notes: 'notes', _secret: 'secretDetails' }) });
+      });
+      var merged = {};
+      s.scenes.forEach(function (sc) {
+        var targetId = sc.locationId ? idFix[sc.locationId] : '';
+        var target = targetId ? byId(out, targetId) : null;
+        var scOvr = convOvr(sc.overrides, { readAloud: 'readAloud', readMode: 'readMode', dmNotes: 'dmNotes', dmMode: 'dmMode' });
+        if (target && !merged[target.id]) {
+          merged[target.id] = true;
+          target.readAloud = joinText(target.readAloud, sc.readAloud);
+          target.dmNotes = joinText(target.dmNotes, sc.dmNotes);
+          Object.keys(scOvr).forEach(function (kid) {
+            var t = target.overrides[kid] || {}, f = scOvr[kid];
+            if (has(f.readAloud)) { t.readAloud = joinText(t.readAloud, f.readAloud); t.readMode = f.readMode || 'replace'; }
+            if (has(f.dmNotes)) { t.dmNotes = joinText(t.dmNotes, f.dmNotes); t.dmMode = f.dmMode || 'replace'; }
+            target.overrides[kid] = t;
+          });
+          if (target.variants === 'always' && sc.variants !== 'always') target.variants = sc.variants;
+        } else {
+          // unlinked scene -> top-level location; extra scene on an already-merged location -> its sub-location
+          out.push({ id: uniq(sc.id, 'loc'), name: sc.title, parentId: target ? target.id : '', description: '',
+            readAloud: sc.readAloud, dmNotes: sc.dmNotes, exits: '', hiddenEvidence: '', notes: '',
+            variants: sc.variants, overrides: scOvr });
+        }
+      });
+      // remap clue links if a town/room id had to change
+      s.clues.forEach(function (c) { if (c.locationId && idFix[c.locationId]) c.locationId = idFix[c.locationId]; });
+    }
+    // parents: must exist, not self, no cycles
+    var ids = {}; out.forEach(function (l) { ids[l.id] = true; });
+    out.forEach(function (l) { if (l.parentId && (!ids[l.parentId] || l.parentId === l.id)) l.parentId = ''; });
+    out.forEach(function (l) {
+      var seen = {}, cur = l;
+      while (cur && cur.parentId) {
+        if (seen[cur.id]) { l.parentId = ''; break; }
+        seen[cur.id] = true;
+        cur = byId(out, cur.parentId);
+      }
+    });
+    var killerIds = {}; s.suspects.forEach(function (k) { killerIds[k.id] = true; });
+    out.forEach(function (l) {
+      if (l.variants !== 'always') { l.variants = l.variants.filter(function (k) { return killerIds[k]; }); }
+      Object.keys(l.overrides).forEach(function (k) { if (!killerIds[k]) delete l.overrides[k]; });
+    });
+    var locIds = {}; out.forEach(function (l) { locIds[l.id] = true; });
+    s.clues.forEach(function (c) { if (c.locationId && !locIds[c.locationId]) c.locationId = ''; });
+    out.forEach(function (l) { l.overrides = cleanOverrides(l.overrides, PLACE_OVR); });
+    s.locations = out;
+    s.townLocations = [];
+    s.scenes = [];
+    s.model = MODEL;
+  }
+  function remapVariantsLater(v, s) {
+    if (v === 'always' || v == null) return 'always';
+    var ids = arr(v).map(str).filter(function (id, i, a) { return a.indexOf(id) === i; });
+    return ids.length ? ids : 'always';
   }
 
   function byId(list, id) { for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i]; return null; }
 
-  /* ---------- Places hierarchy helpers ---------- */
-  function roomsInTown(state, townId) { return state.locations.filter(function (l) { return townId && l.townId === townId; }); }
-  function standaloneRooms(state) { return state.locations.filter(function (l) { return !l.townId; }); }
+  /* ---------- Locations hierarchy helpers (v1.4) ---------- */
+  function childrenOf(state, id) { return state.locations.filter(function (l) { return (l.parentId || '') === (id || ''); }); }
+  function roomsInTown(state, townId) { return childrenOf(state, townId); }
+  function standaloneRooms(state) { return childrenOf(state, ''); }
   function findPlace(state, id) {
     if (!id) return null;
-    var t = byId(state.townLocations, id);
-    if (t) return { kind: 'town', item: t };
     var l = byId(state.locations, id);
-    return l ? { kind: 'room', item: l } : null;
+    return l ? { kind: l.parentId ? 'sub' : 'top', item: l } : null;
+  }
+  function ancestorsOf(state, id) {
+    var out = [], cur = byId(state.locations, id), guard = 0;
+    while (cur && cur.parentId && guard++ < 100) { cur = byId(state.locations, cur.parentId); if (cur) out.unshift(cur); }
+    return out;
+  }
+  function descendantsOf(state, id) {
+    var out = [];
+    (function walk(pid, d) { if (d > 100) return; childrenOf(state, pid).forEach(function (c) { out.push(c); walk(c.id, d + 1); }); })(id, 0);
+    return out;
+  }
+  // Depth-first tree order: [{loc, depth}]
+  function treeOrder(state) {
+    var out = [];
+    (function walk(pid, d) { if (d > 100) return; childrenOf(state, pid).forEach(function (c) { out.push({ loc: c, depth: d }); walk(c.id, d + 1); }); })('', 0);
+    return out;
   }
   function placeLabel(state, id) {
     var p = findPlace(state, id);
     if (!p) return '';
-    if (p.kind === 'town') return p.item.name || 'Unnamed';
-    var parent = p.item.townId ? byId(state.townLocations, p.item.townId) : null;
-    return (parent ? (parent.name || 'Unnamed') + ' › ' : '') + (p.item.name || 'Unnamed');
+    return ancestorsOf(state, id).map(function (a) { return a.name || 'Unnamed'; }).concat([p.item.name || 'Unnamed']).join(' › ');
   }
-  // Does a linked place id fall under the filter place? A town filter includes its rooms.
+  // Does a linked location fall under the filter location? A parent filter includes all descendants.
   function placeMatches(state, linkedId, filterId) {
     if (!filterId) return true;
     if (linkedId === filterId) return true;
-    if (byId(state.townLocations, filterId)) {
-      var room = byId(state.locations, linkedId);
-      return !!(room && room.townId === filterId);
-    }
-    return false;
+    if (!linkedId) return false;
+    return ancestorsOf(state, linkedId).some(function (a) { return a.id === filterId; });
   }
-  // Killer availability of a place in the active variant (Base view: everything available).
+  // Killer availability (Base view: everything available). A sub-location is unavailable if any ancestor is.
   function placeAvailable(state, id, killerId) {
     var p = findPlace(state, id);
     if (!p) return true;
     if (!appliesTo(p.item.variants, killerId)) return false;
-    if (p.kind === 'room' && p.item.townId) {
-      var t = byId(state.townLocations, p.item.townId);
-      if (t && !appliesTo(t.variants, killerId)) return false;
-    }
-    return true;
+    return ancestorsOf(state, id).every(function (a) { return appliesTo(a.variants, killerId); });
   }
-  // Default killer scope for newly created items: the selected killer, else All Killers.
   function defaultScopeFor(killerId) { return killerId ? [killerId] : 'always'; }
-
-  // Grouped structure for <select> options: towns with their rooms, then standalone rooms.
+  // Would setting parentId=newParent on id create a cycle (or self-parent)?
+  function wouldCycle(state, id, newParent) {
+    if (!newParent) return false;
+    if (newParent === id) return true;
+    return ancestorsOf(state, newParent).some(function (a) { return a.id === id; }) || (byId(state.locations, newParent) || {}).parentId === id;
+  }
   function placeGroups(state) {
-    var groups = state.townLocations.map(function (t) { return { town: t, rooms: roomsInTown(state, t.id) }; });
-    return { groups: groups, standalone: standaloneRooms(state) };
+    return treeOrder(state);
   }
 
   /* ---------- Variant resolution ---------- */
@@ -672,8 +841,17 @@ var MIH = (function () {
   function resolveLocation(loc, killerId) {
     var ovr = killerId ? loc.overrides[killerId] : null;
     var out = { id: loc.id, name: loc.name, fields: {} };
-    LOC_OVR.forEach(function (k) { out.fields[k] = pick(loc[k], ovr, k); });
-    out.changed = LOC_OVR.some(function (k) { return out.fields[k].overridden; });
+    ['description', 'exits', 'hiddenEvidence', 'notes'].forEach(function (k) { out.fields[k] = pick(loc[k], ovr, k); });
+    function field(baseKey, modeKey) {
+      var base = str(loc[baseKey]);
+      if (!ovr || !has(ovr[baseKey])) return { value: base, base: base, extra: '', mode: 'base', overridden: false };
+      var mode = ovr[modeKey] === 'add' ? 'add' : 'replace';
+      if (mode === 'add') return { value: base, base: base, extra: str(ovr[baseKey]), mode: 'add', overridden: true };
+      return { value: str(ovr[baseKey]), base: base, extra: '', mode: 'replace', overridden: true };
+    }
+    out.readAloud = field('readAloud', 'readMode');
+    out.dmNotes = field('dmNotes', 'dmMode');
+    out.changed = ['description', 'exits', 'hiddenEvidence', 'notes'].some(function (k) { return out.fields[k].overridden; }) || out.readAloud.overridden || out.dmNotes.overridden;
     return out;
   }
   function resolveTown(town, killerId) {
@@ -730,10 +908,27 @@ var MIH = (function () {
     };
   }
 
+  function resolveAdv(item, killerId, keys) {
+    var ovr = killerId ? (item.overrides || {})[killerId] : null;
+    var out = { fields: {}, changed: false };
+    keys.forEach(function (k) { out.fields[k] = pick(item[k], ovr, k); if (out.fields[k].overridden) out.changed = true; });
+    return out;
+  }
+  function advAvailable(state, item, killerId) {
+    if (!appliesTo(item.variants, killerId)) return false;
+    var lid = advLocation(item, killerId);
+    return !lid || placeAvailable(state, lid, killerId);
+  }
+  function advLocation(item, killerId) {
+    var ovr = killerId ? (item.overrides || {})[killerId] : null;
+    return ovr && has(ovr.locationId) ? ovr.locationId : item.locationId;
+  }
+
   function killerCandidates(state) { return state.suspects.filter(function (n) { return n.canBeKiller; }); }
 
   function resetPlayState(state) {
     state.clues.forEach(function (c) { c.found = false; });
+    (state.encounters || []).forEach(function (x) { x.playState = 'pending'; });
     return state;
   }
 
@@ -1260,7 +1455,7 @@ var MIH = (function () {
   return {
     VERSION: VERSION, uid: uid, defaultState: defaultState, normalize: normalize, byId: byId,
     resolveNpc: resolveNpc, resolveLocation: resolveLocation, resolveTown: resolveTown,
-    roomsInTown: roomsInTown, standaloneRooms: standaloneRooms, findPlace: findPlace, placeLabel: placeLabel, placeMatches: placeMatches, placeGroups: placeGroups, placeAvailable: placeAvailable, defaultScopeFor: defaultScopeFor, TOWN_OVR: TOWN_OVR, resolveClue: resolveClue,
+    roomsInTown: roomsInTown, standaloneRooms: standaloneRooms, findPlace: findPlace, placeLabel: placeLabel, placeMatches: placeMatches, placeGroups: placeGroups, childrenOf: childrenOf, ancestorsOf: ancestorsOf, descendantsOf: descendantsOf, treeOrder: treeOrder, wouldCycle: wouldCycle, MODEL: MODEL, resolveAdv: resolveAdv, advAvailable: advAvailable, advLocation: advLocation, NPC2_OVR: NPC2_OVR, ENC_OVR: ENC_OVR, placeAvailable: placeAvailable, defaultScopeFor: defaultScopeFor, TOWN_OVR: TOWN_OVR, resolveClue: resolveClue,
     resolveTimeline: resolveTimeline, resolveScene: resolveScene, appliesTo: appliesTo,
     killerCandidates: killerCandidates, resetPlayState: resetPlayState,
     parseFlowchart: parseFlowchart, effectiveNodeKillers: effectiveNodeKillers, classifyFlow: classifyFlow, layoutFlow: layoutFlow,
@@ -1280,9 +1475,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MIH;
   var S = load();
   var ui = {
     tab: 'board',
-    sel: { npcs: null, rooms: null, scenes: null },
-    detail: { npcs: false, rooms: false, scenes: false },
-    editing: { npcs: false, rooms: false, scenes: false },
+    sel: { npcs: null, rooms: null, scenes: null, encounters: null },
+    detail: { npcs: false, rooms: false, scenes: false, encounters: false },
+    editing: { npcs: false, rooms: false, scenes: false, encounters: false },
     draft: null,
     clueFilter: { status: 'all', loc: '', suspect: '', showInactive: false },
     sceneMode: 'table',
@@ -1311,17 +1506,10 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MIH;
   function locName(id) { return MIH.placeLabel(S, id); }
   // Grouped <option> list: each Town Location (selectable as a whole) followed by its rooms, then standalone rooms.
   function placeOptions(selected, blank) {
-    var pg = MIH.placeGroups(S);
     var html = blank != null ? '<option value="">' + esc(blank) + '</option>' : '';
-    function opt(id, label) { return '<option value="' + esc(id) + '"' + (id === selected ? ' selected' : '') + '>' + esc(label) + '</option>'; }
-    pg.groups.forEach(function (g) {
-      var tn = g.town.name || 'Unnamed';
-      html += '<optgroup label="🏛 ' + esc(tn) + '">' + opt(g.town.id, '🏛 ' + tn + ' (whole location)') + g.rooms.map(function (r) { return opt(r.id, tn + ' › ' + (r.name || 'Unnamed')); }).join('') + '</optgroup>';
+    MIH.treeOrder(S).forEach(function (x) {
+      html += '<option value="' + esc(x.loc.id) + '"' + (x.loc.id === selected ? ' selected' : '') + '>' + esc((x.depth ? '\u00A0\u00A0'.repeat(x.depth) + '↳ ' : '') + MIH.placeLabel(S, x.loc.id)) + '</option>';
     });
-    if (pg.standalone.length) {
-      var so = pg.standalone.map(function (r) { return opt(r.id, r.name || 'Unnamed'); }).join('');
-      html += pg.groups.length ? '<optgroup label="Standalone rooms">' + so + '</optgroup>' : so;
-    }
     return html;
   }
   function activeKiller() { return S.session.activeKillerId ? MIH.byId(S.suspects, S.session.activeKillerId) : null; }
@@ -1381,7 +1569,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MIH;
     $('#btnBase').classList.toggle('on', !k);
     $('#btnBase').setAttribute('aria-pressed', String(!k));
     var banner = $('#variantBanner');
-    if (k) banner.innerHTML = '<span class="ctxpill">🔪 Editing &amp; viewing variant: <b>' + esc(k.name || 'Unnamed') + '</b></span> <span>· new clues, events, scenes &amp; places attach to this killer</span>';
+    if (k) banner.innerHTML = '<span class="ctxpill">🔪 Editing &amp; viewing variant: <b>' + esc(k.name || 'Unnamed') + '</b></span> <span>· new clues, events &amp; locations attach to this killer</span>';
     else banner.innerHTML = '<span class="ctxpill base">Viewing &amp; editing <b>Base (All Killers)</b></span> <span>· base details and every clue, event &amp; branch</span>';
     ['#weaponTop', '#weaponMob'].forEach(function (s) { var el = $(s); if (document.activeElement !== el) el.value = S.session.weapon; });
     ['#sceneTop', '#sceneMob'].forEach(function (s) { var el = $(s); if (document.activeElement !== el) el.value = S.session.crimeScene; });
@@ -1389,7 +1577,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MIH;
     if (S.session.weapon) ss.push('🗡️ ' + S.session.weapon);
     if (S.session.crimeScene) ss.push('📍 ' + S.session.crimeScene);
     $('#sessionSummary').textContent = ss.length ? '· ' + ss.join(' · ') : '';
-    $('#locList').innerHTML = S.townLocations.map(function (t) { return '<option value="' + esc(t.name) + '">'; }).concat(S.locations.map(function (l) { return '<option value="' + esc(MIH.placeLabel(S, l.id)) + '">'; })).join('');
+    $('#locList').innerHTML = S.locations.map(function (l) { return '<option value="' + esc(MIH.placeLabel(S, l.id)) + '">'; }).join('');
   }
 
   function setKiller(id) {
@@ -1407,8 +1595,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MIH;
   }
   function renderView() {
     if (ui.tab === 'board') renderBoard();
-    else if (ui.tab === 'rooms') renderRooms();
     else if (ui.tab === 'scenes') renderScenes();
+    else if (ui.tab === 'npcs' || ui.tab === 'encounters') renderAdv(ui.tab);
     else if (ui.tab === 'flow') renderFlow();
     else if (ui.tab === 'data') renderData();
   }
@@ -1492,7 +1680,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MIH;
   var ROOM_VF = [{ key: 'description', label: 'Description' }, { key: 'exits', label: 'Exits / connections' }, { key: 'hiddenEvidence', label: 'Hidden evidence' }, { key: 'secretDetails', label: 'Locked / secret details' }, { key: 'notes', label: 'DM notes' }];
   var TOWN_VF = [{ key: 'description', label: 'Description' }, { key: 'area', label: 'Area / notes' }, { key: 'hiddenEvidence', label: 'Hidden evidence' }, { key: 'notes', label: 'DM notes' }];
   var CLUE_VF = [{ key: 'text', label: 'Clue text in this variant' }, { key: 'status', label: 'Status in this variant', type: 'select', options: [['', '— unchanged —'], ['evidence', 'Real evidence'], ['herring', 'Red herring'], ['neutral', 'Neutral']] }, { key: 'note', label: 'Variant note' }];
-  var SCENE_VF = [{ key: 'readAloud', label: 'Read-aloud (variant)' }, { key: 'readMode', label: 'Read-aloud mode', type: 'select', options: [['replace', 'Replace base text'], ['add', 'Add as addendum']] }, { key: 'dmNotes', label: 'DM notes (variant)' }, { key: 'dmMode', label: 'DM notes mode', type: 'select', options: [['replace', 'Replace base notes'], ['add', 'Add as addendum']] }];
+  var PLACE_VF = [{ key: 'description', label: 'Description (variant)' }, { key: 'readAloud', label: 'Read-aloud (variant)' }, { key: 'readMode', label: 'Read-aloud mode', type: 'select', options: [['replace', 'Replace base text'], ['add', 'Add as addendum']] }, { key: 'dmNotes', label: 'DM notes (variant)' }, { key: 'dmMode', label: 'DM notes mode', type: 'select', options: [['replace', 'Replace base notes'], ['add', 'Add as addendum']] }];
 
   function variantEditing() { return !!kid() && ui.editLayer !== 'base'; }
   function editorContextBar(kind) {
@@ -1599,13 +1787,6 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MIH;
     });
   }
 
-  /* =====================================================================
-     NPCS & ROOMS (master-detail)
-     ===================================================================== */
-  function mdShell(kind, listHtml, detailHtml, showDetail) {
-    return '<div class="md' + (showDetail ? ' show-detail' : '') + '"><div class="listpane">' + listHtml + '</div><div class="detailpane">' + detailHtml + '</div></div>';
-  }
-
   function srcBadge(f) { return f.overridden ? ' <span class="badge override">override · this variant</span>' : (kid() ? ' <span class="badge base">base</span>' : ''); }
   function detailField(label, f, always) {
     if (!f.value.trim() && !always) return '';
@@ -1630,189 +1811,14 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MIH;
   }
 
 
-  function townOf(room) { return room && room.townId ? MIH.byId(S.townLocations, room.townId) : null; }
-  function currentPlace() {
-    if (!ui.sel.rooms) return null;
-    return MIH.findPlace(S, ui.sel.rooms);
-  }
-  function scopeBadge(item, isPlace) {
-    var k = kid();
-    var out = '';
-    if (item.variants && item.variants !== 'always') out += ' <span class="badge scope">🔪 Only: ' + esc(item.variants.map(npcName).filter(Boolean).join(', ') || '—') + '</span>';
-    var avail = isPlace ? MIH.placeAvailable(S, item.id, k) : MIH.appliesTo(item.variants || 'always', k);
-    if (k && !avail) out += ' <span class="badge">not in this variant</span>';
-    return out;
-  }
 
-  function renderRooms() {
-    var v = $('#view-rooms');
-    var head = '<div class="viewhead"><h2>Places</h2><div class="row"><button class="btn primary sm" data-act="addtown">+ Town Location</button><button class="btn sm" data-act="addloc">+ Room</button></div></div>';
-    var anyPlaces = S.townLocations.length || S.locations.length;
-    if (!anyPlaces && !ui.editing.rooms) {
-      v.innerHTML = head + emptyState('🏛', 'No places yet', 'Add Town Locations — buildings, districts or venues around town — then add the Rooms inside each one. Standalone rooms work too. Places can change, hide evidence, or exist only when a certain killer is the murderer.',
-        '<button class="btn primary" data-act="addtown">+ Add Town Location</button><button class="btn" data-act="addloc">+ Add Standalone Room</button>');
-      return;
-    }
-    if (ui.sel.rooms && !MIH.findPlace(S, ui.sel.rooms)) ui.sel.rooms = null;
-    if (!ui.sel.rooms && !ui.editing.rooms) {
-      ui.sel.rooms = S.townLocations.length ? S.townLocations[0].id : (S.locations.length ? S.locations[0].id : null);
-      ui.detail.rooms = false;
-    }
-    var list = placesList();
-    var detail = '';
-    var p = currentPlace();
-    if (ui.editing.rooms && ui.draft) detail = ui.draftKind === 'town' ? townForm() : locForm();
-    else if (p) detail = p.kind === 'town' ? townDetail(p.item) : locDetail(p.item);
-    else detail = emptyState('🏛', 'Nothing selected', 'Pick a Town Location or room from the list.');
-    var showDetail = ui.detail.rooms || !anyPlaces;
-    v.innerHTML = head + mdShell('rooms', list, detail, showDetail);
-  }
-
-  function placesList() {
-    var k = kid();
-    var selId = ui.sel.rooms;
-    function roomItem(l, nested) {
-      var r = MIH.resolveLocation(l, k);
-      var nc = S.clues.filter(function (c) { return c.locationId === l.id && MIH.resolveClue(c, k).active; }).length;
-      var avail = MIH.placeAvailable(S, l.id, k);
-      return '<button class="listitem roomitem' + (nested ? ' nested' : '') + (l.id === selId ? ' sel' : '') + '" data-act="selloc" data-id="' + esc(l.id) + '"' + (k && !avail ? ' style="opacity:.6"' : '') + '><span aria-hidden="true">🚪</span><span class="li-main"><span class="title">' + esc(l.name || 'Unnamed') + (r.changed ? ' <span class="badge override">changed</span>' : '') + scopeBadge(l, true) + '</span><span class="meta">' + nc + ' active clue' + (nc === 1 ? '' : 's') + '</span></span><span class="chev">›</span></button>';
-    }
-    var html = '<div class="list">';
-    S.townLocations.forEach(function (t) {
-      var r = MIH.resolveTown(t, k);
-      var rooms = MIH.roomsInTown(S, t.id);
-      var avail = MIH.placeAvailable(S, t.id, k);
-      html += '<button class="listitem townitem' + (t.id === selId ? ' sel' : '') + '" data-act="seltown" data-id="' + esc(t.id) + '"' + (k && !avail ? ' style="opacity:.6"' : '') + '><span aria-hidden="true">🏛</span><span class="li-main"><span class="title">' + esc(t.name || 'Unnamed') + (r.changed ? ' <span class="badge override">changed</span>' : '') + scopeBadge(t, true) + '</span><span class="meta">' + rooms.length + ' room' + (rooms.length === 1 ? '' : 's') + '</span></span><span class="chev">›</span></button>';
-      html += rooms.map(function (l) { return roomItem(l, true); }).join('');
-    });
-    var solo = MIH.standaloneRooms(S);
-    if (solo.length) {
-      if (S.townLocations.length) html += '<div class="listhead">Standalone rooms</div>';
-      html += solo.map(function (l) { return roomItem(l, false); }).join('');
-    }
-    html += '</div>';
-    return html;
-  }
-
-  function linkedBadges(ids, labelFn) {
-    return ids.map(labelFn).join(' ');
-  }
-  function whereLabel(linkedId, townId) {
-    if (linkedId === townId) return '';
-    var rm = MIH.byId(S.locations, linkedId);
-    return rm ? ' <span class="tiny muted">in ' + esc(rm.name || 'Unnamed') + '</span>' : '';
-  }
-
-  function townDetail(t) {
-    var k = kid();
-    var r = MIH.resolveTown(t, k);
-    var rooms = MIH.roomsInTown(S, t.id);
-    var ids = [t.id].concat(rooms.map(function (x) { return x.id; }));
-    function inScope(lid) { return ids.indexOf(lid) >= 0; }
-    var clues = S.clues.filter(function (c) { return inScope(c.locationId); });
-    var active = clues.filter(function (c) { return MIH.resolveClue(c, k).active; });
-    var scenes = S.scenes.filter(function (s) { return inScope(s.locationId); });
-    var html = '<div class="card stack"><div class="row between"><button class="btn sm backbtn" data-act="back" data-kind="rooms">‹ All Places</button><div class="row"><button class="btn sm" data-act="edittown">✎ Edit</button></div></div>' +
-      '<div class="crumb tiny muted">🏛 Town Location</div>' +
-      '<h2>' + esc(t.name || 'Unnamed') + (r.changed ? ' <span class="badge override">changed in this variant</span>' : '') + scopeBadge(t, true) + '</h2>' +
-      '<dl class="kv">' + detailField('Description', r.fields.description, true) + detailField('Area / notes', r.fields.area) +
-      detailField('Hidden evidence', r.fields.hiddenEvidence) + detailField('DM notes', r.fields.notes) + '</dl>';
-    // Rooms section
-    html += '<section class="subsection"><div class="viewhead"><h3>Rooms in this Location <span class="muted small">(' + rooms.length + ')</span></h3><button class="btn primary sm" data-act="addroomintown" data-id="' + esc(t.id) + '">+ Add Room</button></div>';
-    if (rooms.length) {
-      html += '<div class="list">' + rooms.map(function (l) {
-        var rr = MIH.resolveLocation(l, k);
-        var nc = S.clues.filter(function (c) { return c.locationId === l.id && MIH.resolveClue(c, k).active; }).length;
-        return '<button class="listitem" data-act="selloc" data-id="' + esc(l.id) + '"><span aria-hidden="true">🚪</span><span class="li-main"><span class="title">' + esc(l.name || 'Unnamed') + (rr.changed ? ' <span class="badge override">changed</span>' : '') + scopeBadge(l, true) + '</span><span class="meta">' + nc + ' active clue' + (nc === 1 ? '' : 's') + '</span></span><span class="chev">›</span></button>';
-      }).join('') + '</div>';
-    } else html += '<p class="small muted">No rooms yet. Tap “+ Add Room” to add one inside ' + esc(t.name || 'this location') + '.</p>';
-    html += '</section>';
-    html += '<div><b class="small">Active clues here (' + active.length + '):</b> ' + (active.length ? active.map(function (c) { var rc = MIH.resolveClue(c, k); return '<span class="badge' + (c.found ? ' found' : '') + '">' + (c.found ? '✔ ' : '○ ') + esc(c.title) + (rc.status === 'herring' ? ' · red herring' : rc.status === 'evidence' ? ' · evidence' : '') + whereLabel(c.locationId, t.id) + '</span>'; }).join(' ') : '<span class="muted small">none</span>') +
-      (clues.length > active.length ? ' <span class="tiny muted">(' + (clues.length - active.length) + ' not present in this variant)</span>' : '') + '</div>' +
-      '<div><b class="small">Scenes here:</b> ' + (scenes.length ? scenes.map(function (s) { return '<span class="badge">' + esc(s.title) + whereLabel(s.locationId, t.id) + '</span>'; }).join(' ') : '<span class="muted small">none</span>') + '</div>';
-    var others = S.suspects.filter(function (x) { return t.overrides[x.id]; });
-    if (others.length) html += '<details class="ovblock"><summary>All variant overrides for this Town Location (' + others.length + ')</summary><div class="ovbody">' + others.map(function (x) {
-      var o = t.overrides[x.id];
-      return '<div class="card tight"><b>If ' + esc(x.name) + ' is the killer</b>' + (x.id === k ? ' <span class="badge override">active</span>' : '') + '<dl class="kv">' + MIH.TOWN_OVR.map(function (f) { return o[f] && o[f].trim() ? '<dt>' + f + '</dt><dd>' + esc(o[f]) + '</dd>' : ''; }).join('') + '</dl></div>';
-    }).join('') + '</div></details>';
-    html += '</div>';
-    return html;
-  }
-
-  function townSelect(selected) {
-    return '<option value="">— Standalone room (no Town Location) —</option>' + S.townLocations.map(function (t) { return '<option value="' + esc(t.id) + '"' + (t.id === selected ? ' selected' : '') + '>🏛 ' + esc(t.name || 'Unnamed') + '</option>'; }).join('');
-  }
-
-  function townForm() {
-    var d = ui.draft;
-    var isNew = !MIH.byId(S.townLocations, d.id);
-    return '<div class="card form" id="townForm"><div class="row between"><button class="btn sm backbtn" data-act="canceltown">‹ Cancel</button><h3>' + (isNew ? 'New Town Location' : 'Edit ' + esc(d.name || 'Town Location')) + '</h3></div>' +
-      editorContextBar('town') +
-      '<div class="field"><label for="tName">Name</label><input type="text" id="tName" data-d="name" value="' + esc(d.name) + '" placeholder="Building, district or venue"></div>' +
-      scopeControl(d.variants) +
-      (variantEditing() ? variantFieldsPanel('town', TOWN_VF) :
-        '<fieldset><legend>Base details (All Killers)</legend><div class="stack">' +
-        '<div class="field"><label for="tDesc">Description</label><textarea id="tDesc" data-d="description">' + esc(d.description) + '</textarea></div>' +
-        '<div class="field"><label for="tArea">Area / notes</label><textarea id="tArea" data-d="area">' + esc(d.area) + '</textarea></div>' +
-        '<div class="field"><label for="tNotes">DM notes</label><textarea id="tNotes" data-d="notes">' + esc(d.notes) + '</textarea></div>' +
-        '</div></fieldset>' +
-        '<fieldset><legend>Per-killer overrides</legend><p class="small muted">How this Town Location changes when a specific killer is the murderer. Blank fields inherit the base details.</p>' +
-        ovrBlocks('town', TOWN_VF.map(function (f) { return { key: f.key, label: f.label }; })) + '</fieldset>') +
-      '<div class="err" id="formErr"></div>' +
-      '<div class="formactions">' + (isNew ? '' : '<button class="btn danger" data-act="deltown">Delete</button>') + '<span class="grow"></span><button class="btn" data-act="canceltown">Cancel</button><button class="btn primary" data-act="savetown">Save</button></div></div>';
-  }
-
-  function locDetail(l) {
-    var k = kid();
-    var r = MIH.resolveLocation(l, k);
-    var town = townOf(l);
-    var clues = S.clues.filter(function (c) { return c.locationId === l.id; });
-    var active = clues.filter(function (c) { return MIH.resolveClue(c, k).active; });
-    var scenes = S.scenes.filter(function (s) { return s.locationId === l.id; });
-    var html = '<div class="card stack"><div class="row between">' +
-      (town ? '<button class="btn sm crumbbtn" data-act="seltown" data-id="' + esc(town.id) + '">‹ 🏛 ' + esc(town.name || 'Unnamed') + '</button>' : '<button class="btn sm backbtn" data-act="back" data-kind="rooms">‹ All Places</button>') +
-      '<button class="btn sm" data-act="editloc">✎ Edit</button></div>' +
-      '<nav class="crumb small muted" aria-label="Breadcrumb"><button class="linkbtn" data-act="back" data-kind="rooms">Places</button> › ' + (town ? '<button class="linkbtn" data-act="seltown" data-id="' + esc(town.id) + '">🏛 ' + esc(town.name || 'Unnamed') + '</button> › ' : '') + '🚪 ' + esc(l.name || 'Unnamed') + '</nav>' +
-      '<h2>' + esc(l.name || 'Unnamed') + (r.changed ? ' <span class="badge override">changed in this variant</span>' : '') + scopeBadge(l, true) + '</h2>' +
-      '<dl class="kv">' + detailField('Description', r.fields.description, true) +
-      detailField('Exits / connections', r.fields.exits) +
-      detailField('Hidden evidence', r.fields.hiddenEvidence) + detailField('Locked / secret details', r.fields.secretDetails) + detailField('DM notes', r.fields.notes) + '</dl>' +
-      '<div class="field"><label for="roomTown" class="small">Town Location</label><div class="row" style="flex-wrap:nowrap"><select id="roomTown" data-act="moveroom" data-id="' + esc(l.id) + '">' + townSelect(l.townId) + '</select></div></div>' +
-      '<div><b class="small">Active clues here (' + active.length + '):</b> ' + (active.length ? active.map(function (c) { var rc = MIH.resolveClue(c, k); return '<span class="badge' + (c.found ? ' found' : '') + '">' + (c.found ? '✔ ' : '○ ') + esc(c.title) + (rc.status === 'herring' ? ' · red herring' : rc.status === 'evidence' ? ' · evidence' : '') + '</span>'; }).join(' ') : '<span class="muted small">none</span>') +
-      (clues.length > active.length ? ' <span class="tiny muted">(' + (clues.length - active.length) + ' not present in this variant)</span>' : '') + '</div>' +
-      (scenes.length ? '<div><b class="small">Scenes here:</b> ' + scenes.map(function (s) { return '<span class="badge">' + esc(s.title) + '</span>'; }).join(' ') + '</div>' : '');
-    var others = S.suspects.filter(function (x) { return l.overrides[x.id]; });
-    if (others.length) html += '<details class="ovblock"><summary>All variant overrides for this room (' + others.length + ')</summary><div class="ovbody">' + others.map(function (x) {
-      var o = l.overrides[x.id];
-      return '<div class="card tight"><b>If ' + esc(x.name) + ' is the killer</b>' + (x.id === k ? ' <span class="badge override">active</span>' : '') + '<dl class="kv">' + MIH.LOC_OVR.map(function (f) { return o[f] && o[f].trim() ? '<dt>' + f + '</dt><dd>' + esc(o[f]) + '</dd>' : ''; }).join('') + '</dl></div>';
-    }).join('') + '</div></details>';
-    html += '</div>';
-    return html;
-  }
-
-  function locForm() {
-    var d = ui.draft;
-    var isNew = !MIH.byId(S.locations, d.id);
-    var town = d.townId ? MIH.byId(S.townLocations, d.townId) : null;
-    return '<div class="card form" id="locForm"><div class="row between"><button class="btn sm backbtn" data-act="cancelloc">‹ Cancel</button><h3>' + (isNew ? 'New Room' + (town ? ' in 🏛 ' + esc(town.name) : '') : 'Edit ' + esc(d.name || 'Room')) + '</h3></div>' +
-      editorContextBar('room') +
-      '<div class="fgrid two"><div class="field"><label for="lName">Name</label><input type="text" id="lName" data-d="name" value="' + esc(d.name) + '"></div>' +
-      '<div class="field"><label for="lTown">Town Location</label><select id="lTown" data-d="townId">' + townSelect(d.townId) + '</select></div></div>' +
-      scopeControl(d.variants) +
-      (variantEditing() ? variantFieldsPanel('room', ROOM_VF) :
-        '<fieldset><legend>Base details (All Killers)</legend><div class="stack">' +
-        '<div class="field"><label for="lDesc">Description</label><textarea id="lDesc" data-d="description">' + esc(d.description) + '</textarea></div>' +
-        '<div class="field"><label for="lExits">Exits / connections</label><textarea id="lExits" data-d="exits">' + esc(d.exits) + '</textarea></div>' +
-        '<div class="field"><label for="lNotes">General DM notes</label><textarea id="lNotes" data-d="notes">' + esc(d.notes) + '</textarea></div>' +
-        '</div></fieldset>' +
-        '<fieldset><legend>Per-killer overrides</legend><p class="small muted">How this room changes when a specific killer is the murderer. Blank fields inherit the base details.</p>' +
-        ovrBlocks('loc', ROOM_VF.map(function (f) { return { key: f.key, label: f.label }; })) + '</fieldset>') +
-      '<div class="err" id="formErr"></div>' +
-      '<div class="formactions">' + (isNew ? '' : '<button class="btn danger" data-act="delloc">Delete</button>') + '<span class="grow"></span><button class="btn" data-act="cancelloc">Cancel</button><button class="btn primary" data-act="saveloc">Save</button></div></div>';
+  /* master-detail shell */
+  function mdShell(kind, listHtml, detailHtml, showDetail) {
+    return '<div class="md' + (showDetail ? ' show-detail' : '') + '"><div class="listpane">' + listHtml + '</div><div class="detailpane">' + detailHtml + '</div></div>';
   }
 
   /* =====================================================================
-     SCENES
+     LOCATIONS (v1.4 unified: locations & sub-locations)
      ===================================================================== */
   function sceneFieldHtml(label, f, cls) {
     var body = '';
@@ -1823,46 +1829,300 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MIH;
     return '<div class="dmbox"><div class="boxlbl">🔒 ' + esc(label) + ' (DM only)' + tag + '</div>' + body + '</div>';
   }
 
-  function renderScenes() {
-    var v = $('#view-scenes');
-    var head = '<div class="viewhead"><h2>Locations &amp; Read-Aloud</h2><div class="row"><div class="row" role="group" aria-label="Location view mode"><button class="btn sm' + (ui.sceneMode === 'table' ? ' on' : '') + '" data-act="scenemode" data-v="table">Table Mode</button><button class="btn sm' + (ui.sceneMode === 'edit' ? ' on' : '') + '" data-act="scenemode" data-v="edit">Edit</button></div><button class="btn primary sm" data-act="addscene">+ Location</button></div></div>';
-    if (!S.scenes.length && !ui.editing.scenes) { v.innerHTML = head + emptyState('📜', 'No locations yet', 'Add locations in the order you plan to run them, with read-aloud text and private DM notes. Each location can have different text depending on the killer.', '<button class="btn primary" data-act="addscene">+ Add Location</button><button class="btn" data-act="gotoflow">Import from a flowchart</button>'); return; }
-    var idx = S.scenes.findIndex(function (s) { return s.id === ui.sel.scenes; });
-    if (idx < 0) { idx = 0; ui.sel.scenes = S.scenes.length ? S.scenes[0].id : null; }
-    var list = '<div class="list">' + S.scenes.map(function (s, i) {
-      var r = MIH.resolveScene(s, kid());
-      return '<div class="row" style="flex-wrap:nowrap;gap:4px"><button class="listitem' + (s.id === ui.sel.scenes ? ' sel' : '') + '" data-act="selscene" data-id="' + esc(s.id) + '"><span class="muted small" style="min-width:22px">' + (i + 1) + '.</span><span class="li-main"><span class="title">' + esc(s.title || 'Untitled location') + (r.readAloud.overridden || r.dmNotes.overridden ? ' <span class="badge override">variant</span>' : '') + '</span>' + (s.locationId ? '<span class="meta">📍 ' + esc(locName(s.locationId)) + '</span>' : '') + (s.variants && s.variants !== 'always' ? '<span class="meta">' + scopeBadge(s, false) + '</span>' : '') + '</span></button>' +
-        (ui.sceneMode === 'edit' ? '<span class="ord" style="display:flex;flex-direction:column;gap:2px"><button class="btn sm" data-act="sceneup" data-id="' + esc(s.id) + '" aria-label="Move location up"' + (i === 0 ? ' disabled' : '') + '>▲</button><button class="btn sm" data-act="scenedown" data-id="' + esc(s.id) + '" aria-label="Move location down"' + (i === S.scenes.length - 1 ? ' disabled' : '') + '>▼</button></span>' : '') + '</div>';
-    }).join('') + '</div>';
-    var detail = '';
-    if (ui.editing.scenes && ui.draft) detail = sceneForm();
-    else if (ui.sel.scenes) {
-      var sc = MIH.byId(S.scenes, ui.sel.scenes);
-      var r = MIH.resolveScene(sc, kid());
-      detail = '<div class="card stack' + (ui.sceneMode === 'table' ? ' tablemode' : '') + '"><div class="row between"><button class="btn sm backbtn" data-act="back" data-kind="scenes">‹ All Locations</button><span class="muted small">Location ' + (idx + 1) + ' of ' + S.scenes.length + '</span>' + (ui.sceneMode === 'edit' ? '<button class="btn sm" data-act="editscene">✎ Edit</button>' : '') + '</div>' +
-        '<h2 class="serif">' + esc(sc.title || 'Untitled location') + '</h2>' + ((sc.locationId || (sc.variants && sc.variants !== 'always')) ? '<div class="meta">' + (sc.locationId ? '📍 ' + esc(locName(sc.locationId)) : '') + scopeBadge(sc, false) + '</div>' : '') +
-        sceneFieldHtml('Read Aloud', r.readAloud, 'read') + sceneFieldHtml('DM Notes', r.dmNotes, 'dm') +
-        '<div class="scenenav"><button class="btn" data-act="sceneprev"' + (idx <= 0 ? ' disabled' : '') + '>‹ Previous</button><button class="btn" data-act="scenenext"' + (idx >= S.scenes.length - 1 ? ' disabled' : '') + '>Next ›</button></div></div>';
-    } else detail = emptyState('📜', 'Nothing selected', 'Pick a location.');
-    v.innerHTML = head + mdShell('scenes', list, detail, ui.detail.scenes || S.scenes.length === 0);
+  function locById(id) { return MIH.byId(S.locations, id); }
+  function visibleTree() {
+    var k = kid();
+    return MIH.treeOrder(S).filter(function (x) { return !k || MIH.placeAvailable(S, x.loc.id, k) || ui.showUnavailable; });
+  }
+  function scopeBadge(item) {
+    var k = kid();
+    var out = '';
+    if (item.variants && item.variants !== 'always') out += ' <span class="badge scope">🔪 Only: ' + esc(item.variants.map(npcName).filter(Boolean).join(', ')) + '</span>';
+    if (k && !MIH.placeAvailable(S, item.id, k)) out += ' <span class="badge">not in this variant</span>';
+    return out;
+  }
+  function crumbs(id) {
+    var parts = ['<button class="crumbbtn linkbtn" data-act="locroot">Locations</button>'];
+    MIH.ancestorsOf(S, id).forEach(function (a) { parts.push('<button class="crumbbtn linkbtn" data-act="selscene" data-id="' + esc(a.id) + '">' + esc(a.name || 'Unnamed') + '</button>'); });
+    var me = locById(id);
+    if (me) parts.push('<span aria-current="location">' + esc(me.name || 'Unnamed') + '</span>');
+    return '<nav class="crumbs small" aria-label="Breadcrumb">' + parts.join(' <span class="muted">›</span> ') + '</nav>';
+  }
+  function clueBadge(c) {
+    var rc = MIH.resolveClue(c, kid());
+    return '<span class="badge' + (c.found ? ' found' : '') + '">' + (c.found ? '✔ ' : '○ ') + esc(c.title) + (rc.status === 'herring' ? ' · red herring' : rc.status === 'evidence' ? ' · evidence' : '') + '</span>';
+  }
+  function cluesHereHtml(l) {
+    var k = kid();
+    var own = S.clues.filter(function (c) { return c.locationId === l.id; });
+    var ownActive = own.filter(function (c) { return MIH.resolveClue(c, k).active; });
+    var desc = MIH.descendantsOf(S, l.id);
+    var sub = [];
+    desc.forEach(function (d) { S.clues.forEach(function (c) { if (c.locationId === d.id && MIH.resolveClue(c, k).active) sub.push({ c: c, d: d }); }); });
+    var html = '<div class="subsection"><b class="small">Active clues here (' + ownActive.length + '):</b> ' + (ownActive.length ? ownActive.map(clueBadge).join(' ') : '<span class="muted small">none</span>') +
+      (own.length > ownActive.length ? ' <span class="tiny muted">(' + (own.length - ownActive.length) + ' not present in this variant)</span>' : '') + '</div>';
+    if (desc.length) html += '<div class="subsection"><b class="small">Clues in sub-locations (' + sub.length + '):</b> ' + (sub.length ? sub.map(function (x) { return clueBadge(x.c).replace('</span>', ' <span class="tiny muted">in ' + esc(x.d.name || 'Unnamed') + '</span></span>'); }).join(' ') : '<span class="muted small">none</span>') + '</div>';
+    return html;
   }
 
+  function renderScenes() {
+    var v = $('#view-scenes');
+    var k = kid();
+    var head = '<div class="viewhead"><h2>Locations &amp; Read-Aloud</h2><div class="row"><div class="row" role="group" aria-label="Location view mode"><button class="btn sm' + (ui.sceneMode === 'table' ? ' on' : '') + '" data-act="scenemode" data-v="table">Table Mode</button><button class="btn sm' + (ui.sceneMode === 'edit' ? ' on' : '') + '" data-act="scenemode" data-v="edit">Edit</button></div><button class="btn primary sm" data-act="addscene">+ Location</button></div></div>';
+    if (!S.locations.length && !ui.editing.scenes) { v.innerHTML = head + emptyState('📜', 'No locations yet', 'Add locations such as a manor house, then add sub-locations inside them, like a study inside the manor. Each can have read-aloud text, DM notes, and different details depending on the killer.', '<button class="btn primary" data-act="addscene">+ Add Location</button><button class="btn" data-act="gotoflow">Import from a flowchart</button>'); return; }
+    if (ui.sel.scenes && !locById(ui.sel.scenes)) ui.sel.scenes = null;
+    var tree = visibleTree();
+    if (!ui.sel.scenes && !ui.editing.scenes && tree.length) ui.sel.scenes = tree[0].loc.id;
+    var hiddenN = MIH.treeOrder(S).length - tree.length;
+    var list = '<div class="list loctree">' + tree.map(function (x, i) {
+      var l = x.loc;
+      var r = MIH.resolveLocation(l, k);
+      var sibs = MIH.childrenOf(S, l.parentId);
+      var si = sibs.indexOf(l);
+      var nsub = MIH.childrenOf(S, l.id).length;
+      return '<div class="row treerow" style="flex-wrap:nowrap;gap:4px;padding-left:' + (x.depth * 18) + 'px"><button class="listitem' + (l.id === ui.sel.scenes && !ui.draftNew ? ' sel' : '') + '" data-act="selscene" data-id="' + esc(l.id) + '" data-depth="' + x.depth + '">' +
+        '<span aria-hidden="true">' + (x.depth ? '↳' : (nsub ? '🏛' : '📍')) + '</span><span class="li-main"><span class="title">' + esc(l.name || 'Unnamed') + (r.changed ? ' <span class="badge override">variant</span>' : '') + scopeBadge(l) + '</span>' +
+        (nsub ? '<span class="meta">' + nsub + ' sub-location' + (nsub === 1 ? '' : 's') + '</span>' : '') + '</span></button>' +
+        (ui.sceneMode === 'edit' ? '<span class="ord" style="display:flex;flex-direction:column;gap:2px"><button class="btn sm" data-act="sceneup" data-id="' + esc(l.id) + '" aria-label="Move location up"' + (si <= 0 ? ' disabled' : '') + '>▲</button><button class="btn sm" data-act="scenedown" data-id="' + esc(l.id) + '" aria-label="Move location down"' + (si >= sibs.length - 1 ? ' disabled' : '') + '>▼</button></span>' : '') + '</div>';
+    }).join('') + '</div>';
+    if (!tree.length) list = '<p class="muted small">No locations in this variant.</p>';
+    if (k && hiddenN > 0) list += '<label class="check small"><input type="checkbox" data-act="showunavail"' + (ui.showUnavailable ? ' checked' : '') + '> Show ' + hiddenN + ' location(s) not in this variant</label>';
+    else if (k && ui.showUnavailable && MIH.treeOrder(S).some(function (x) { return !MIH.placeAvailable(S, x.loc.id, k); })) list += '<label class="check small"><input type="checkbox" data-act="showunavail" checked> Show locations not in this variant</label>';
+    var detail = '';
+    if (ui.editing.scenes && ui.draft) detail = sceneForm();
+    else if (ui.sel.scenes && locById(ui.sel.scenes)) detail = locationDetail(locById(ui.sel.scenes));
+    else detail = emptyState('📜', 'Nothing selected', 'Pick a location from the list.');
+    v.innerHTML = head + mdShell('scenes', list, detail, ui.detail.scenes || S.locations.length === 0);
+  }
+
+  function locationDetail(l) {
+    var k = kid();
+    var r = MIH.resolveLocation(l, k);
+    var order = visibleTree().map(function (x) { return x.loc.id; });
+    var idx = order.indexOf(l.id);
+    var kids = MIH.childrenOf(S, l.id);
+    var edit = ui.sceneMode === 'edit';
+    var html = '<div class="card stack' + (!edit ? ' tablemode' : '') + '"><div class="row between"><button class="btn sm backbtn" data-act="back" data-kind="scenes">‹ All Locations</button><span class="muted small">' + (idx >= 0 ? (idx + 1) + ' of ' + order.length : '') + '</span>' + (edit ? '<button class="btn sm" data-act="editscene">✎ Edit</button>' : '') + '</div>' +
+      crumbs(l.id) +
+      '<h2 class="serif">' + esc(l.name || 'Unnamed') + (r.changed ? ' <span class="badge override">changed in this variant</span>' : '') + scopeBadge(l) + '</h2>';
+    html += sceneFieldHtml('Read Aloud', r.readAloud, 'read');
+    var desc = r.fields.description;
+    if (desc.value.trim()) html += '<div class="dmbox"><div class="boxlbl">📝 Description' + srcBadge(desc) + '</div><div class="pre">' + esc(desc.value) + '</div></div>';
+    html += sceneFieldHtml('DM Notes', r.dmNotes, 'dm');
+    var extra = detailField('Exits / connections', r.fields.exits) + detailField('Hidden evidence', r.fields.hiddenEvidence);
+    if (extra) html += '<dl class="kv">' + extra + '</dl>';
+    // sub-locations
+    html += '<section class="subsection"><div class="viewhead"><h3>Sub-locations <span class="muted small">(' + kids.length + ')</span></h3><button class="btn primary sm" data-act="addsub" data-id="' + esc(l.id) + '">+ Add Sub-location</button></div>';
+    html += kids.length ? '<div class="list">' + kids.map(function (c) {
+      var rr = MIH.resolveLocation(c, k);
+      var nc = S.clues.filter(function (cl) { return cl.locationId === c.id && MIH.resolveClue(cl, k).active; }).length;
+      var nn = MIH.childrenOf(S, c.id).length;
+      return '<button class="listitem" data-act="selscene" data-id="' + esc(c.id) + '"><span aria-hidden="true">↳</span><span class="li-main"><span class="title">' + esc(c.name || 'Unnamed') + (rr.changed ? ' <span class="badge override">variant</span>' : '') + scopeBadge(c) + '</span><span class="meta">' + nc + ' active clue' + (nc === 1 ? '' : 's') + (nn ? ' · ' + nn + ' inside' : '') + '</span></span><span class="chev">›</span></button>';
+    }).join('') + '</div>' : '<p class="small muted">No sub-locations yet. Tap “+ Add Sub-location” to add one inside ' + esc(l.name || 'this location') + '.</p>';
+    html += '</section>';
+    var inHere = function (x) { return MIH.placeMatches(S, MIH.advLocation(x, k), l.id) && (!k || MIH.advAvailable(S, x, k)); };
+    var npcsHere = S.npcs.filter(inHere);
+    var encHere = S.encounters.filter(inHere);
+    html += '<div class="subsection"><b class="small">NPCs here (' + npcsHere.length + '):</b> ' + (npcsHere.length ? npcsHere.map(function (n) { var nl = MIH.advLocation(n, k); return '<button class="badge linkbadge" data-act="gotoadv" data-kind="npcs" data-id="' + esc(n.id) + '">🧑 ' + esc(n.name || 'Unnamed') + (nl && nl !== l.id ? ' <span class="tiny muted">in ' + esc(locById(nl).name || 'Unnamed') + '</span>' : '') + '</button>'; }).join(' ') : '<span class="muted small">none</span>') + '</div>';
+    html += '<div class="subsection"><b class="small">Encounters here (' + encHere.length + '):</b> ' + (encHere.length ? encHere.map(function (x) { var xl = MIH.advLocation(x, k); return '<button class="badge linkbadge" data-act="gotoadv" data-kind="encounters" data-id="' + esc(x.id) + '">⚔️ ' + esc(x.title || 'Untitled') + playBadge(x) + (xl && xl !== l.id ? ' <span class="tiny muted">in ' + esc(locById(xl).name || 'Unnamed') + '</span>' : '') + '</button>'; }).join(' ') : '<span class="muted small">none</span>') + '</div>';
+    html += cluesHereHtml(l);
+    html += '<div class="scenenav"><button class="btn" data-act="sceneprev"' + (idx <= 0 ? ' disabled' : '') + '>‹ Previous</button><button class="btn" data-act="scenenext"' + (idx < 0 || idx >= order.length - 1 ? ' disabled' : '') + '>Next ›</button></div></div>';
+    return html;
+  }
+
+  function parentOptions(d) {
+    var banned = {}; banned[d.id] = true;
+    MIH.descendantsOf(S, d.id).forEach(function (x) { banned[x.id] = true; });
+    return '<option value="">None (Top-level)</option>' + MIH.treeOrder(S).filter(function (x) { return !banned[x.loc.id]; }).map(function (x) {
+      return '<option value="' + esc(x.loc.id) + '"' + (x.loc.id === d.parentId ? ' selected' : '') + '>' + esc('\u00A0\u00A0'.repeat(x.depth) + MIH.placeLabel(S, x.loc.id)) + '</option>';
+    }).join('');
+  }
   function sceneForm() {
     var d = ui.draft;
-    var isNew = !MIH.byId(S.scenes, d.id);
-    return '<div class="card form" id="sceneForm"><div class="row between"><button class="btn sm backbtn" data-act="cancelscene">‹ Cancel</button><h3>' + (isNew ? 'New Location' : 'Edit ' + esc(d.title || 'Location')) + '</h3></div>' +
+    var isNew = !locById(d.id);
+    var parent = d.parentId ? locById(d.parentId) : null;
+    return '<div class="card form" id="sceneForm"><div class="row between"><button class="btn sm backbtn" data-act="cancelscene">‹ Cancel</button><h3>' + (isNew ? (parent ? 'New Sub-location in ' + esc(parent.name || 'Unnamed') : 'New Location') : 'Edit ' + esc(d.name || 'Location')) + '</h3></div>' +
       editorContextBar('scene') +
       '<fieldset><legend>' + (variantEditing() ? 'Location (shared)' : 'Base location (All Killers)') + '</legend><div class="stack">' +
-      '<div class="fgrid two"><div class="field"><label for="sTitle">Title</label><input type="text" id="sTitle" data-d="title" value="' + esc(d.title) + '"></div>' +
-      '<div class="field"><label for="sLoc">Linked place</label><select id="sLoc" data-d="locationId">' + placeOptions(d.locationId, '— none —') + '</select></div></div>' +
+      '<div class="fgrid two"><div class="field"><label for="sTitle">Name</label><input type="text" id="sTitle" data-d="name" value="' + esc(d.name) + '"></div>' +
+      '<div class="field"><label for="sParent">Parent Location</label><select id="sParent" data-d="parentId">' + parentOptions(d) + '</select></div></div>' +
       scopeControl(d.variants) +
       (variantEditing() ? '' : '<div class="field"><label for="sRead">Base read-aloud text</label><textarea id="sRead" data-d="readAloud" style="min-height:130px">' + esc(d.readAloud) + '</textarea></div>' +
-      '<div class="field"><label for="sDm">Base DM notes</label><textarea id="sDm" data-d="dmNotes">' + esc(d.dmNotes) + '</textarea></div>') +
+      '<div class="field"><label for="sDesc">Description</label><textarea id="sDesc" data-d="description">' + esc(d.description) + '</textarea></div>' +
+      '<div class="field"><label for="sDm">Base DM notes</label><textarea id="sDm" data-d="dmNotes">' + esc(d.dmNotes) + '</textarea></div>' +
+      '<details class="ovblock"><summary>More details (exits, hidden evidence)</summary><div class="ovbody"><div class="field"><label for="sExits">Exits / connections</label><textarea id="sExits" data-d="exits">' + esc(d.exits) + '</textarea></div><div class="field"><label for="sHidden">Hidden evidence</label><textarea id="sHidden" data-d="hiddenEvidence">' + esc(d.hiddenEvidence) + '</textarea></div></div></details>') +
       '</div></fieldset>' +
-      (variantEditing() ? variantFieldsPanel('scene', SCENE_VF) : '<fieldset><legend>Per-killer overrides / addenda</legend><p class="small muted">For each killer, replace the base text or add an addendum that is shown after it.</p>' +
-      ovrBlocks('scene', SCENE_VF) +
+      (variantEditing() ? variantFieldsPanel('scene', PLACE_VF) : '<fieldset><legend>Per-killer overrides / addenda</legend><p class="small muted">For each killer, replace the base text or add an addendum that is shown after it.</p>' +
+      ovrBlocks('scene', PLACE_VF) +
       '</fieldset>') + '<div class="err" id="formErr"></div>' +
       '<div class="formactions">' + (isNew ? '' : '<button class="btn danger" data-act="delscene">Delete</button>') + '<span class="grow"></span><button class="btn" data-act="cancelscene">Cancel</button><button class="btn primary" data-act="savescene">Save</button></div></div>';
+  }
+
+  /* =====================================================================
+     NPCs & ENCOUNTERS (v1.4) — killer-dynamic trackers
+     ===================================================================== */
+  var ADV = {
+    npcs: {
+      list: 'npcs', icon: '🧑', title: 'NPCs', one: 'NPC', nameKey: 'name', prefix: 'npc',
+      keys: ['locationId', 'role', 'traits', 'info', 'secrets', 'status'],
+      blank: function () { return { id: MIH.uid('npc'), name: '', role: '', locationId: '', traits: '', info: '', secrets: '', status: '', variants: MIH.defaultScopeFor(kid()), overrides: {} }; },
+      fields: [
+        { key: 'role', label: 'Role / Title', type: 'input' },
+        { key: 'locationId', label: 'Linked Location', type: 'loc' },
+        { key: 'traits', label: 'Traits / Appearance' },
+        { key: 'info', label: 'Alibi / Info / Dialogue' },
+        { key: 'secrets', label: 'Secrets & DM Notes' },
+        { key: 'status', label: 'Status (optional)', type: 'status' }
+      ],
+      statuses: ['', 'Active', 'Met', 'Dead', 'Missing']
+    },
+    encounters: {
+      list: 'encounters', icon: '⚔️', title: 'Encounters', one: 'Encounter', nameKey: 'title', prefix: 'enc',
+      keys: ['locationId', 'type', 'trigger', 'creatures', 'tactics', 'outcome'],
+      blank: function () { return { id: MIH.uid('enc'), title: '', type: '', locationId: '', trigger: '', creatures: '', tactics: '', outcome: '', playState: 'pending', variants: MIH.defaultScopeFor(kid()), overrides: {} }; },
+      fields: [
+        { key: 'type', label: 'Type', type: 'type' },
+        { key: 'locationId', label: 'Linked Location', type: 'loc' },
+        { key: 'trigger', label: 'Trigger / Read-Aloud Setup' },
+        { key: 'creatures', label: 'Creatures / DCs / Stats' },
+        { key: 'tactics', label: 'Tactics & DM Notes' },
+        { key: 'outcome', label: 'Outcome / Rewards' }
+      ],
+      types: ['', 'Combat', 'Social', 'Trap', 'Exploration', 'Investigation']
+    }
+  };
+  var PLAY_STATES = [['pending', 'Pending'], ['active', 'Active'], ['resolved', 'Resolved']];
+  function advName(kind, x) { return x[ADV[kind].nameKey] || ('Unnamed ' + ADV[kind].one); }
+  function advFilters(kind) { if (!ui.advFilter) ui.advFilter = {}; if (!ui.advFilter[kind]) ui.advFilter[kind] = { loc: '', q: '', play: 'all', showInactive: false }; return ui.advFilter[kind]; }
+
+  function advFieldInput(kind, f, d) {
+    var id = 'adv_' + f.key;
+    if (f.type === 'loc') return '<div class="field"><label for="' + id + '">' + esc(f.label) + '</label><select id="' + id + '" data-d="' + f.key + '">' + placeOptions(d[f.key], '— none —') + '</select></div>';
+    if (f.type === 'status') return '<div class="field"><label for="' + id + '">' + esc(f.label) + '</label><input type="text" id="' + id + '" data-d="status" list="npcStatusList" value="' + esc(d.status) + '" placeholder="e.g. Active, Met, Dead, Missing"><datalist id="npcStatusList">' + ADV.npcs.statuses.filter(Boolean).map(function (x) { return '<option value="' + x + '">'; }).join('') + '</datalist></div>';
+    if (f.type === 'type') return '<div class="field"><label for="' + id + '">' + esc(f.label) + '</label><select id="' + id + '" data-d="type">' + ADV.encounters.types.map(function (x) { return '<option value="' + x + '"' + (d.type === x ? ' selected' : '') + '>' + (x || '— none —') + '</option>'; }).join('') + '</select></div>';
+    if (f.type === 'input') return '<div class="field"><label for="' + id + '">' + esc(f.label) + '</label><input type="text" id="' + id + '" data-d="' + f.key + '" value="' + esc(d[f.key]) + '"></div>';
+    return '<div class="field"><label for="' + id + '">' + esc(f.label) + '</label><textarea id="' + id + '" data-d="' + f.key + '">' + esc(d[f.key]) + '</textarea></div>';
+  }
+  // Per-killer variant panel for NPC/Encounter fields (location overrides use a select).
+  function advVariantPanel(kind, d) {
+    var k = kid();
+    var o = (d.overrides && d.overrides[k]) || {};
+    var html = '<fieldset class="variantfs"><legend>🔪 When ' + esc(npcName(k) || 'this killer') + ' is the killer</legend><p class="small muted">Leave a field blank to keep the Base value.</p><div class="stack" data-ovr="' + esc(k) + '">';
+    ADV[kind].fields.forEach(function (f) {
+      if (f.type === 'loc') {
+        html += '<div class="field"><label>Linked Location (this variant)</label><select data-o="locationId"><option value="">Base: ' + esc(d.locationId ? MIH.placeLabel(S, d.locationId) : 'none') + '</option>' + placeOptions(o.locationId || '', null) + '</select></div>';
+      } else if (f.type === 'type') {
+        html += '<div class="field"><label>Type (this variant)</label><select data-o="type"><option value="">Base: ' + esc(d.type || 'none') + '</option>' + ADV.encounters.types.filter(Boolean).map(function (x) { return '<option value="' + x + '"' + (o.type === x ? ' selected' : '') + '>' + x + '</option>'; }).join('') + '</select></div>';
+      } else if (f.type === 'input' || f.type === 'status') {
+        html += '<div class="field"><label>' + esc(f.label) + ' (this variant)</label><input type="text" data-o="' + f.key + '" value="' + esc(o[f.key] || '') + '" placeholder="' + esc(d[f.key] ? 'Base: ' + d[f.key] : 'Base: (empty)') + '"></div>';
+      } else {
+        html += '<div class="field"><label>' + esc(f.label) + ' (this variant)</label><textarea data-o="' + f.key + '" placeholder="' + esc(d[f.key] && d[f.key].trim() ? 'Base: ' + d[f.key] : 'Base: (empty)') + '">' + esc(o[f.key] || '') + '</textarea></div>';
+      }
+    });
+    return html + '</div></fieldset>';
+  }
+  function advOvrBlocks(kind, d) {
+    return S.suspects.map(function (n) {
+      var o = (d.overrides && d.overrides[n.id]) || {};
+      var hasO = ADV[kind].keys.some(function (kk) { return has2(o[kk]); });
+      return '<details class="ovblock' + (hasO ? ' has' : '') + '"' + (hasO ? ' open' : '') + '><summary>If ' + esc(n.name) + ' is the killer' + (hasO ? ' <span class="badge override">override</span>' : '') + '</summary><div class="ovbody" data-ovr="' + esc(n.id) + '">' +
+        ADV[kind].fields.map(function (f) {
+          if (f.type === 'loc') return '<div class="field"><label>Linked Location (blank = base)</label><select data-o="locationId"><option value="">— base —</option>' + placeOptions(o.locationId || '', null) + '</select></div>';
+          if (f.type === 'type') return '<div class="field"><label>Type (blank = base)</label><select data-o="type"><option value="">— base —</option>' + ADV.encounters.types.filter(Boolean).map(function (x) { return '<option value="' + x + '"' + (o.type === x ? ' selected' : '') + '>' + x + '</option>'; }).join('') + '</select></div>';
+          if (f.type === 'input' || f.type === 'status') return '<div class="field"><label>' + esc(f.label) + ' (blank = base)</label><input type="text" data-o="' + f.key + '" value="' + esc(o[f.key] || '') + '"></div>';
+          return '<div class="field"><label>' + esc(f.label) + ' (blank = base)</label><textarea data-o="' + f.key + '">' + esc(o[f.key] || '') + '</textarea></div>';
+        }).join('') + '</div></details>';
+    }).join('');
+  }
+  function has2(v) { return v != null && String(v).trim() !== ''; }
+
+  function advForm(kind) {
+    var A = ADV[kind], d = ui.draft;
+    var isNew = !MIH.byId(S[A.list], d.id);
+    var ve = variantEditing();
+    var html = '<div class="card form" id="advForm" data-kind="' + kind + '"><div class="row between"><button class="btn sm backbtn" data-act="canceladv" data-kind="' + kind + '">‹ Cancel</button><h3>' + (isNew ? 'New ' + A.one : 'Edit ' + esc(advName(kind, d))) + '</h3></div>' +
+      editorContextBar(kind) +
+      '<div class="field"><label for="advName">' + (kind === 'npcs' ? 'Name' : 'Title') + '</label><input type="text" id="advName" data-d="' + A.nameKey + '" value="' + esc(d[A.nameKey]) + '"></div>' +
+      scopeControl(d.variants);
+    if (ve) {
+      html += advVariantPanel(kind, d);
+      html += '<details class="ovblock"><summary>Base details (All Killers)</summary><div class="ovbody stack">' + A.fields.map(function (f) { return advFieldInput(kind, f, d); }).join('') + '</div></details>';
+    } else {
+      html += '<div class="stack">' + A.fields.map(function (f) { return advFieldInput(kind, f, d); }).join('') + '</div>';
+      html += '<fieldset><legend>Per-killer overrides</legend><p class="small muted">How this ' + A.one + ' changes when a specific killer is the murderer. Blank fields inherit the base details.</p>' + advOvrBlocks(kind, d) + '</fieldset>';
+    }
+    html += '<div class="err" id="formErr"></div><div class="formactions">' + (isNew ? '' : '<button class="btn danger" data-act="deladv" data-kind="' + kind + '">Delete</button>') + '<span class="grow"></span><button class="btn" data-act="canceladv" data-kind="' + kind + '">Cancel</button><button class="btn primary" data-act="saveadv" data-kind="' + kind + '">Save</button></div></div>';
+    return html;
+  }
+
+  function advScopeBadge(x) {
+    var out = '';
+    if (x.variants && x.variants !== 'always') out += ' <span class="badge scope">🔪 Only: ' + esc(x.variants.map(npcName).filter(Boolean).join(', ')) + '</span>';
+    if (kid() && !MIH.advAvailable(S, x, kid())) out += ' <span class="badge">not in this variant</span>';
+    return out;
+  }
+  function playBadge(x) {
+    var p = x.playState || 'pending';
+    return ' <span class="badge play-' + p + '">' + (p === 'resolved' ? '✔ ' : p === 'active' ? '▶ ' : '○ ') + p.charAt(0).toUpperCase() + p.slice(1) + '</span>';
+  }
+
+  function renderAdv(kind) {
+    var A = ADV[kind];
+    var v = $('#view-' + kind);
+    var k = kid();
+    var all = S[A.list];
+    var f = advFilters(kind);
+    ui.sel[kind] = ui.sel[kind] || null;
+    var head = '<div class="viewhead"><h2>' + A.title + '</h2><button class="btn primary sm" data-act="addadv" data-kind="' + kind + '">+ ' + A.one + '</button></div>';
+    if (!all.length && !ui.editing[kind]) {
+      v.innerHTML = head + emptyState(A.icon, 'No ' + A.title.toLowerCase() + ' yet', kind === 'npcs' ? 'Track the people in the adventure: role, where they are, traits, alibi or dialogue, and secrets. Each NPC can differ depending on the killer.' : 'Track combats, social encounters, traps and more: setup, creatures or DCs, tactics, outcome, and whether it is pending, active or resolved. Each encounter can differ depending on the killer.', '<button class="btn primary" data-act="addadv" data-kind="' + kind + '">+ Add ' + A.one + '</button>');
+      return;
+    }
+    if (ui.sel[kind] && !MIH.byId(all, ui.sel[kind])) ui.sel[kind] = null;
+    var shown = all.filter(function (x) {
+      var avail = !k || MIH.advAvailable(S, x, k);
+      if (!avail && !f.showInactive) return false;
+      if (f.loc && !MIH.placeMatches(S, MIH.advLocation(x, k), f.loc)) return false;
+      if (kind === 'encounters' && f.play !== 'all' && (x.playState || 'pending') !== f.play) return false;
+      if (f.q) {
+        var r = MIH.resolveAdv(x, k, A.keys);
+        var hay = [advName(kind, x)].concat(A.keys.map(function (kk) { return r.fields[kk].value; })).join(' ').toLowerCase();
+        if (hay.indexOf(f.q.toLowerCase()) < 0) return false;
+      }
+      return true;
+    });
+    if (!ui.sel[kind] && !ui.editing[kind] && shown.length) ui.sel[kind] = shown[0].id;
+    var inactiveN = k ? all.filter(function (x) { return !MIH.advAvailable(S, x, k); }).length : 0;
+    var filters = '<div class="filters">' +
+      '<input type="search" class="advsearch" data-act="advsearch" data-kind="' + kind + '" value="' + esc(f.q) + '" placeholder="Search ' + A.title + '" aria-label="Search ' + A.title + '">' +
+      '<select data-act="advloc" data-kind="' + kind + '" aria-label="Filter by location">' + placeOptions(f.loc, 'All locations') + '</select>' +
+      (kind === 'encounters' ? '<div class="seg" role="group" aria-label="Filter by play state">' + [['all', 'All']].concat(PLAY_STATES).map(function (p) { return '<button data-act="advplay" data-kind="encounters" data-v="' + p[0] + '" class="' + (f.play === p[0] ? 'on' : '') + '">' + p[1] + '</button>'; }).join('') + '</div>' : '') +
+      '</div>' + (inactiveN ? '<label class="check small"><input type="checkbox" data-act="advinactive" data-kind="' + kind + '"' + (f.showInactive ? ' checked' : '') + '> Show ' + inactiveN + ' not in this variant</label>' : '');
+    var list = filters + (shown.length ? '<div class="list">' + shown.map(function (x) {
+      var r = MIH.resolveAdv(x, k, A.keys);
+      var lid = r.fields.locationId.value;
+      return '<button class="listitem' + (x.id === ui.sel[kind] && !ui.draftNew ? ' sel' : '') + '" data-act="seladv" data-kind="' + kind + '" data-id="' + esc(x.id) + '"><span aria-hidden="true">' + A.icon + '</span><span class="li-main"><span class="title">' + esc(advName(kind, x)) + (r.changed ? ' <span class="badge override">variant</span>' : '') + (kind === 'encounters' ? playBadge(x) : (r.fields.status.value ? ' <span class="badge">' + esc(r.fields.status.value) + '</span>' : '')) + advScopeBadge(x) + '</span>' +
+        '<span class="meta">' + esc([kind === 'npcs' ? r.fields.role.value : r.fields.type.value, lid ? '📍 ' + MIH.placeLabel(S, lid) : ''].filter(Boolean).join(' · ')) + '</span></span><span class="chev">›</span></button>';
+    }).join('') + '</div>' : '<p class="muted small">No ' + A.title.toLowerCase() + ' match.</p>');
+    var detail = '';
+    if (ui.editing[kind] && ui.draft) detail = advForm(kind);
+    else if (ui.sel[kind] && MIH.byId(all, ui.sel[kind])) detail = advDetail(kind, MIH.byId(all, ui.sel[kind]));
+    else detail = emptyState(A.icon, 'Nothing selected', 'Pick an ' + (kind === 'encounters' ? 'encounter' : 'NPC') + ' from the list.');
+    v.innerHTML = head + mdShell(kind, list, detail, ui.detail[kind]);
+  }
+
+  function advDetail(kind, x) {
+    var A = ADV[kind], k = kid();
+    var r = MIH.resolveAdv(x, k, A.keys);
+    var lid = r.fields.locationId.value;
+    var html = '<div class="card stack"><div class="row between"><button class="btn sm backbtn" data-act="back" data-kind="' + kind + '">‹ All ' + A.title + '</button><button class="btn sm" data-act="editadv" data-kind="' + kind + '">✎ Edit</button></div>' +
+      '<h2 class="serif">' + esc(advName(kind, x)) + (r.changed ? ' <span class="badge override">changed in this variant</span>' : '') + advScopeBadge(x) + '</h2>' +
+      '<div class="meta">' + (lid ? '<button class="linkbtn" data-act="gotoloc" data-id="' + esc(lid) + '">📍 ' + esc(MIH.placeLabel(S, lid)) + '</button>' + (r.fields.locationId.overridden ? ' <span class="badge override">variant</span>' : '') : '') + (x.variants !== 'always' ? '<span class="badge">' + esc(variantText(x.variants)) + '</span>' : '') + '</div>';
+    if (kind === 'encounters') {
+      html += '<div class="field"><span class="lbl">Play state</span><div class="seg" role="group" aria-label="Play state">' + PLAY_STATES.map(function (p) { return '<button data-act="encstate" data-id="' + esc(x.id) + '" data-v="' + p[0] + '" class="' + ((x.playState || 'pending') === p[0] ? 'on' : '') + '" aria-pressed="' + ((x.playState || 'pending') === p[0]) + '">' + p[1] + '</button>'; }).join('') + '</div></div>';
+    }
+    html += '<dl class="kv">' + A.fields.filter(function (f) { return f.key !== 'locationId'; }).map(function (f) { return detailField(f.label.replace(' (optional)', ''), r.fields[f.key], f.key === 'trigger'); }).join('') + '</dl></div>';
+    return html;
   }
 
   /* =====================================================================
@@ -2107,12 +2367,10 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MIH;
   function guessType(n) {
     var t = (n.display || '').toLowerCase();
     if (/^clue\b|\bclue:|\bevidence\b/.test(t)) return 'clue';
-    if (/^scene\b|\bscene:|\bread[- ]?aloud\b/.test(t)) return 'scene';
     if (/^event\b|\bevent:|^\d{1,2}[:.]\d{2}|\b\d{1,2}\s?(am|pm)\b/.test(t)) return 'event';
-    if (/^town\b|\btown:|^building\b|^district\b/.test(t)) return 'town';
-    if (/^location\b|^room\b|\broom:|\blocation:/.test(t)) return 'location';
-    if (n.shape === 'cylinder') return 'location';
-    return 'scene';
+    if (/^npc\b|\bnpc:/.test(t)) return 'npc';
+    if (/^encounter\b|\bencounter:|\bcombat\b/.test(t)) return 'encounter';
+    return 'location';
   }
 
   function renderImport() {
@@ -2121,18 +2379,20 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MIH;
     var g = ui.graph || flowGraph();
     if (!g.nodes.length) { box.innerHTML = ''; return; }
     var eff = MIH.effectiveNodeKillers(g);
-    var types = [['scene', 'Scene'], ['town', 'Town Location'], ['location', 'Room'], ['clue', 'Clue'], ['event', 'Timeline Event'], ['skip', 'Skip']];
+    var types = [['location', 'Location'], ['npc', 'NPC'], ['encounter', 'Encounter'], ['clue', 'Clue'], ['event', 'Timeline Event'], ['skip', 'Skip']];
     var rows = g.nodes.map(function (n) {
       var ty = ui.importType[n.id] || guessType(n);
+      if (ty === 'scene' || ty === 'town') ty = 'location';
       var checked = ui.importSel[n.id] !== false && ty !== 'skip';
+      var par = ui.importParent[n.id] != null ? ui.importParent[n.id] : (ui.importDefaultTown || '');
       return '<tr><td><input type="checkbox" data-imp="' + esc(n.id) + '"' + (checked ? ' checked' : '') + ' aria-label="Import ' + esc(n.display) + '"></td><td>' + esc(n.display) + ((eff[n.id] || []).length ? ' <span class="badge killer">🔪 ' + esc(eff[n.id].join(' / ')) + '</span>' : '') + '</td>' +
         '<td><select data-imptype="' + esc(n.id) + '" aria-label="Import as">' + types.map(function (t) { return '<option value="' + t[0] + '"' + (t[0] === ty ? ' selected' : '') + '>' + t[1] + '</option>'; }).join('') + '</select>' +
-        (S.townLocations.length ? '<select data-impparent="' + esc(n.id) + '" aria-label="Parent Town Location" style="margin-top:4px' + (ty === 'location' ? '' : ';display:none') + '"><option value="">— Standalone —</option>' + S.townLocations.map(function (t) { return '<option value="' + esc(t.id) + '"' + ((ui.importParent[n.id] || ui.importDefaultTown) === t.id ? ' selected' : '') + '>🏛 ' + esc(t.name || 'Unnamed') + '</option>'; }).join('') + '</select>' : '') + '</td></tr>';
+        (S.locations.length ? '<select data-impparent="' + esc(n.id) + '" aria-label="Parent Location" style="margin-top:4px' + (ty === 'location' ? '' : ';display:none') + '"><option value="">— Top-level / auto —</option>' + MIH.treeOrder(S).map(function (x) { return '<option value="' + esc(x.loc.id) + '"' + (par === x.loc.id ? ' selected' : '') + '>' + esc(MIH.placeLabel(S, x.loc.id)) + '</option>'; }).join('') + '</select>' : '') + '</td></tr>';
     }).join('');
     box.innerHTML = '<div class="card stack"><div class="row between"><h3>Import Parsed Nodes</h3><span class="small muted">' + g.nodes.length + ' nodes</span></div>' +
-      '<p class="small muted">Review the parsed nodes and choose what each becomes. Importing appends new entries and never changes existing ones; nodes whose name already exists are skipped. Killer tags become variant limits on clues and events.</p>' +
+      '<p class="small muted">Review the parsed nodes and choose what each becomes. A Location can be placed inside an existing Parent Location as a sub-location. Importing appends new entries and never changes existing ones; nodes whose name already exists are skipped. Killer tags become variant limits.</p>' +
       '<div class="row"><button class="btn sm" data-act="impall">Select all</button><button class="btn sm" data-act="impnone">Select none</button></div>' +
-      (S.townLocations.length ? '<div class="field"><label for="impTown" class="small">Put imported Rooms in</label><select id="impTown" data-act="impdefaulttown"><option value="">— Standalone rooms —</option>' + S.townLocations.map(function (t) { return '<option value="' + esc(t.id) + '"' + (ui.importDefaultTown === t.id ? ' selected' : '') + '>🏛 ' + esc(t.name || 'Unnamed') + '</option>'; }).join('') + '</select></div>' : '') +
+      (S.locations.length ? '<div class="field"><label for="impTown" class="small">Put imported Locations inside</label><select id="impTown" data-act="impdefaulttown"><option value="">— Top-level (or under a parent node imported together) —</option>' + MIH.treeOrder(S).map(function (x) { return '<option value="' + esc(x.loc.id) + '"' + (ui.importDefaultTown === x.loc.id ? ' selected' : '') + '>' + esc(MIH.placeLabel(S, x.loc.id)) + '</option>'; }).join('') + '</select></div>' : '') +
       '<div style="overflow-x:auto"><table id="importTable"><thead><tr><th></th><th>Node</th><th>Import as</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
       '<div class="row end"><button class="btn primary" data-act="impgo">Import selected</button></div><div id="impResult" class="small"></div></div>';
   }
@@ -2147,12 +2407,12 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MIH;
 
   function doImport() {
     var g = ui.graph || flowGraph();
-    var added = { scene: 0, location: 0, town: 0, clue: 0, event: 0 }, skipped = 0;
-    var newTownByNode = {};
+    var added = { location: 0, clue: 0, event: 0, npc: 0, encounter: 0 }, skipped = 0;
+    var newLocByNode = {};
+    function existsLoc(name, parent) { var nn = name.trim().toLowerCase(); return S.locations.some(function (x) { return String(x.name || '').trim().toLowerCase() === nn && (x.parentId || '') === (parent || ''); }); }
     function exists(list, name, key) { var nn = name.trim().toLowerCase(); return list.some(function (x) { return String(x[key] || '').trim().toLowerCase() === nn; }); }
     var effK = MIH.effectiveNodeKillers(g);
-    var ordered = g.nodes.filter(function (n) { return (ui.importType[n.id] || guessType(n)) === 'town'; }).concat(g.nodes.filter(function (n) { return (ui.importType[n.id] || guessType(n)) !== 'town'; }));
-    ordered.forEach(function (n) {
+    g.nodes.forEach(function (n) {
       var ty = ui.importType[n.id] || guessType(n);
       var checked = ui.importSel[n.id] !== false && ty !== 'skip';
       var cb = document.querySelector('[data-imp="' + n.id + '"]');
@@ -2163,24 +2423,24 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MIH;
       var nk = effK[n.id] || [];
       var variants = nk.length ? killerIdsFromNames(nk) : 'always';
       if (Array.isArray(variants) && !variants.length) variants = 'always';
-      if (ty === 'scene') {
-        if (exists(S.scenes, name, 'title')) { skipped++; return; }
-        S.scenes.push({ id: MIH.uid('scn'), title: name, locationId: '', readAloud: '', dmNotes: nk.length ? 'Killer branch: ' + nk.join(' / ') : '', overrides: {} }); added.scene++;
-      } else if (ty === 'town') {
-        if (exists(S.townLocations, name, 'name')) { skipped++; var ex = S.townLocations.filter(function (t) { return t.name.trim().toLowerCase() === name.toLowerCase(); })[0]; if (ex) newTownByNode[n.id] = ex.id; return; }
-        var tid = MIH.uid('town');
-        S.townLocations.push({ id: tid, name: name, description: '', area: '', notes: '', variants: 'always', overrides: {} }); added.town++;
-        newTownByNode[n.id] = tid;
-      } else if (ty === 'location') {
-        if (exists(S.locations, name, 'name')) { skipped++; return; }
+      if (ty === 'location' || ty === 'scene' || ty === 'town') {
         var psel = document.querySelector('[data-impparent="' + n.id + '"]');
         var par = psel ? psel.value : (ui.importParent[n.id] != null ? ui.importParent[n.id] : (ui.importDefaultTown || ''));
         if (!par) {
-          // No explicit parent: if this node hangs directly under a node imported as a Town Location, use that town.
-          g.edges.forEach(function (e) { if (!par && e.to === n.id && newTownByNode[e.from]) par = newTownByNode[e.from]; });
+          // auto: directly under a node imported as a Location in this flowchart -> sub-location
+          g.edges.forEach(function (e) { if (!par && e.to === n.id && newLocByNode[e.from]) par = newLocByNode[e.from]; });
         }
-        if (par && !MIH.byId(S.townLocations, par)) par = '';
-        S.locations.push({ id: MIH.uid('loc'), name: name, description: '', exits: '', notes: '', townId: par, variants: 'always', overrides: {} }); added.location++;
+        if (par && !MIH.byId(S.locations, par)) par = '';
+        if (existsLoc(name, par)) { skipped++; var ex = S.locations.filter(function (x) { return String(x.name || '').trim().toLowerCase() === name.toLowerCase() && (x.parentId || '') === par; })[0]; if (ex) newLocByNode[n.id] = ex.id; return; }
+        var lid = MIH.uid('loc');
+        S.locations.push({ id: lid, name: name, parentId: par, description: '', readAloud: '', dmNotes: nk.length ? 'Killer branch: ' + nk.join(' / ') : '', exits: '', hiddenEvidence: '', notes: '', variants: variants, overrides: {} });
+        newLocByNode[n.id] = lid; added.location++;
+      } else if (ty === 'npc') {
+        if (exists(S.npcs, name.replace(/^npc\s*:\s*/i, ''), 'name')) { skipped++; return; }
+        S.npcs.push({ id: MIH.uid('npc'), name: name.replace(/^npc\s*:\s*/i, ''), role: '', locationId: '', traits: '', info: '', secrets: nk.length ? 'Killer branch: ' + nk.join(' / ') : '', status: '', variants: variants, overrides: {} }); added.npc++;
+      } else if (ty === 'encounter') {
+        if (exists(S.encounters, name, 'title')) { skipped++; return; }
+        S.encounters.push({ id: MIH.uid('enc'), title: name, type: '', locationId: '', trigger: '', creatures: '', tactics: nk.length ? 'Killer branch: ' + nk.join(' / ') : '', outcome: '', playState: 'pending', variants: variants, overrides: {} }); added.encounter++;
       } else if (ty === 'clue') {
         if (exists(S.clues, name, 'title')) { skipped++; return; }
         S.clues.push({ id: MIH.uid('clue'), title: name.replace(/^clue\s*:\s*/i, ''), text: '', locationId: '', suspectId: '', variants: variants, found: false, notes: '', overrides: {} }); added.clue++;
@@ -2189,11 +2449,11 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MIH;
         S.timeline.push({ id: MIH.uid('evt'), time: '', sort: null, title: name, text: '', variants: variants, order: S.timeline.length }); added.event++;
       }
     });
-    save();
+    S = MIH.normalize(S); save();
     var parts = [];
-    if (added.scene) parts.push(added.scene + ' scene(s)');
-    if (added.town) parts.push(added.town + ' Town Location(s)');
-    if (added.location) parts.push(added.location + ' room(s)');
+    if (added.location) parts.push(added.location + ' location(s)');
+    if (added.npc) parts.push(added.npc + ' NPC(s)');
+    if (added.encounter) parts.push(added.encounter + ' encounter(s)');
     if (added.clue) parts.push(added.clue + ' clue(s)');
     if (added.event) parts.push(added.event + ' event(s)');
     var msg = (parts.length ? 'Imported ' + parts.join(', ') + '.' : 'Nothing imported.') + (skipped ? ' Skipped ' + skipped + ' already existing.' : '');
@@ -2207,7 +2467,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MIH;
      ===================================================================== */
   function renderData() {
     var v = $('#view-data');
-    var counts = S.townLocations.length + ' Town Locations · ' + S.locations.length + ' rooms · ' + S.clues.length + ' clues · ' + S.timeline.length + ' events · ' + S.scenes.length + ' locations (read-aloud) · ' + S.flowcharts.length + ' flowcharts';
+    var counts = S.locations.filter(function (l) { return !l.parentId; }).length + ' Locations · ' + S.locations.filter(function (l) { return !!l.parentId; }).length + ' sub-locations · ' + S.npcs.length + ' NPCs · ' + S.encounters.length + ' encounters · ' + S.clues.length + ' clues · ' + S.timeline.length + ' events · ' + S.flowcharts.length + ' flowcharts';
     v.innerHTML = '<div class="viewhead"><h2>Data &amp; Backup</h2><span class="savehint">Auto-saves to this browser</span></div>' +
       '<p class="muted small">' + esc(counts) + '</p>' +
       '<div class="datagrid">' +
@@ -2247,7 +2507,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MIH;
     try {
       var obj = JSON.parse(txt);
       if (!obj || typeof obj !== 'object' || Array.isArray(obj)) throw new Error('Not a Murder in Hasbron backup');
-      if (!['suspects', 'locations', 'townLocations', 'clues', 'scenes', 'timeline', 'flowcharts'].some(function (k) { return Array.isArray(obj[k]); })) throw new Error('No adventure data found in this JSON');
+      if (!['suspects', 'locations', 'townLocations', 'clues', 'scenes', 'timeline', 'flowcharts', 'npcs', 'encounters'].some(function (k) { return Array.isArray(obj[k]); })) throw new Error('No adventure data found in this JSON');
       return confirmBox('Replace current data?', 'Importing replaces everything currently saved in this browser. Export a backup first if you need it.', 'Import', true).then(function (ok) {
         if (!ok) return;
         S = MIH.normalize(obj);
@@ -2266,23 +2526,6 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MIH;
      Actions
      ===================================================================== */
   function clone(x) { return JSON.parse(JSON.stringify(x)); }
-  function startLocEdit(l, townId) {
-    ui.draftKind = 'room'; ui.editLayer = 'variant';
-    ui.draft = l ? clone(l) : { id: MIH.uid('loc'), name: '', description: '', exits: '', notes: '', townId: townId || '', variants: MIH.defaultScopeFor(kid()), overrides: {} };
-    if (!ui.draft.variants) ui.draft.variants = 'always';
-    if (ui.draft.townId == null) ui.draft.townId = '';
-    ui.editing.rooms = true; ui.detail.rooms = true;
-    if (ui.tab !== 'rooms') setTab('rooms'); else renderRooms();
-    setTimeout(function () { var f = $('#lName'); if (f) f.focus(); }, 30);
-  }
-  function startTownEdit(t) {
-    ui.draftKind = 'town'; ui.editLayer = 'variant';
-    ui.draft = t ? clone(t) : { id: MIH.uid('town'), name: '', description: '', area: '', notes: '', variants: MIH.defaultScopeFor(kid()), overrides: {} };
-    if (!ui.draft.variants) ui.draft.variants = 'always';
-    ui.editing.rooms = true; ui.detail.rooms = true;
-    if (ui.tab !== 'rooms') setTab('rooms'); else renderRooms();
-    setTimeout(function () { var f = $('#tName'); if (f) f.focus(); }, 30);
-  }
   function currentEditorRoot() {
     var h = $('#boardEditorHolder');
     if (h && boardEditor) return h;
@@ -2297,11 +2540,12 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MIH;
     renderView();
   }
 
-  function startSceneEdit(s) {
+  function startSceneEdit(s, parentId) {
     ui.editLayer = 'variant';
-    ui.draft = s ? clone(s) : { id: MIH.uid('scn'), title: '', locationId: '', readAloud: '', dmNotes: '', variants: MIH.defaultScopeFor(kid()), overrides: {} };
+    ui.draft = s ? clone(s) : { id: MIH.uid('loc'), name: '', parentId: parentId || '', description: '', readAloud: '', dmNotes: '', exits: '', hiddenEvidence: '', notes: '', variants: MIH.defaultScopeFor(kid()), overrides: {} };
     if (!ui.draft.variants) ui.draft.variants = 'always';
-    ui.editing.scenes = true; ui.detail.scenes = true; ui.sceneMode = 'edit';
+    if (ui.draft.parentId == null) ui.draft.parentId = '';
+    ui.editing.scenes = true; ui.detail.scenes = true; ui.sceneMode = 'edit'; ui.draftNew = !s;
     if (ui.tab !== 'scenes') setTab('scenes'); else renderScenes();
     setTimeout(function () { var f = $('#sTitle'); if (f) f.focus(); }, 30);
   }
@@ -2329,10 +2573,13 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MIH;
     if (i >= 0) list[i] = item; else list.push(item);
   }
   function moveScene(id, dir) {
-    var i = S.scenes.findIndex(function (s) { return s.id === id; });
-    var j = i + dir;
-    if (i < 0 || j < 0 || j >= S.scenes.length) return;
-    var t = S.scenes[i]; S.scenes[i] = S.scenes[j]; S.scenes[j] = t;
+    var me = MIH.byId(S.locations, id);
+    if (!me) return;
+    var sibs = MIH.childrenOf(S, me.parentId);
+    var si = sibs.indexOf(me), other = sibs[si + dir];
+    if (si < 0 || !other) return;
+    var i = S.locations.indexOf(me), j = S.locations.indexOf(other);
+    S.locations[i] = other; S.locations[j] = me;
     save(); renderScenes();
   }
 
@@ -2384,54 +2631,6 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MIH;
 
       case 'back': { var kind = b.getAttribute('data-kind'); ui.detail[kind] = false; ui.editing[kind] = false; ui.draft = null; renderView(); break; }
 
-      /* places: town locations & rooms */
-      case 'addtown': startTownEdit(null); break;
-      case 'seltown': ui.sel.rooms = id; ui.detail.rooms = true; ui.editing.rooms = false; ui.draft = null; renderRooms(); break;
-      case 'edittown': startTownEdit(MIH.byId(S.townLocations, ui.sel.rooms)); break;
-      case 'canceltown': ui.editing.rooms = false; ui.draft = null; renderRooms(); break;
-      case 'savetown': {
-        collectDraft($('#townForm'));
-        if (!ui.draft.name.trim()) { $('#formErr').textContent = 'Please enter a name.'; return; }
-        var nt = MIH.normalize({ townLocations: S.townLocations.filter(function (x) { return x.id !== ui.draft.id; }).concat([ui.draft]), suspects: S.suspects }).townLocations.filter(function (x) { return x.id === ui.draft.id; })[0];
-        upsert(S.townLocations, nt); save();
-        ui.sel.rooms = nt.id; ui.editing.rooms = false; ui.draft = null; ui.detail.rooms = true;
-        renderTop(); renderRooms(); toast('Saved'); break;
-      }
-      case 'deltown': confirmBox('Delete Town Location?', 'Its rooms are kept and become standalone rooms. Clues and scenes linked to the Town Location itself become unlinked.', 'Delete', true).then(function (ok) {
-        if (!ok) return;
-        var tid = ui.draft.id;
-        S.townLocations = S.townLocations.filter(function (x) { return x.id !== tid; });
-        S.locations.forEach(function (l) { if (l.townId === tid) l.townId = ''; });
-        S = MIH.normalize(S); save();
-        ui.editing.rooms = false; ui.draft = null; ui.sel.rooms = null; ui.detail.rooms = false; renderTop(); renderRooms();
-      }); break;
-      case 'addroomintown': startLocEdit(null, id); break;
-      case 'moveroom': break;
-      case 'addloc': startLocEdit(null, ''); break;
-      case 'selloc': ui.sel.rooms = id; ui.detail.rooms = true; ui.editing.rooms = false; ui.draft = null; renderRooms(); break;
-      case 'editloc': startLocEdit(MIH.byId(S.locations, ui.sel.rooms)); break;
-      case 'cancelloc': {
-        ui.editing.rooms = false; ui.draft = null;
-        if (!currentPlace()) ui.detail.rooms = false;
-        renderRooms(); break;
-      }
-      case 'saveloc': {
-        collectDraft($('#locForm'));
-        if (!ui.draft.name.trim()) { $('#formErr').textContent = 'Please enter a name.'; return; }
-        var nl = MIH.normalize({ locations: [ui.draft], suspects: S.suspects, townLocations: S.townLocations }).locations[0];
-        upsert(S.locations, nl); save();
-        ui.sel.rooms = nl.id; ui.editing.rooms = false; ui.draft = null; ui.detail.rooms = true;
-        renderTop(); renderRooms(); toast('Saved'); break;
-      }
-      case 'delloc': confirmBox('Delete room?', 'Clues and scenes linked to it will become unlinked.', 'Delete', true).then(function (ok) {
-        if (!ok) return;
-        var room = MIH.byId(S.locations, ui.draft.id);
-        var parent = room ? room.townId : '';
-        S.locations = S.locations.filter(function (x) { return x.id !== ui.draft.id; });
-        S = MIH.normalize(S); save();
-        ui.editing.rooms = false; ui.draft = null; ui.sel.rooms = parent && MIH.byId(S.townLocations, parent) ? parent : null; ui.detail.rooms = !!ui.sel.rooms; renderTop(); renderRooms();
-      }); break;
-
       /* selected-killer editing layer & scope */
       case 'editlayer': {
         var root = currentEditorRoot();
@@ -2448,33 +2647,80 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MIH;
         break;
       }
 
-      /* scenes */
-      case 'addscene': startSceneEdit(null); break;
+      /* npcs & encounters */
+      case 'addadv': {
+        var ka = b.getAttribute('data-kind');
+        ui.draft = ADV[ka].blank(); ui.draftNew = true; ui.editLayer = 'variant';
+        ui.editing[ka] = true; ui.detail[ka] = true;
+        if (ui.tab !== ka) setTab(ka); else renderAdv(ka);
+        setTimeout(function () { var f = $('#advName'); if (f) f.focus(); }, 30);
+        break;
+      }
+      case 'seladv': { var ks = b.getAttribute('data-kind'); ui.sel[ks] = id; ui.detail[ks] = true; ui.editing[ks] = false; ui.draft = null; ui.draftNew = false; if (ui.tab !== ks) setTab(ks); else renderAdv(ks); break; }
+      case 'gotoadv': { var kg = b.getAttribute('data-kind'); ui.sel[kg] = id; ui.detail[kg] = true; ui.editing[kg] = false; ui.draft = null; setTab(kg); break; }
+      case 'gotoloc': ui.sel.scenes = id; ui.detail.scenes = true; ui.editing.scenes = false; ui.draft = null; setTab('scenes'); break;
+      case 'editadv': { var ke = b.getAttribute('data-kind'); var it = MIH.byId(S[ke], ui.sel[ke]); if (!it) break; ui.draft = clone(it); ui.draftNew = false; ui.editLayer = 'variant'; ui.editing[ke] = true; ui.detail[ke] = true; renderAdv(ke); break; }
+      case 'canceladv': { var kc = b.getAttribute('data-kind'); ui.editing[kc] = false; ui.draft = null; if (ui.draftNew) ui.detail[kc] = false; ui.draftNew = false; renderAdv(kc); break; }
+      case 'saveadv': {
+        var kv = b.getAttribute('data-kind');
+        collectDraft($('#advForm'));
+        if (!String(ui.draft[ADV[kv].nameKey] || '').trim()) { $('#formErr').textContent = kv === 'npcs' ? 'Please enter a name.' : 'Please enter a title.'; return; }
+        upsert(S[kv], clone(ui.draft));
+        S = MIH.normalize(S); save();
+        ui.sel[kv] = ui.draft.id; ui.editing[kv] = false; ui.draft = null; ui.draftNew = false; ui.detail[kv] = true; renderAdv(kv); toast('Saved'); break;
+      }
+      case 'deladv': {
+        var kd = b.getAttribute('data-kind');
+        confirmBox('Delete ' + ADV[kd].one + '?', 'This removes the ' + ADV[kd].one + '.', 'Delete', true).then(function (ok) {
+          if (!ok) return;
+          S[kd] = S[kd].filter(function (x) { return x.id !== ui.draft.id; });
+          S = MIH.normalize(S); save();
+          ui.editing[kd] = false; ui.draft = null; ui.sel[kd] = null; ui.detail[kd] = false; renderAdv(kd);
+        }); break;
+      }
+      case 'encstate': { var en = MIH.byId(S.encounters, id); if (en) { en.playState = b.getAttribute('data-v'); save(); renderAdv('encounters'); } break; }
+      case 'advplay': advFilters('encounters').play = b.getAttribute('data-v'); renderAdv('encounters'); break;
+      /* locations */
+      case 'addscene': startSceneEdit(null, ''); break;
+      case 'addsub': startSceneEdit(null, id); break;
       case 'gotoflow': setTab('flow'); break;
+      case 'locroot': ui.detail.scenes = false; ui.editing.scenes = false; ui.draft = null; renderScenes(); break;
       case 'scenemode': ui.sceneMode = b.getAttribute('data-v'); if (ui.sceneMode === 'table') { ui.editing.scenes = false; ui.draft = null; } renderScenes(); break;
-      case 'selscene': ui.sel.scenes = id; ui.detail.scenes = true; ui.editing.scenes = false; ui.draft = null; renderScenes(); break;
-      case 'editscene': startSceneEdit(MIH.byId(S.scenes, ui.sel.scenes)); break;
-      case 'cancelscene': ui.editing.scenes = false; ui.draft = null; renderScenes(); break;
+      case 'selscene': ui.sel.scenes = id; ui.detail.scenes = true; ui.editing.scenes = false; ui.draft = null; ui.draftNew = false; renderScenes(); break;
+      case 'editscene': startSceneEdit(MIH.byId(S.locations, ui.sel.scenes)); break;
+      case 'cancelscene': ui.editing.scenes = false; ui.draft = null; if (ui.draftNew) ui.detail.scenes = !!ui.sel.scenes; ui.draftNew = false; renderScenes(); break;
       case 'savescene': {
         collectDraft($('#sceneForm'));
-        if (!ui.draft.title.trim()) { $('#formErr').textContent = 'Please enter a title.'; return; }
-        var ns = MIH.normalize({ scenes: [ui.draft], suspects: S.suspects, locations: S.locations, townLocations: S.townLocations }).scenes[0];
-        upsert(S.scenes, ns); save();
-        ui.sel.scenes = ns.id; ui.editing.scenes = false; ui.draft = null; ui.detail.scenes = true; renderScenes(); toast('Saved'); break;
+        if (!String(ui.draft.name || '').trim()) { $('#formErr').textContent = 'Please enter a name.'; return; }
+        if (ui.draft.parentId && MIH.wouldCycle(S, ui.draft.id, ui.draft.parentId)) { $('#formErr').textContent = 'A location cannot be placed inside itself or one of its own sub-locations.'; return; }
+        upsert(S.locations, clone(ui.draft));
+        S = MIH.normalize(S); save();
+        ui.sel.scenes = ui.draft.id; ui.editing.scenes = false; ui.draft = null; ui.draftNew = false; ui.detail.scenes = true; renderTop(); renderScenes(); toast('Saved'); break;
       }
-      case 'delscene': confirmBox('Delete location?', 'This removes the location.', 'Delete', true).then(function (ok) {
-        if (!ok) return;
-        S.scenes = S.scenes.filter(function (x) { return x.id !== ui.draft.id; }); save();
-        ui.editing.scenes = false; ui.draft = null; ui.sel.scenes = null; ui.detail.scenes = false; renderScenes();
-      }); break;
+      case 'delscene': {
+        var victim = MIH.byId(S.locations, ui.draft.id);
+        var nsub = victim ? MIH.childrenOf(S, victim.id).length : 0;
+        confirmBox('Delete location?', 'This removes the location.' + (nsub ? ' Its ' + nsub + ' sub-location(s) move up to ' + (victim.parentId ? 'its parent location' : 'the top level') + '.' : '') + ' Clues linked to it become unlinked.', 'Delete', true).then(function (ok) {
+          if (!ok) return;
+          var vid = ui.draft.id, up = victim ? (victim.parentId || '') : '';
+          S.locations = S.locations.filter(function (x) { return x.id !== vid; });
+          S.locations.forEach(function (x) { if (x.parentId === vid) x.parentId = up; });
+          S.clues.forEach(function (c) { if (c.locationId === vid) c.locationId = ''; });
+          S.npcs.concat(S.encounters).forEach(function (x) { if (x.locationId === vid) x.locationId = ''; Object.keys(x.overrides).forEach(function (kk) { if (x.overrides[kk].locationId === vid) x.overrides[kk].locationId = ''; }); });
+          S = MIH.normalize(S); save();
+          ui.editing.scenes = false; ui.draft = null; ui.sel.scenes = up || null; ui.detail.scenes = !!up; renderTop(); renderScenes();
+        }); break;
+      }
       case 'sceneup': moveScene(id, -1); break;
       case 'scenedown': moveScene(id, 1); break;
       case 'sceneprev': case 'scenenext': {
-        var i = S.scenes.findIndex(function (s) { return s.id === ui.sel.scenes; });
+        var order = MIH.treeOrder(S).filter(function (x) { return !kid() || MIH.placeAvailable(S, x.loc.id, kid()) || ui.showUnavailable; }).map(function (x) { return x.loc.id; });
+        var i = order.indexOf(ui.sel.scenes);
         var j = act === 'sceneprev' ? i - 1 : i + 1;
-        if (j >= 0 && j < S.scenes.length) { ui.sel.scenes = S.scenes[j].id; renderScenes(); }
+        if (i >= 0 && j >= 0 && j < order.length) { ui.sel.scenes = order[j]; ui.detail.scenes = true; renderScenes(); }
         break;
       }
+
 
       /* flow */
       case 'flowsave': case 'flowsaveas': {
@@ -2533,6 +2779,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MIH;
       ui.flowId = t.value || null; var f = currentFlow(); ui.flowDraft = f ? f.source : ''; ui.flowSel = null; ui.importSel = {}; ui.importType = {}; renderFlow(); return;
     }
     var act = t.getAttribute && t.getAttribute('data-act');
+    if (act === 'advloc') { advFilters(t.getAttribute('data-kind')).loc = t.value; renderAdv(t.getAttribute('data-kind')); return; }
+    if (act === 'advinactive') { advFilters(t.getAttribute('data-kind')).showInactive = t.checked; renderAdv(t.getAttribute('data-kind')); return; }
+    if (act === 'showunavail') { ui.showUnavailable = t.checked; renderScenes(); return; }
     if (act === 'clueloc') { ui.clueFilter.loc = t.value; renderBoard(); }
     if (act === 'cluesuspect') { ui.clueFilter.suspect = t.value; renderBoard(); }
     if (act === 'clueinactive') { ui.clueFilter.showInactive = t.checked; renderBoard(); }
@@ -2598,7 +2847,19 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MIH;
 
   // Debug/testing hook
   window.MIH_APP = { getState: function () { return S; }, setTab: setTab };
+  document.addEventListener('input', function (e) {
+    var t = e.target;
+    if (t && t.getAttribute && t.getAttribute('data-act') === 'advsearch') {
+      var kind = t.getAttribute('data-kind');
+      advFilters(kind).q = t.value;
+      var pos = t.selectionStart;
+      renderAdv(kind);
+      var n = document.querySelector('#view-' + kind + ' [data-act=advsearch]');
+      if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (err) {} }
+    }
+  });
 })();
+
 </script>
 </body>
 </html>
