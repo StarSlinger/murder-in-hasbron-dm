@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1c1815">
 <meta name="color-scheme" content="dark light">
-<title>Murder in Hasbron DM v1.2</title>
+<title>Murder in Hasbron DM v1.3</title>
 <style>
 
 :root{
@@ -372,10 +372,10 @@ textarea::placeholder{color:var(--faint);opacity:.8}
 </header>
 
 <nav class="nav" id="nav" aria-label="Main">
-  <div class="navbrand">🕯️ Murder in Hasbron<br><span class="tiny muted" style="font-family:sans-serif;font-weight:500">DM Tool <span class="appver">v1.2</span></span></div>
+  <div class="navbrand">🕯️ Murder in Hasbron<br><span class="tiny muted" style="font-family:sans-serif;font-weight:500">DM Tool <span class="appver">v1.3</span></span></div>
   <button data-tab="board"><span class="ic" aria-hidden="true">🕵️</span><span>Board</span></button>
   <button data-tab="rooms"><span class="ic" aria-hidden="true">🚪</span><span>Places</span></button>
-  <button data-tab="scenes"><span class="ic" aria-hidden="true">📜</span><span>Scenes</span></button>
+  <button data-tab="scenes"><span class="ic" aria-hidden="true">📜</span><span>Locations</span></button>
   <button data-tab="flow"><span class="ic" aria-hidden="true">🔀</span><span>Flow</span></button>
   <button data-tab="data"><span class="ic" aria-hidden="true">💾</span><span>Data</span></button>
 </nav>
@@ -407,11 +407,12 @@ var MIH = (function () {
   }
 
   // App version: bump here only.
-  var APP_VERSION = '1.2';
+  var APP_VERSION = '1.3';
   var VERSION_HISTORY = [
     { v: '1.0', text: 'First build of the DM tool.' },
     { v: '1.1', text: 'Added Town Locations with Rooms and selected-killer editing.' },
-    { v: '1.2', text: 'Built in the six fixed killers and removed the Suspects section.' }
+    { v: '1.2', text: 'Built in the six fixed killers and removed the Suspects section.' },
+    { v: '1.3', text: 'Renamed the Scenes tab to Locations.' }
   ];
 
   // Permanent built-in killer list (never stored as user data).
@@ -1824,36 +1825,36 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MIH;
 
   function renderScenes() {
     var v = $('#view-scenes');
-    var head = '<div class="viewhead"><h2>Scenes &amp; Read-Aloud</h2><div class="row"><div class="row" role="group" aria-label="Scene view mode"><button class="btn sm' + (ui.sceneMode === 'table' ? ' on' : '') + '" data-act="scenemode" data-v="table">Table Mode</button><button class="btn sm' + (ui.sceneMode === 'edit' ? ' on' : '') + '" data-act="scenemode" data-v="edit">Edit</button></div><button class="btn primary sm" data-act="addscene">+ Scene</button></div></div>';
-    if (!S.scenes.length && !ui.editing.scenes) { v.innerHTML = head + emptyState('📜', 'No scenes yet', 'Add scenes in the order you plan to run them, with read-aloud text and private DM notes. Each scene can have different text depending on the killer.', '<button class="btn primary" data-act="addscene">+ Add Scene</button><button class="btn" data-act="gotoflow">Import from a flowchart</button>'); return; }
+    var head = '<div class="viewhead"><h2>Locations &amp; Read-Aloud</h2><div class="row"><div class="row" role="group" aria-label="Location view mode"><button class="btn sm' + (ui.sceneMode === 'table' ? ' on' : '') + '" data-act="scenemode" data-v="table">Table Mode</button><button class="btn sm' + (ui.sceneMode === 'edit' ? ' on' : '') + '" data-act="scenemode" data-v="edit">Edit</button></div><button class="btn primary sm" data-act="addscene">+ Location</button></div></div>';
+    if (!S.scenes.length && !ui.editing.scenes) { v.innerHTML = head + emptyState('📜', 'No locations yet', 'Add locations in the order you plan to run them, with read-aloud text and private DM notes. Each location can have different text depending on the killer.', '<button class="btn primary" data-act="addscene">+ Add Location</button><button class="btn" data-act="gotoflow">Import from a flowchart</button>'); return; }
     var idx = S.scenes.findIndex(function (s) { return s.id === ui.sel.scenes; });
     if (idx < 0) { idx = 0; ui.sel.scenes = S.scenes.length ? S.scenes[0].id : null; }
     var list = '<div class="list">' + S.scenes.map(function (s, i) {
       var r = MIH.resolveScene(s, kid());
-      return '<div class="row" style="flex-wrap:nowrap;gap:4px"><button class="listitem' + (s.id === ui.sel.scenes ? ' sel' : '') + '" data-act="selscene" data-id="' + esc(s.id) + '"><span class="muted small" style="min-width:22px">' + (i + 1) + '.</span><span class="li-main"><span class="title">' + esc(s.title || 'Untitled scene') + (r.readAloud.overridden || r.dmNotes.overridden ? ' <span class="badge override">variant</span>' : '') + '</span>' + (s.locationId ? '<span class="meta">📍 ' + esc(locName(s.locationId)) + '</span>' : '') + (s.variants && s.variants !== 'always' ? '<span class="meta">' + scopeBadge(s, false) + '</span>' : '') + '</span></button>' +
-        (ui.sceneMode === 'edit' ? '<span class="ord" style="display:flex;flex-direction:column;gap:2px"><button class="btn sm" data-act="sceneup" data-id="' + esc(s.id) + '" aria-label="Move scene up"' + (i === 0 ? ' disabled' : '') + '>▲</button><button class="btn sm" data-act="scenedown" data-id="' + esc(s.id) + '" aria-label="Move scene down"' + (i === S.scenes.length - 1 ? ' disabled' : '') + '>▼</button></span>' : '') + '</div>';
+      return '<div class="row" style="flex-wrap:nowrap;gap:4px"><button class="listitem' + (s.id === ui.sel.scenes ? ' sel' : '') + '" data-act="selscene" data-id="' + esc(s.id) + '"><span class="muted small" style="min-width:22px">' + (i + 1) + '.</span><span class="li-main"><span class="title">' + esc(s.title || 'Untitled location') + (r.readAloud.overridden || r.dmNotes.overridden ? ' <span class="badge override">variant</span>' : '') + '</span>' + (s.locationId ? '<span class="meta">📍 ' + esc(locName(s.locationId)) + '</span>' : '') + (s.variants && s.variants !== 'always' ? '<span class="meta">' + scopeBadge(s, false) + '</span>' : '') + '</span></button>' +
+        (ui.sceneMode === 'edit' ? '<span class="ord" style="display:flex;flex-direction:column;gap:2px"><button class="btn sm" data-act="sceneup" data-id="' + esc(s.id) + '" aria-label="Move location up"' + (i === 0 ? ' disabled' : '') + '>▲</button><button class="btn sm" data-act="scenedown" data-id="' + esc(s.id) + '" aria-label="Move location down"' + (i === S.scenes.length - 1 ? ' disabled' : '') + '>▼</button></span>' : '') + '</div>';
     }).join('') + '</div>';
     var detail = '';
     if (ui.editing.scenes && ui.draft) detail = sceneForm();
     else if (ui.sel.scenes) {
       var sc = MIH.byId(S.scenes, ui.sel.scenes);
       var r = MIH.resolveScene(sc, kid());
-      detail = '<div class="card stack' + (ui.sceneMode === 'table' ? ' tablemode' : '') + '"><div class="row between"><button class="btn sm backbtn" data-act="back" data-kind="scenes">‹ All Scenes</button><span class="muted small">Scene ' + (idx + 1) + ' of ' + S.scenes.length + '</span>' + (ui.sceneMode === 'edit' ? '<button class="btn sm" data-act="editscene">✎ Edit</button>' : '') + '</div>' +
-        '<h2 class="serif">' + esc(sc.title || 'Untitled scene') + '</h2>' + ((sc.locationId || (sc.variants && sc.variants !== 'always')) ? '<div class="meta">' + (sc.locationId ? '📍 ' + esc(locName(sc.locationId)) : '') + scopeBadge(sc, false) + '</div>' : '') +
+      detail = '<div class="card stack' + (ui.sceneMode === 'table' ? ' tablemode' : '') + '"><div class="row between"><button class="btn sm backbtn" data-act="back" data-kind="scenes">‹ All Locations</button><span class="muted small">Location ' + (idx + 1) + ' of ' + S.scenes.length + '</span>' + (ui.sceneMode === 'edit' ? '<button class="btn sm" data-act="editscene">✎ Edit</button>' : '') + '</div>' +
+        '<h2 class="serif">' + esc(sc.title || 'Untitled location') + '</h2>' + ((sc.locationId || (sc.variants && sc.variants !== 'always')) ? '<div class="meta">' + (sc.locationId ? '📍 ' + esc(locName(sc.locationId)) : '') + scopeBadge(sc, false) + '</div>' : '') +
         sceneFieldHtml('Read Aloud', r.readAloud, 'read') + sceneFieldHtml('DM Notes', r.dmNotes, 'dm') +
         '<div class="scenenav"><button class="btn" data-act="sceneprev"' + (idx <= 0 ? ' disabled' : '') + '>‹ Previous</button><button class="btn" data-act="scenenext"' + (idx >= S.scenes.length - 1 ? ' disabled' : '') + '>Next ›</button></div></div>';
-    } else detail = emptyState('📜', 'Nothing selected', 'Pick a scene.');
+    } else detail = emptyState('📜', 'Nothing selected', 'Pick a location.');
     v.innerHTML = head + mdShell('scenes', list, detail, ui.detail.scenes || S.scenes.length === 0);
   }
 
   function sceneForm() {
     var d = ui.draft;
     var isNew = !MIH.byId(S.scenes, d.id);
-    return '<div class="card form" id="sceneForm"><div class="row between"><button class="btn sm backbtn" data-act="cancelscene">‹ Cancel</button><h3>' + (isNew ? 'New Scene' : 'Edit ' + esc(d.title || 'Scene')) + '</h3></div>' +
+    return '<div class="card form" id="sceneForm"><div class="row between"><button class="btn sm backbtn" data-act="cancelscene">‹ Cancel</button><h3>' + (isNew ? 'New Location' : 'Edit ' + esc(d.title || 'Location')) + '</h3></div>' +
       editorContextBar('scene') +
-      '<fieldset><legend>' + (variantEditing() ? 'Scene (shared)' : 'Base scene (All Killers)') + '</legend><div class="stack">' +
+      '<fieldset><legend>' + (variantEditing() ? 'Location (shared)' : 'Base location (All Killers)') + '</legend><div class="stack">' +
       '<div class="fgrid two"><div class="field"><label for="sTitle">Title</label><input type="text" id="sTitle" data-d="title" value="' + esc(d.title) + '"></div>' +
-      '<div class="field"><label for="sLoc">Linked location</label><select id="sLoc" data-d="locationId">' + placeOptions(d.locationId, '— none —') + '</select></div></div>' +
+      '<div class="field"><label for="sLoc">Linked place</label><select id="sLoc" data-d="locationId">' + placeOptions(d.locationId, '— none —') + '</select></div></div>' +
       scopeControl(d.variants) +
       (variantEditing() ? '' : '<div class="field"><label for="sRead">Base read-aloud text</label><textarea id="sRead" data-d="readAloud" style="min-height:130px">' + esc(d.readAloud) + '</textarea></div>' +
       '<div class="field"><label for="sDm">Base DM notes</label><textarea id="sDm" data-d="dmNotes">' + esc(d.dmNotes) + '</textarea></div>') +
@@ -2206,7 +2207,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MIH;
      ===================================================================== */
   function renderData() {
     var v = $('#view-data');
-    var counts = S.townLocations.length + ' Town Locations · ' + S.locations.length + ' rooms · ' + S.clues.length + ' clues · ' + S.timeline.length + ' events · ' + S.scenes.length + ' scenes · ' + S.flowcharts.length + ' flowcharts';
+    var counts = S.townLocations.length + ' Town Locations · ' + S.locations.length + ' rooms · ' + S.clues.length + ' clues · ' + S.timeline.length + ' events · ' + S.scenes.length + ' locations (read-aloud) · ' + S.flowcharts.length + ' flowcharts';
     v.innerHTML = '<div class="viewhead"><h2>Data &amp; Backup</h2><span class="savehint">Auto-saves to this browser</span></div>' +
       '<p class="muted small">' + esc(counts) + '</p>' +
       '<div class="datagrid">' +
@@ -2461,7 +2462,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MIH;
         upsert(S.scenes, ns); save();
         ui.sel.scenes = ns.id; ui.editing.scenes = false; ui.draft = null; ui.detail.scenes = true; renderScenes(); toast('Saved'); break;
       }
-      case 'delscene': confirmBox('Delete scene?', 'This removes the scene.', 'Delete', true).then(function (ok) {
+      case 'delscene': confirmBox('Delete location?', 'This removes the location.', 'Delete', true).then(function (ok) {
         if (!ok) return;
         S.scenes = S.scenes.filter(function (x) { return x.id !== ui.draft.id; }); save();
         ui.editing.scenes = false; ui.draft = null; ui.sel.scenes = null; ui.detail.scenes = false; renderScenes();
