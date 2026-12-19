@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1c1815">
 <meta name="color-scheme" content="dark light">
-<title>Murder in Hasbron DM v1.4</title>
+<title>Murder in Hasbron DM v1.5</title>
 <style>
 
 :root{
@@ -357,6 +357,27 @@ textarea::placeholder{color:var(--faint);opacity:.8}
 .field .seg button:last-child{border-right:0}
 .field .seg button.on{background:var(--accent);color:var(--accent-ink)}
 @media (max-width:420px){.nav button{font-size:.62rem;padding:4px 0}.nav button .ic{font-size:1.1rem}}
+
+/* v1.5 Killer Profile & Notes */
+.kp-card{margin:0 0 14px;min-width:0;overflow-wrap:anywhere}
+.kp-card .viewhead{flex-wrap:wrap;gap:8px}
+.kp-card h3,.kp-name{overflow-wrap:anywhere;min-width:0}
+.kp-name{font-weight:700;font-size:1.05rem;margin:4px 0 6px}
+.kp-fields{display:grid;gap:8px;margin:6px 0 0}
+.kp-fields dt{font-size:.8rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.03em}
+.kp-fields dd{margin:2px 0 0}
+.kp-grid{display:grid;grid-template-columns:1fr;gap:8px;margin-top:8px}
+@media (min-width:640px){.kp-grid{grid-template-columns:1fr 1fr}}
+@media (min-width:1024px){.kp-grid{grid-template-columns:1fr 1fr 1fr}}
+.kp-item{display:flex;gap:6px;align-items:stretch;min-width:0}
+.kp-open{flex:1 1 auto;min-width:0;min-height:44px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;text-align:left;padding:8px 12px;border-radius:10px;border:1px solid var(--line2);background:var(--bg3);color:var(--text);cursor:pointer;overflow-wrap:anywhere}
+.kp-open:hover{border-color:var(--accent)}
+.kp-item .btn{flex:0 0 auto}
+.kp-edit textarea{width:100%;min-width:0}
+.vic-card{border-left:4px solid var(--blood,#a33)}
+.vic-card .layertoggle{flex-wrap:wrap}
+.vic-card .layertoggle button{white-space:normal;overflow-wrap:anywhere;min-width:0;max-width:100%}
+.vic-edit textarea{width:100%;min-width:0}
 </style>
 </head>
 <body>
@@ -388,7 +409,7 @@ textarea::placeholder{color:var(--faint);opacity:.8}
 </header>
 
 <nav class="nav" id="nav" aria-label="Main">
-  <div class="navbrand">🕯️ Murder in Hasbron<br><span class="tiny muted" style="font-family:sans-serif;font-weight:500">DM Tool <span class="appver">v1.4</span></span></div>
+  <div class="navbrand">🕯️ Murder in Hasbron<br><span class="tiny muted" style="font-family:sans-serif;font-weight:500">DM Tool <span class="appver">v1.5</span></span></div>
   <button data-tab="board"><span class="ic" aria-hidden="true">🕵️</span><span>Board</span></button>
   <button data-tab="scenes"><span class="ic" aria-hidden="true">📜</span><span>Locations</span></button>
   <button data-tab="npcs"><span class="ic" aria-hidden="true">🧑</span><span>NPCs</span></button>
@@ -426,28 +447,37 @@ var MIH = (function () {
   }
 
   // App version: bump here only.
-  var APP_VERSION = '1.4';
+  var APP_VERSION = '1.5';
   var VERSION_HISTORY = [
     { v: '1.0', text: 'First build of the DM tool.' },
     { v: '1.1', text: 'Added Town Locations with Rooms and selected-killer editing.' },
     { v: '1.2', text: 'Built in the six fixed killers and removed the Suspects section.' },
     { v: '1.3', text: 'Renamed the Scenes tab to Locations.' },
-    { v: '1.4', text: 'Removed the Places tab and unified everything into Locations with sub-locations; added NPCs and Encounters tabs that change with the selected killer.' }
+    { v: '1.4', text: 'Removed the Places tab and unified everything into Locations with sub-locations; added NPCs and Encounters tabs that change with the selected killer.' },
+    { v: '1.5', text: 'Updated the six killer profiles with their full character names. Added a Profile & Notes section for each killer and a Victim section for City Lord Fredrick Bodee (with per-killer variants) on the Board.' }
   ];
 
   // Permanent built-in killer list (never stored as user data).
   var FIXED_KILLERS = [
-    { id: 'plum', name: 'Mage Plum', role: 'Mage' },
-    { id: 'white', name: 'Paladin White', role: 'Paladin' },
-    { id: 'green', name: 'Druid Green', role: 'Druid' },
-    { id: 'mustard', name: 'Merchant Mustard', role: 'Merchant' },
-    { id: 'scarlet', name: 'Lady Scarlet', role: 'Lady' },
-    { id: 'peacock', name: 'Lady Peacock', role: 'Lady' }
+    { id: 'peacock', name: 'Lady Patrica (Peacock) Bodie', role: 'Lady', aliases: ['Lady Peacock', 'Peacock', 'Patrica', 'Patricia', 'Bodie'] },
+    { id: 'plum', name: 'Mage Instructor Patrick Plum', role: 'Mage', aliases: ['Mage Plum', 'Plum', 'Patrick'] },
+    { id: 'mustard', name: 'Merchant Mathew “Colonel” Mustard', role: 'Merchant', aliases: ['Merchant Mustard', 'Mustard', 'Mathew', 'Matthew', 'Colonel'] },
+    { id: 'white', name: 'Paladin Wilma White', role: 'Paladin', aliases: ['Paladin White', 'White', 'Wilma'] },
+    { id: 'green', name: 'Druid Gerald Green', role: 'Druid', aliases: ['Druid Green', 'Green', 'Gerald'] },
+    { id: 'scarlet', name: 'Ms. Samantha Scarlet', role: 'Ms.', aliases: ['Lady Scarlet', 'Scarlet', 'Samantha', 'Ms Scarlet'] }
   ];
   function fixedKillers() {
-    return FIXED_KILLERS.map(function (k) { return { id: k.id, name: k.name, role: k.role, canBeKiller: true, defaultLocationId: '', overrides: {} }; });
+    return FIXED_KILLERS.map(function (k) { return { id: k.id, name: k.name, role: k.role, aliases: k.aliases.slice(), canBeKiller: true, defaultLocationId: '', overrides: {} }; });
   }
   function isFixedKiller(id) { for (var i = 0; i < FIXED_KILLERS.length; i++) if (FIXED_KILLERS[i].id === id) return true; return false; }
+
+  var PROFILE_FIELDS = ['profile', 'motive', 'alibi', 'notes'];
+  function emptyProfile() { return { profile: '', motive: '', alibi: '', notes: '' }; }
+  function emptyKillerProfiles() { var o = {}; FIXED_KILLERS.forEach(function (k) { o[k.id] = emptyProfile(); }); return o; }
+
+  var VICTIM_NAME = 'City Lord Fredrick Bodee';
+  var VICTIM_FIELDS = ['details', 'cause', 'notes'];
+  function emptyVictim() { return { details: '', cause: '', notes: '', overrides: {} }; }
 
   function defaultState() {
     return {
@@ -461,6 +491,8 @@ var MIH = (function () {
       timeline: [],
       npcs: [],
       encounters: [],
+      killerProfiles: emptyKillerProfiles(),
+      victim: emptyVictim(),
       flowcharts: [],
       session: { activeKillerId: null, weapon: '', crimeScene: '' },
       settings: { theme: 'dark' }
@@ -634,7 +666,7 @@ var MIH = (function () {
     });
     s.townLocations.forEach(function (t) { if (t.variants !== 'always') t.variants = t.variants.filter(function (k) { return npcIds[k]; }); });
     s.locations.forEach(function (l) { if (l.variants !== 'always') l.variants = l.variants.filter(function (k) { return npcIds[k]; }); });
-    unifyLocations(s, raw, rawLocs, unifiedInput);
+    unifyLocations(s, raw, rawLocs, unifiedInput, idMap);
     // v1.4+: adventure NPCs & Encounters. Pre-v1.4 saves: an "npcs" array (if any) held suspects,
     // which were already folded into the fixed killers, so it is not reused as adventure NPCs.
     var advInput = raw.model === MODEL;
@@ -654,23 +686,46 @@ var MIH = (function () {
       n = obj(n);
       return { id: str(n.id) || uid('npc'), name: str(n.name), role: str(n.role), locationId: locIds2[str(n.locationId)] ? str(n.locationId) : '',
         traits: str(n.traits), info: str(n.info), secrets: str(n.secrets), status: str(n.status),
-        variants: cleanScope(n.variants), overrides: cleanAdvOvr(n.overrides, NPC2_OVR) };
+        variants: cleanScope(remapVariants(n.variants)), overrides: cleanAdvOvr(n.overrides, NPC2_OVR) };
     });
     s.encounters = (advInput ? arr(raw.encounters) : []).map(function (x) {
       x = obj(x);
       return { id: str(x.id) || uid('enc'), title: str(x.title), type: str(x.type), locationId: locIds2[str(x.locationId)] ? str(x.locationId) : '',
         trigger: str(x.trigger), creatures: str(x.creatures), tactics: str(x.tactics), outcome: str(x.outcome),
         playState: ['pending', 'active', 'resolved'].indexOf(x.playState) >= 0 ? x.playState : 'pending',
-        variants: cleanScope(x.variants), overrides: cleanAdvOvr(x.overrides, ENC_OVR) };
+        variants: cleanScope(remapVariants(x.variants)), overrides: cleanAdvOvr(x.overrides, ENC_OVR) };
+    });
+    // v1.5: per-killer Profile & Notes (prep, kept across session resets)
+    s.killerProfiles = emptyKillerProfiles();
+    var rawP = obj(raw.killerProfiles);
+    Object.keys(rawP).forEach(function (key) {
+      var fid = mapKid(key) || (isFixedKiller(key) ? key : null) || resolveKillerName(key, FIXED_KILLERS);
+      if (!fid) return;
+      var src = obj(rawP[key]), dst = s.killerProfiles[fid];
+      PROFILE_FIELDS.forEach(function (f) { var val = str(src[f]); if (val && !dst[f]) dst[f] = val; else if (val && dst[f] !== val) dst[f] = dst[f] + '\n\n' + val; });
+    });
+    // v1.5: Victim — City Lord Fredrick Bodee (name fixed), with per-killer overrides
+    s.victim = emptyVictim();
+    var rv = obj(raw.victim);
+    VICTIM_FIELDS.forEach(function (f) { s.victim[f] = str(rv[f]); });
+    var rvo = remapOverrides(rv.overrides);
+    Object.keys(rvo).forEach(function (kid2) {
+      if (!isFixedKiller(kid2)) return;
+      var o = obj(rvo[kid2]), c = {}, any = false;
+      VICTIM_FIELDS.forEach(function (f) { c[f] = str(o[f]); if (c[f].trim()) any = true; });
+      if (any) s.victim.overrides[kid2] = c;
     });
     return s;
   }
 
   /* ---------- v1.4 unified Locations model ---------- */
   function joinText(a, b) { a = str(a); b = str(b); if (!has(a)) return b; if (!has(b)) return a; return a.replace(/\s+$/, '') + '\n\n' + b; }
-  function unifyLocations(s, raw, rawLocs, unifiedInput) {
+  function unifyLocations(s, raw, rawLocs, unifiedInput, idMap) {
+    function mapKid(id) { id = str(id); return (idMap || {})[id] || null; }
     var out = [];
     var used = {};
+    function remapVarU(v) { if (v === 'always' || v == null) return 'always'; var o = []; arr(v).forEach(function (id) { var f = mapKid(id); if (f && o.indexOf(f) < 0) o.push(f); }); return o.length ? o : 'always'; }
+    function remapOvrU(raw) { var o = {}, src = obj(raw); Object.keys(src).forEach(function (kid) { var f = mapKid(kid); if (!f) return; if (!o[f]) o[f] = src[kid]; else { var m = {}, a1 = obj(o[f]), b1 = obj(src[kid]); Object.keys(a1).forEach(function (q) { m[q] = a1[q]; }); Object.keys(b1).forEach(function (q) { if (!has(m[q])) m[q] = b1[q]; }); o[f] = m; } }); return o; }
     function uniq(id, prefix) { if (!id || used[id]) id = uid(prefix); used[id] = true; return id; }
     function convOvr(src, map) {
       var o = {};
@@ -689,7 +744,7 @@ var MIH = (function () {
           id: uniq(str(l.id), 'loc'), name: str(l.name), parentId: str(l.parentId),
           description: str(l.description), readAloud: str(l.readAloud), dmNotes: str(l.dmNotes),
           exits: str(l.exits), hiddenEvidence: str(l.hiddenEvidence), notes: str(l.notes),
-          variants: remapVariantsLater(l.variants, s), overrides: cleanOverrides(l.overrides, PLACE_OVR)
+          variants: remapVarU(l.variants), overrides: cleanOverrides(remapOvrU(l.overrides), PLACE_OVR)
         });
       });
     } else {
@@ -1263,6 +1318,11 @@ var MIH = (function () {
     if (!c) return null;
     var i;
     for (i = 0; i < killers.length; i++) if (c === killers[i].id || c === normName(killers[i].name)) return killers[i].id;
+    var aliasHits = [];
+    for (i = 0; i < killers.length; i++) if ((killers[i].aliases || []).some(function (al) { return normName(al) === c; })) aliasHits.push(killers[i].id);
+    if (aliasHits.length === 1) return aliasHits[0];
+    if (aliasHits.length > 1) return null;
+    if (['lady', 'ms', 'mrs', 'miss', 'mister', 'mr', 'sir', 'lord'].indexOf(c) >= 0) return null; // bare titles are ambiguous
     function uniq(list) { var u = []; list.forEach(function (x) { if (u.indexOf(x) < 0) u.push(x); }); return u.length === 1 ? u[0] : null; }
     var hits = [];
     var cWords = c.split(' ');
@@ -1272,6 +1332,7 @@ var MIH = (function () {
       var surname = words[words.length - 1];
       if (cWords.indexOf(surname) >= 0) hits.push(killers[i].id);
       else if (words.some(function (w) { return w.length >= 3 && generic.indexOf(w) < 0 && cWords.indexOf(w) >= 0; })) hits.push(killers[i].id);
+      else if ((killers[i].aliases || []).some(function (al) { return normName(al).split(' ').some(function (w) { return w.length >= 3 && generic.indexOf(w) < 0 && cWords.indexOf(w) >= 0; }); })) hits.push(killers[i].id);
     }
     if (hits.length) return uniq(hits);
     hits = [];
@@ -1281,7 +1342,8 @@ var MIH = (function () {
       hits = [];
       for (i = 0; i < killers.length; i++) {
         var nm = normName(killers[i].name);
-        if (nm.indexOf(c) === 0 || c.indexOf(nm) === 0) hits.push(killers[i].id);
+        var names = [nm].concat((killers[i].aliases || []).map(normName));
+        if (names.some(function (x) { return x.indexOf(c) === 0 || c.indexOf(x) === 0; })) hits.push(killers[i].id);
       }
       if (hits.length) return uniq(hits);
     }
@@ -1457,7 +1519,7 @@ var MIH = (function () {
     resolveNpc: resolveNpc, resolveLocation: resolveLocation, resolveTown: resolveTown,
     roomsInTown: roomsInTown, standaloneRooms: standaloneRooms, findPlace: findPlace, placeLabel: placeLabel, placeMatches: placeMatches, placeGroups: placeGroups, childrenOf: childrenOf, ancestorsOf: ancestorsOf, descendantsOf: descendantsOf, treeOrder: treeOrder, wouldCycle: wouldCycle, MODEL: MODEL, resolveAdv: resolveAdv, advAvailable: advAvailable, advLocation: advLocation, NPC2_OVR: NPC2_OVR, ENC_OVR: ENC_OVR, placeAvailable: placeAvailable, defaultScopeFor: defaultScopeFor, TOWN_OVR: TOWN_OVR, resolveClue: resolveClue,
     resolveTimeline: resolveTimeline, resolveScene: resolveScene, appliesTo: appliesTo,
-    killerCandidates: killerCandidates, resetPlayState: resetPlayState,
+    killerCandidates: killerCandidates, resetPlayState: resetPlayState, PROFILE_FIELDS: PROFILE_FIELDS, emptyKillerProfiles: emptyKillerProfiles, VICTIM_NAME: VICTIM_NAME, VICTIM_FIELDS: VICTIM_FIELDS, emptyVictim: emptyVictim,
     parseFlowchart: parseFlowchart, effectiveNodeKillers: effectiveNodeKillers, classifyFlow: classifyFlow, layoutFlow: layoutFlow,
     APP_VERSION: APP_VERSION, VERSION_HISTORY: VERSION_HISTORY, killerNameMatches: killerNameMatches, resolveKillerName: resolveKillerName, FIXED_KILLERS: FIXED_KILLERS, fixedKillers: fixedKillers, extractKillers: extractKillers, wrapText: wrapText,
     NPC_OVR: NPC_OVR, LOC_OVR: LOC_OVR
@@ -1628,6 +1690,67 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MIH;
       '<div class="meta">' + badges.join(' ') + '</div></div></article>';
   }
 
+  var KP_FIELDS = [['profile', 'Profile / Traits', 'Appearance, personality, background'], ['motive', 'Motive & Method', 'Their motive and method when they are the killer'], ['alibi', 'Alibi / Cover Story', 'What they claim happened'], ['notes', 'Notes', 'Freeform DM notes']];
+  function kp(id) { if (!S.killerProfiles) S.killerProfiles = MIH.emptyKillerProfiles(); if (!S.killerProfiles[id]) S.killerProfiles[id] = { profile: '', motive: '', alibi: '', notes: '' }; return S.killerProfiles[id]; }
+  function kpHas(id) { var p = kp(id); return KP_FIELDS.some(function (f) { return String(p[f[0]] || '').trim(); }); }
+  var VIC_FIELDS = [['details', 'Character Details / Profile', 'Background, role, relationships, personality'], ['cause', 'Cause of Death / Body & Crime Scene Details', 'How they died, the body, the crime scene'], ['notes', 'Notes', 'Freeform DM notes']];
+  function vic() { if (!S.victim) S.victim = MIH.emptyVictim(); if (!S.victim.overrides) S.victim.overrides = {}; return S.victim; }
+  function victimHtml() {
+    var k = kid(), V = vic(), h;
+    if (ui.vicEdit) {
+      var d = ui.vicDraft, ve = !!k && ui.vicLayer !== 'base';
+      h = '<div class="card kp-card vic-card vic-edit" id="vicEditor"><div class="viewhead"><h3>✎ Edit Victim: ' + esc(MIH.VICTIM_NAME) + '</h3></div><form id="vicForm" class="stack" onsubmit="return false">';
+      if (k) h += '<div class="ctxbar' + (ve ? '' : ' base') + '"><div class="small">' + (ve ? '🔪 Editing <b>' + esc(npcName(k)) + '’s variant</b> — leave a field blank to keep the Base value.' : 'Editing <b>Base (All Killers)</b> victim details.') + '</div><div class="seg layertoggle" role="group" aria-label="Victim editing layer"><button type="button" data-act="viclayer" data-v="variant" class="' + (ve ? 'on' : '') + '" aria-pressed="' + ve + '">🔪 ' + esc(npcName(k)) + '’s Variant</button><button type="button" data-act="viclayer" data-v="base" class="' + (!ve ? 'on' : '') + '" aria-pressed="' + (!ve) + '">Base (All Killers)</button></div></div>';
+      var o = ve ? ((d.overrides && d.overrides[k]) || {}) : null;
+      h += VIC_FIELDS.map(function (f) {
+        var val = ve ? (o[f[0]] || '') : (d[f[0]] || '');
+        var ph = ve ? (String(d[f[0]] || '').trim() ? 'Base: ' + d[f[0]] : 'Base: (empty)') : f[2];
+        return '<div class="field"><label for="vic_' + f[0] + '">' + f[1] + (ve ? ' (variant)' : '') + '</label><textarea id="vic_' + f[0] + '" data-vic="' + f[0] + '" placeholder="' + esc(ph) + '">' + esc(val) + '</textarea></div>';
+      }).join('');
+      h += '<div class="row end"><button type="button" class="btn" data-act="viccancel">Cancel</button><button type="button" class="btn primary" data-act="vicsave">💾 Save Victim</button></div></form></div>';
+      return h;
+    }
+    var ov = k ? (V.overrides[k] || {}) : {};
+    h = '<div class="card kp-card vic-card" id="vicCard"><div class="viewhead"><h3>🕯️ Victim</h3><button class="btn sm primary" data-act="vicedit">✎ Edit Victim</button></div><div class="kp-name">' + esc(MIH.VICTIM_NAME) + '</div>';
+    var any = false;
+    h += '<dl class="kp-fields">' + VIC_FIELDS.map(function (f) {
+      var o2 = String(ov[f[0]] || '').trim(), b = String(V[f[0]] || '').trim();
+      if (!o2 && !b) return '';
+      any = true;
+      return '<div><dt>' + f[1] + (o2 ? ' <span class="badge killer">🔪 ' + esc(npcName(k)) + ' variant</span>' : '') + '</dt><dd class="pre">' + esc(o2 ? ov[f[0]] : V[f[0]]) + '</dd></div>';
+    }).join('') + '</dl>';
+    if (!any) h += '<p class="muted small">No victim details yet. Tap Edit Victim to add character details, cause of death / crime scene details and DM notes.</p>';
+    return h + '</div>';
+  }
+  function kpBoardHtml() {
+    var k = kid(), h = '';
+    if (ui.kpEdit && !S.suspects.some(function (x) { return x.id === ui.kpEdit; })) ui.kpEdit = null;
+    if (ui.kpEdit) {
+      var e = ui.kpEdit, p = kp(e);
+      h = '<div class="card kp-card kp-edit" id="kpEditor"><div class="viewhead"><h3>✎ Edit Profile & Notes: ' + esc(npcName(e)) + '</h3></div><form id="kpForm" class="stack" data-id="' + esc(e) + '" onsubmit="return false">' +
+        KP_FIELDS.map(function (f) { return '<div class="field"><label for="kp_' + f[0] + '">' + f[1] + '</label><textarea id="kp_' + f[0] + '" data-kp="' + f[0] + '" placeholder="' + esc(f[2]) + '">' + esc(p[f[0]]) + '</textarea></div>'; }).join('') +
+        '<div class="row end"><button type="button" class="btn" data-act="kpcancel">Cancel</button><button type="button" class="btn primary" data-act="kpsave">💾 Save Profile</button></div></form></div>';
+      return h;
+    }
+    if (ui.kpView && !k && S.suspects.some(function (x) { return x.id === ui.kpView; })) {
+      var vk = ui.kpView, p3 = kp(vk);
+      h = '<div class="card kp-card" id="kpCard"><div class="viewhead"><button class="btn sm" data-act="kpback">‹ All profiles</button><button class="btn sm primary" data-act="kpedit" data-id="' + esc(vk) + '">✎ Edit Profile</button></div><h3>🔪 Killer Profile & Notes</h3><div class="kp-name">' + esc(npcName(vk)) + '</div>';
+      if (kpHas(vk)) h += '<dl class="kp-fields">' + KP_FIELDS.map(function (f) { return String(p3[f[0]] || '').trim() ? '<div><dt>' + f[1] + '</dt><dd class="pre">' + esc(p3[f[0]]) + '</dd></div>' : ''; }).join('') + '</dl>';
+      else h += '<p class="muted small">No profile or notes yet for this killer. Tap Edit Profile to add traits, motive & method, alibi and DM notes.</p>';
+      return h + '<div class="row"><button class="btn sm" data-act="kpvariant" data-id="' + esc(vk) + '">▶ Run this killer’s variant</button></div></div>';
+    }
+    if (k) {
+      var p2 = kp(k);
+      h = '<div class="card kp-card" id="kpCard"><div class="viewhead"><h3>🔪 Killer Profile & Notes</h3><button class="btn sm primary" data-act="kpedit" data-id="' + esc(k) + '">✎ Edit Profile</button></div><div class="kp-name">' + esc(npcName(k)) + '</div>';
+      if (kpHas(k)) h += '<dl class="kp-fields">' + KP_FIELDS.map(function (f) { return String(p2[f[0]] || '').trim() ? '<div><dt>' + f[1] + '</dt><dd class="pre">' + esc(p2[f[0]]) + '</dd></div>' : ''; }).join('') + '</dl>';
+      else h += '<p class="muted small">No profile or notes yet for this killer. Tap Edit Profile to add traits, motive & method, alibi and DM notes.</p>';
+      return h + '</div>';
+    }
+    h = '<div class="card kp-card" id="kpList"><div class="viewhead"><h3>🔪 Killer Profiles</h3><span class="tiny muted">Base (All)</span></div><p class="small muted">Tap a killer to view or edit their profile & notes.</p><div class="kp-grid">' +
+      S.suspects.map(function (x) { return '<div class="kp-item"><button class="kp-open" data-act="kpview" data-id="' + esc(x.id) + '"><span class="kp-name">' + esc(x.name) + '</span><span class="tiny muted">' + (kpHas(x.id) ? '📝 Profile saved' : 'No profile yet') + '</span></button><button class="btn sm" data-act="kpvariant" data-id="' + esc(x.id) + '" aria-label="Run variant for ' + esc(x.name) + '">▶ Variant</button></div>'; }).join('') +
+      '</div></div>';
+    return h;
+  }
   function renderBoard() {
     var v = $('#view-board');
     var k = kid();
@@ -1635,8 +1758,10 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MIH;
     if (!S.clues.length && !S.timeline.length) {
       html += emptyState('🕵️', 'Your mystery board is empty', 'Add your clues and timeline events, then choose the killer at the top to run that variant of the adventure.',
         '<button class="btn primary" data-act="addclue">+ Add Clue</button><button class="btn" data-act="addevent">+ Add Event</button>');
-      v.innerHTML = html; return;
+      v.innerHTML = victimHtml() + kpBoardHtml() + html; return;
     }
+    
+    html += victimHtml() + kpBoardHtml();
     html += '<div class="boardcols">';
     // Clues
     var f = ui.clueFilter;
@@ -2525,6 +2650,15 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MIH;
   /* =====================================================================
      Actions
      ===================================================================== */
+  function vicCollect() {
+    var d = ui.vicDraft; if (!d || !$('#vicForm')) return;
+    var k = kid(), ve = !!k && ui.vicLayer !== 'base';
+    $all('#vicForm [data-vic]').forEach(function (t) {
+      var f = t.getAttribute('data-vic');
+      if (ve) { d.overrides = d.overrides || {}; d.overrides[k] = d.overrides[k] || {}; d.overrides[k][f] = t.value; }
+      else d[f] = t.value;
+    });
+  }
   function clone(x) { return JSON.parse(JSON.stringify(x)); }
   function currentEditorRoot() {
     var h = $('#boardEditorHolder');
@@ -2604,6 +2738,33 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MIH;
 
     switch (act) {
       /* board */
+      case 'vicedit': ui.vicEdit = true; ui.vicDraft = clone(vic()); ui.vicLayer = kid() ? 'variant' : 'base'; renderBoard(); setTimeout(function () { var f = $('#vic_details'); if (f) { try { f.scrollIntoView({ block: 'center' }); } catch (e) {} } }, 30); break;
+      case 'viclayer': {
+        if (!ui.vicDraft) break;
+        vicCollect();
+        ui.vicLayer = b.getAttribute('data-v'); renderBoard(); break;
+      }
+      case 'viccancel': ui.vicEdit = false; ui.vicDraft = null; renderBoard(); break;
+      case 'vicsave': {
+        if (!ui.vicDraft) break;
+        vicCollect();
+        var dd = ui.vicDraft, VV = vic();
+        ['details', 'cause', 'notes'].forEach(function (f) { VV[f] = dd[f] || ''; });
+        VV.overrides = {};
+        Object.keys(dd.overrides || {}).forEach(function (kk) { var o = dd.overrides[kk] || {}, c = {}, any = false; ['details', 'cause', 'notes'].forEach(function (f) { c[f] = o[f] || ''; if (String(c[f]).trim()) any = true; }); if (any) VV.overrides[kk] = c; });
+        ui.vicEdit = false; ui.vicDraft = null; save(); renderBoard(); toast('Victim details saved'); break;
+      }
+      case 'kpedit': ui.kpEdit = id; ui.kpReturn = ui.kpView || null; renderBoard(); setTimeout(function () { var f = $('#kp_profile'); if (f) { f.focus(); try { f.scrollIntoView({ block: 'center' }); } catch (e) {} } }, 30); break;
+      case 'kpview': ui.kpView = id; ui.kpEdit = null; renderBoard(); break;
+      case 'kpback': ui.kpView = null; ui.kpEdit = null; renderBoard(); break;
+      case 'kpvariant': ui.kpView = null; ui.kpEdit = null; setKiller(id); break;
+      case 'kpcancel': ui.kpEdit = null; renderBoard(); break;
+      case 'kpsave': {
+        var kf = $('#kpForm'); if (!kf) break;
+        var kk = kf.getAttribute('data-id'); var rec = kp(kk);
+        $all('#kpForm [data-kp]').forEach(function (t) { rec[t.getAttribute('data-kp')] = t.value; });
+        ui.kpEdit = null; save(); renderBoard(); toast('Profile saved for ' + npcName(kk)); break;
+      }
       case 'cluefound': { var c = MIH.byId(S.clues, id); if (c) { c.found = !c.found; save(); renderBoard(); restoreEditor(h); } break; }
       case 'cluestatus': ui.clueFilter.status = b.getAttribute('data-v'); renderBoard(); restoreEditor(h); break;
       case 'addclue': openBoardEditor('clue', null); break;
