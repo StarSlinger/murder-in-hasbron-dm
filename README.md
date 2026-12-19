@@ -1,10 +1,10 @@
 # Murder in Hasbron DM Tool
 
-This repository hosts the Murder in Hasbron DM Tool (currently v1.7) on GitHub Pages.
+This repository hosts the Murder in Hasbron DM Tool (currently v1.8) on GitHub Pages.
 
-v1.7 adds a collapsible 🌍 World & Setting card at the top of the Board, shown no matter which killer is selected. It has a Larger World / Setting Overview, filled in with notes on the City of Hasbron, the Empire, and City Lord succession, and an Additional World Notes field for your own details. Existing saves get the overview automatically on refresh if that field is blank, and nothing you already wrote is overwritten.
+v1.8 splits each character's profile into three sections: Base (Always), 🔪 Is the Killer, and 🕵️ Not the Killer (Suspect). When a killer is selected, the Board shows that character as 🔪 The Killer with their Base and Is the Killer profile, and lists the other five under 🕵️ Suspects (Not the Killer) with their Base and Suspect profiles. Switching the active killer swaps the cards automatically. On Base (All), all six characters are listed under Suspect & Killer Profiles with indicators for which sections have notes. The profile editor has a tab for each of the three sections. Profiles saved in v1.5–v1.7 are migrated automatically with no data loss.
 
-v1.6 added the common narrative notes (City Lord Manor, Lord Bodee’s Study, Boran’s Folly, timeline, clues, profiles, and Manor Guards) with automatic non-destructive sync. v1.5 updated the six killer profiles with their full character names, and added a Profile & Notes section for each killer and a Victim section for City Lord Fredrick Bodee (with per-killer variants) on the Board. Backups from v1.0–v1.6 are migrated automatically.
+v1.7 added a World & Setting section on the Board. v1.6 added the common narrative notes with automatic non-destructive sync. Backups from v1.0–v1.7 are migrated automatically.
 
 Live app: https://starslinger.github.io/murder-in-hasbron-dm/
 
