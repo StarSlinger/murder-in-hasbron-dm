@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1c1815">
 <meta name="color-scheme" content="dark light">
-<title>Murder in Hasbron DM v1.11</title>
+<title>Murder in Hasbron DM v1.12</title>
 <style>
 
 :root{
@@ -441,7 +441,7 @@ details.session > summary{min-height:44px;display:flex;align-items:center;gap:6p
 </header>
 
 <nav class="nav" id="nav" aria-label="Main">
-  <div class="navbrand">🕯️ Murder in Hasbron<br><span class="tiny muted" style="font-family:sans-serif;font-weight:500">DM Tool <span class="appver">v1.11</span></span></div>
+  <div class="navbrand">🕯️ Murder in Hasbron<br><span class="tiny muted" style="font-family:sans-serif;font-weight:500">DM Tool <span class="appver">v1.12</span></span></div>
   <button data-tab="board"><span class="ic" aria-hidden="true">🕵️</span><span>Board</span></button>
   <button data-tab="scenes"><span class="ic" aria-hidden="true">📜</span><span>Locations</span></button>
   <button data-tab="npcs"><span class="ic" aria-hidden="true">🧑</span><span>NPCs</span></button>
@@ -479,7 +479,7 @@ var MIH = (function () {
   }
 
   // App version: bump here only.
-  var APP_VERSION = '1.11';
+  var APP_VERSION = '1.12';
   var VERSION_HISTORY = [
     { v: '1.0', text: 'First build of the DM tool.' },
     { v: '1.1', text: 'Added Town Locations with Rooms and selected-killer editing.' },
@@ -492,7 +492,8 @@ var MIH = (function () {
     { v: '1.8', text: 'Split each character profile into Base, Is the Killer, and Not the Killer (Suspect) profiles that automatically switch on the Board based on the active killer.' },
     { v: '1.9', text: 'Added a dedicated Boran’s Folly section on the Board with Overview, History, Dark Secret, and per-killer whereabouts/notes.' },
     { v: '1.10', text: 'Added Plum-as-killer details: body found with fatal burn wounds, the traces-of-magic clue, and the close-range magic missile secret. Added the stained glass window in Lord Bodee’s Study, which is an illusion when Plum is the killer, with the glass shards and touching-the-window clues.' },
-    { v: '1.11', text: 'Added the Alley Behind the Manor and the Sewer, with Plum-only clues: stained glass shards under the study windows in the alley, footprints in the alley (one human, one animal), and animal prints leading into the sewer.' }
+    { v: '1.11', text: 'Added the Alley Behind the Manor and the Sewer, with Plum-only clues: stained glass shards under the study windows in the alley, footprints in the alley (one human, one animal), and animal prints leading into the sewer.' },
+    { v: '1.12', text: 'Added that Mage Instructor Patrick Plum is a professor of arcane arts at the Mage School, and added the Mage School (a compound of towers in the city) with Plum’s Office, Plum’s Lab, and Plum’s Quarters.' }
   ];
 
   // Permanent built-in killer list (never stored as user data).
@@ -552,7 +553,7 @@ var MIH = (function () {
 
 
   /* ---------- v1.6 baseline common-narrative content (non-destructive sync) ---------- */
-  var CONTENT_VERSION = 5;
+  var CONTENT_VERSION = 6;
   var BASELINE_CONTENT = {
     victim: {
       details: 'City Lord of Hasbron. Held a party the night before for the six possible killers—all city socialites and colleagues or friends—to celebrate winning a personal game where he challenged his peers to acquire the large red gemstone “Boran’s Folly” first.',
@@ -572,7 +573,11 @@ var MIH = (function () {
       { id: 'base-loc-manor', name: 'City Lord Manor', parentId: '', description: 'Home of City Lord Fredrick Bodee and Lady Patrica (Peacock) Bodie. Site of the party celebrating Lord Bodee winning the personal game to acquire “Boran’s Folly.” All guests seemingly left after midnight, except Lady Patrica (Peacock) Bodie, who lives here.' },
       { id: 'base-loc-study', name: 'Lord Bodee’s Study', parentId: 'base-loc-manor', description: 'Crime scene. Around 2:00 AM, manor guards heard a noise here; inside, City Lord Fredrick Bodee was found murdered and “Boran’s Folly” was missing.' },
       { id: 'base-loc-alley', name: 'Alley Behind the Manor', parentId: '', description: '' },
-      { id: 'base-loc-sewer', name: 'Sewer', parentId: '', description: '' }
+      { id: 'base-loc-sewer', name: 'Sewer', parentId: '', description: '' },
+      { id: 'base-loc-mage-school', name: 'Mage School', parentId: '', description: 'A compound of towers in the city.' },
+      { id: 'base-loc-plum-office', name: 'Plum’s Office', parentId: 'base-loc-mage-school', description: '' },
+      { id: 'base-loc-plum-lab', name: 'Plum’s Lab', parentId: 'base-loc-mage-school', description: '' },
+      { id: 'base-loc-plum-quarters', name: 'Plum’s Quarters', parentId: 'base-loc-mage-school', description: '' }
     ],
     timeline: [
       { id: 'base-evt-party', time: 'Night before (Party)', title: 'Lord Bodee hosts a party at City Lord Manor for the six possible killers (all city socialites and colleagues or friends) to celebrate winning his personal game to acquire “Boran’s Folly” first.' },
@@ -607,6 +612,15 @@ var MIH = (function () {
       if (!state.killerProfiles[kid] || !isNestedProfile(state.killerProfiles[kid])) state.killerProfiles[kid] = toNestedProfile(state.killerProfiles[kid]);
       if (B.killerProfiles[kid].profile) fill(state.killerProfiles[kid].base, 'profile', B.killerProfiles[kid].profile);
     });
+    // v1.12: Plum is a professor at the Mage School — append to Plum's Base profile if not already present
+    (function () {
+      if (!state.killerProfiles.plum || !isNestedProfile(state.killerProfiles.plum)) state.killerProfiles.plum = toNestedProfile(state.killerProfiles.plum);
+      var bp = state.killerProfiles.plum.base;
+      if (String(bp.profile || '').indexOf(PLUM_PROFESSOR) < 0) {
+        bp.profile = blank(bp.profile) ? PLUM_PROFESSOR : String(bp.profile).replace(/\s+$/, '') + ' ' + PLUM_PROFESSOR;
+        filled++;
+      }
+    })();
     if (!state.session) state.session = { activeKillerId: null, weapon: '', crimeScene: '' };
     fill(state.session, 'crimeScene', B.crimeScene);
     function addMissing(listName, items, make) {
@@ -680,6 +694,8 @@ var MIH = (function () {
 
   var STUDY_WINDOW_BASE = 'A large stained glass window is in the back of the study.';
   var STUDY_WINDOW_PLUM = 'With Plum as the killer, the large stained glass window is an illusion.';
+
+  var PLUM_PROFESSOR = 'Mage Instructor Patrick Plum is a professor of arcane arts in the Mage School, a compound of towers in the city. He has an office, lab, and quarters there.';
 
   function defaultState() {
     return {
@@ -3366,7 +3382,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MIH;
     setTab('board');
     renderTop();
     save();
-    if (baselineNotice) setTimeout(function () { toast('Updated with v1.11 adventure notes'); }, 300);
+    if (baselineNotice) setTimeout(function () { toast('Updated with v1.12 adventure notes'); }, 300);
     // keep sticky offsets in sync with top bar height
     var tb = $('#topbar');
     function setH() { document.documentElement.style.setProperty('--top-h', tb.offsetHeight + 'px'); }
