@@ -1,10 +1,10 @@
 # Murder in Hasbron DM Tool
 
-This repository hosts the Murder in Hasbron DM Tool (currently v1.9) on GitHub Pages.
+This repository hosts the Murder in Hasbron DM Tool (currently v1.10) on GitHub Pages.
 
-v1.9 adds a dedicated, collapsible 💎 Boran’s Folly card on the Board, between World & Setting and the Victim. It has Overview / Description (pre-filled with a short summary of the gem from the common narrative), History, Dark Secret, and Whereabouts & DM Notes. History and Dark Secret start empty for your own notes. The editor has a 🔪 [Killer]'s Variant tab beside Base (All Killers), so details can change with the active killer. Existing saves get the overview automatically on refresh if that field is blank, without overwriting anything you wrote.
+v1.10 adds details for when Mage Instructor Patrick Plum is the killer: the Victim's Plum variant says Mr Bodee is found on the floor of his study with fatal burn wounds on his chest; three Plum-only clues in Lord Bodee's Study (Traces of Magic on the Wounds, with the secret that the wounds were caused by a close range magic missle spell, plus Small Glass Shards on the Floor and Touching the Stained Glass Window); and the secret in Plum's Is the Killer DM notes. Lord Bodee's Study now notes a large stained glass window in the back, which is an illusion when Plum is the killer. Existing saves get these automatically on refresh without overwriting anything you wrote.
 
-v1.8 split each character's profile into Base (Always), Is the Killer, and Not the Killer (Suspect) sections that switch on the Board based on the active killer. v1.7 added a World & Setting section. v1.6 added the common narrative notes with automatic non-destructive sync. Backups from v1.0–v1.8 are migrated automatically.
+v1.9 added a dedicated Boran's Folly section. v1.8 split each character's profile into Base, Is the Killer, and Not the Killer (Suspect) sections. Backups from v1.0–v1.9 are migrated automatically.
 
 Live app: https://starslinger.github.io/murder-in-hasbron-dm/
 
