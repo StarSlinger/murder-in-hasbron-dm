@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1c1815">
 <meta name="color-scheme" content="dark light">
-<title>Murder in Hasbron DM v1.14</title>
+<title>Murder in Hasbron DM v1.15</title>
 <style>
 
 :root{
@@ -410,6 +410,11 @@ details.session > summary{min-height:44px;display:flex;align-items:center;gap:6p
 .gem-card .layertoggle button{white-space:normal;overflow-wrap:anywhere;min-width:0;max-width:100%}
 .gem-edit textarea{width:100%;min-width:0}
 .gem-card .pre{overflow-wrap:anywhere}
+.fc-card .fc-item{min-width:0}
+.fc-card .fc-name{font-weight:700;margin:4px 0 6px}
+.fc-card textarea.fc-text{width:100%;min-height:120px;box-sizing:border-box}
+.fc-card .fc-status{min-height:1em;text-align:right}
+.fc-card .stack{gap:14px}
 </style>
 </head>
 <body>
@@ -441,7 +446,7 @@ details.session > summary{min-height:44px;display:flex;align-items:center;gap:6p
 </header>
 
 <nav class="nav" id="nav" aria-label="Main">
-  <div class="navbrand">🕯️ Murder in Hasbron<br><span class="tiny muted" style="font-family:sans-serif;font-weight:500">DM Tool <span class="appver">v1.14</span></span></div>
+  <div class="navbrand">🕯️ Murder in Hasbron<br><span class="tiny muted" style="font-family:sans-serif;font-weight:500">DM Tool <span class="appver">v1.15</span></span></div>
   <button data-tab="board"><span class="ic" aria-hidden="true">🕵️</span><span>Board</span></button>
   <button data-tab="scenes"><span class="ic" aria-hidden="true">📜</span><span>Locations</span></button>
   <button data-tab="npcs"><span class="ic" aria-hidden="true">🧑</span><span>NPCs</span></button>
@@ -479,7 +484,7 @@ var MIH = (function () {
   }
 
   // App version: bump here only.
-  var APP_VERSION = '1.14';
+  var APP_VERSION = '1.15';
   var VERSION_HISTORY = [
     { v: '1.0', text: 'First build of the DM tool.' },
     { v: '1.1', text: 'Added Town Locations with Rooms and selected-killer editing.' },
@@ -495,7 +500,8 @@ var MIH = (function () {
     { v: '1.11', text: 'Added the Alley Behind the Manor and the Sewer, with Plum-only clues: stained glass shards under the study windows in the alley, footprints in the alley (one human, one animal), and animal prints leading into the sewer.' },
     { v: '1.12', text: 'Added that Mage Instructor Patrick Plum is a professor of arcane arts at the Mage School, and added the Mage School (a compound of towers in the city) with Plum’s Office, Plum’s Lab, and Plum’s Quarters.' },
     { v: '1.13', text: 'Added a Motive field to the Base (Always) profile of every character, with Plum’s motive: a wizard deeply jealous of those with innate magical abilities or sorcerers.' },
-    { v: '1.14', text: 'Added two common-narrative timeline events for every killer: visitors arriving around 8:00 PM, and Bodee’s private meetings in his office after dinner around 10:00 PM until the party ends at 12:00 AM.' }
+    { v: '1.14', text: 'Added two common-narrative timeline events for every killer: visitors arriving around 8:00 PM, and Bodee’s private meetings in his office after dinner around 10:00 PM until the party ends at 12:00 AM.' },
+    { v: '1.15', text: 'Added a Final Confrontation section for each killer, with one Boss Fight Details text area per killer. When a killer is selected it shows that killer’s details; on Base (All) it shows all six. Added a note to World & Setting notes: the main roleplaying system for this is assumed to be DnD 5.5.' }
   ];
 
   // Permanent built-in killer list (never stored as user data).
@@ -555,7 +561,7 @@ var MIH = (function () {
 
 
   /* ---------- v1.6 baseline common-narrative content (non-destructive sync) ---------- */
-  var CONTENT_VERSION = 9;
+  var CONTENT_VERSION = 10;
   var BASELINE_CONTENT = {
     victim: {
       details: 'City Lord of Hasbron. Held a party the night before for the six possible killers—all city socialites and colleagues or friends—to celebrate winning a personal game where he challenged his peers to acquire the large red gemstone “Boran’s Folly” first.',
@@ -684,6 +690,14 @@ var MIH = (function () {
     // v1.7 (content 2): World & Setting overview, only if blank
     if (!state.world) state.world = emptyWorld();
     fill(state.world, 'overview', WORLD_OVERVIEW);
+    // v1.15 (content 10): roleplaying system note in World & Setting notes — fill if blank, append only if missing
+    (function () {
+      var wn = state.world.notes;
+      if (String(wn || '').indexOf(WORLD_SYSTEM_NOTE) < 0) {
+        state.world.notes = blank(wn) ? WORLD_SYSTEM_NOTE : String(wn).replace(/\s+$/, '') + '\n' + WORLD_SYSTEM_NOTE;
+        filled++;
+      }
+    })();
     // v1.9 (content 3): Boran’s Folly overview, only if blank
     if (!state.gem) state.gem = emptyGem();
     fill(state.gem, 'overview', GEM_OVERVIEW);
@@ -721,6 +735,8 @@ var MIH = (function () {
   function emptyWorld() { return { overview: '', notes: '' }; }
   var WORLD_OVERVIEW = 'The City of Hasbron is a large city-state in a high-fantasy world. It is part of a larger empire referred to as “the Empire.” The City Lord is appointed by the Kingdom’s ruler to run the city as part of the kingdom. The City Lord has the power to appoint successors, and many make the position hereditary. Only the Kingdom’s ruler can override this.';
 
+  var WORLD_SYSTEM_NOTE = 'The main roleplaying system for this is assumed to be DnD 5.5.';
+
   var GEM_FIELDS = ['overview', 'history', 'darkSecret', 'notes'];
   function emptyGem() { return { overview: '', history: '', darkSecret: '', notes: '', overrides: {} }; }
   var GEM_OVERVIEW = 'A large red gemstone that City Lord Fredrick Bodee won in his personal game with his peers and that went missing from his study the night he was murdered.';
@@ -735,6 +751,9 @@ var MIH = (function () {
 
   var PLUM_BASE_MOTIVE_OLD = 'Plum is a wizard but is deeply jealous of those with innate magical abilities or sorcerers. He has dedicated his studies to allow wizard to recite the ability of sorcerers to do meta magic.';
   var PLUM_BASE_MOTIVE = 'Plum is a wizard but is deeply jealous of those with innate magical abilities or sorcerers. He has dedicated his studies to allow wizard to replicate the ability of sorcerers to do meta magic.';
+
+  // v1.15: Final Confrontation (boss fight details), one text per fixed killer
+  function emptyFinalConfrontations() { var o = {}; FIXED_KILLERS.forEach(function (k) { o[k.id] = ''; }); return o; }
 
   function defaultState() {
     return {
@@ -752,6 +771,7 @@ var MIH = (function () {
       victim: emptyVictim(),
       world: emptyWorld(),
       gem: emptyGem(),
+      finalConfrontations: emptyFinalConfrontations(),
       flowcharts: [],
       session: { activeKillerId: null, weapon: '', crimeScene: '' },
       settings: { theme: 'dark' },
@@ -991,6 +1011,10 @@ var MIH = (function () {
       VICTIM_FIELDS.forEach(function (f) { c[f] = str(o[f]); if (c[f].trim()) any = true; });
       if (any) s.victim.overrides[kid2] = c;
     });
+    // v1.15: Final Confrontation per killer (missing in older saves -> empty)
+    s.finalConfrontations = emptyFinalConfrontations();
+    var rfc = obj(raw.finalConfrontations);
+    FIXED_KILLERS.forEach(function (fk) { s.finalConfrontations[fk.id] = str(rfc[fk.id]); });
     return s;
   }
 
@@ -1791,6 +1815,7 @@ var MIH = (function () {
   }
 
   return {
+    emptyFinalConfrontations: emptyFinalConfrontations,
     VERSION: VERSION, uid: uid, defaultState: defaultState, normalize: normalize, byId: byId,
     resolveNpc: resolveNpc, resolveLocation: resolveLocation, resolveTown: resolveTown,
     roomsInTown: roomsInTown, standaloneRooms: standaloneRooms, findPlace: findPlace, placeLabel: placeLabel, placeMatches: placeMatches, placeGroups: placeGroups, childrenOf: childrenOf, ancestorsOf: ancestorsOf, descendantsOf: descendantsOf, treeOrder: treeOrder, wouldCycle: wouldCycle, MODEL: MODEL, resolveAdv: resolveAdv, advAvailable: advAvailable, advLocation: advLocation, NPC2_OVR: NPC2_OVR, ENC_OVR: ENC_OVR, placeAvailable: placeAvailable, defaultScopeFor: defaultScopeFor, TOWN_OVR: TOWN_OVR, resolveClue: resolveClue,
@@ -2128,6 +2153,26 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MIH;
       '</div></div>';
     return h;
   }
+  // v1.15: Final Confrontation — boss fight details per killer
+  function fc() { if (!S.finalConfrontations) S.finalConfrontations = MIH.emptyFinalConfrontations(); return S.finalConfrontations; }
+  function fcName(id) { var f = MIH.FIXED_KILLERS.filter(function (x) { return x.id === id; })[0]; return f ? f.name : npcName(id); }
+  function fcField(id, showName) {
+    var v = fc()[id] || '';
+    return '<div class="fc-item" data-fc-item="' + esc(id) + '">' +
+      (showName ? '<div class="kp-name fc-name">' + (id === kid() ? '🔪 ' : '') + esc(fcName(id)) + '</div>' : '') +
+      '<div class="field"><label for="fc_' + esc(id) + '">Boss Fight Details' + (showName ? ' — ' + esc(fcName(id)) : '') + '</label>' +
+      '<textarea id="fc_' + esc(id) + '" class="fc-text" data-fc="' + esc(id) + '" rows="5" placeholder="Boss fight details for the final confrontation with ' + esc(fcName(id)) + '">' + esc(v) + '</textarea></div>' +
+      '<div class="tiny muted fc-status" data-fc-status="' + esc(id) + '">' + (String(v).trim() ? 'Saved' : '') + '</div></div>';
+  }
+  function fcHtml() {
+    var k = kid(), open = ui.fcOpen !== false, h;
+    h = '<div class="card kp-card fc-card" id="fcCard"><div class="viewhead"><button type="button" class="world-toggle" data-act="fctoggle" aria-expanded="' + open + '"><span aria-hidden="true">' + (open ? '▾' : '▸') + '</span> ⚔️ Final Confrontation' + (k ? ' — ' + esc(fcName(k)) : '') + '</button>' + (k ? '' : '<span class="tiny muted">Base (All)</span>') + '</div>';
+    if (open) {
+      if (k) h += '<p class="small muted">Boss fight details for the final confrontation when ' + esc(fcName(k)) + ' is the killer. Changes save automatically.</p>' + fcField(k, false);
+      else h += '<p class="small muted">Boss fight details for the final confrontation with each killer. Changes save automatically.</p><div class="stack">' + MIH.FIXED_KILLERS.map(function (x) { return fcField(x.id, true); }).join('') + '</div>';
+    }
+    return h + '</div>';
+  }
   function renderBoard() {
     var v = $('#view-board');
     var k = kid();
@@ -2135,10 +2180,10 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MIH;
     if (!S.clues.length && !S.timeline.length) {
       html += emptyState('🕵️', 'Your mystery board is empty', 'Add your clues and timeline events, then choose the killer at the top to run that variant of the adventure.',
         '<button class="btn primary" data-act="addclue">+ Add Clue</button><button class="btn" data-act="addevent">+ Add Event</button>');
-      v.innerHTML = worldHtml() + gemHtml() + victimHtml() + kpBoardHtml() + html; return;
+      v.innerHTML = worldHtml() + gemHtml() + victimHtml() + kpBoardHtml() + fcHtml() + html; return;
     }
     
-    html += worldHtml() + gemHtml() + victimHtml() + kpBoardHtml();
+    html += worldHtml() + gemHtml() + victimHtml() + kpBoardHtml() + fcHtml();
     html += '<div class="boardcols">';
     // Clues
     var f = ui.clueFilter;
@@ -3134,6 +3179,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MIH;
         var W = world(); W.overview = ui.worldDraft.overview || ''; W.notes = ui.worldDraft.notes || '';
         ui.worldEdit = false; ui.worldDraft = null; save(); renderBoard(); toast('World & Setting saved'); break;
       }
+      case 'fctoggle': ui.fcOpen = ui.fcOpen === false; renderBoard(); break;
       case 'gemtoggle': ui.gemOpen = ui.gemOpen === false; renderBoard(); break;
       case 'gemedit': ui.gemEdit = true; ui.gemDraft = clone(gem()); ui.gemLayer = kid() ? 'variant' : 'base'; ui.gemOpen = true; renderBoard(); setTimeout(function () { var f = $('#gemEditor'); if (f) { try { f.scrollIntoView({ block: 'start' }); } catch (e) {} } }, 30); break;
       case 'gemlayer': if (!ui.gemDraft) break; gemCollect(); ui.gemLayer = b.getAttribute('data-v'); renderBoard(); break;
@@ -3421,7 +3467,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MIH;
     setTab('board');
     renderTop();
     save();
-    if (baselineNotice) setTimeout(function () { toast('Updated with v1.14 adventure notes'); }, 300);
+    if (baselineNotice) setTimeout(function () { toast('Updated with v1.15 adventure notes'); }, 300);
     // keep sticky offsets in sync with top bar height
     var tb = $('#topbar');
     function setH() { document.documentElement.style.setProperty('--top-h', tb.offsetHeight + 'px'); }
@@ -3434,6 +3480,13 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MIH;
   window.MIH_APP = { getState: function () { return S; }, setTab: setTab };
   document.addEventListener('input', function (e) {
     var t = e.target;
+    if (t && t.getAttribute && t.hasAttribute('data-fc')) {
+      var fid = t.getAttribute('data-fc');
+      if (MIH.FIXED_KILLERS.some(function (x) { return x.id === fid; })) {
+        fc()[fid] = t.value; save();
+        var stt = document.querySelector('[data-fc-status="' + fid + '"]'); if (stt) stt.textContent = 'Saved';
+      }
+    }
     if (t && t.getAttribute && t.getAttribute('data-act') === 'advsearch') {
       var kind = t.getAttribute('data-kind');
       advFilters(kind).q = t.value;
